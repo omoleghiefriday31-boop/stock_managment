@@ -13,7 +13,8 @@ const ROLE_SUMMARIES: Array<{
 }> = [
   {
     role: 'administrator',
-    badgeClass: 'bg-[#EEF2FF] text-[#4263EB] border-[#D3DCFA]',
+    badgeClass:
+      'bg-[var(--accent-soft-bg)] text-[var(--accent-primary)] border-[var(--accent-soft-border)]',
     capabilities: [
       'Full access across dashboard, inventory, and reports',
       'Create, rename, edit, and deactivate categories & products',
@@ -23,7 +24,8 @@ const ROLE_SUMMARIES: Array<{
   },
   {
     role: 'inventory_manager',
-    badgeClass: 'bg-[#F3EFFE] text-[#8055CC] border-[#DDD2FA]',
+    badgeClass:
+      'bg-[var(--status-purple-bg)] text-[var(--status-purple)] border-[var(--status-purple-border)]',
     capabilities: [
       'Manage product categories, types, and variants',
       'Record incoming deliveries and usage',
@@ -33,7 +35,8 @@ const ROLE_SUMMARIES: Array<{
   },
   {
     role: 'store_officer',
-    badgeClass: 'bg-[#ECFDF5] text-[#168653] border-[#BDE8D3]',
+    badgeClass:
+      'bg-[var(--status-green-bg)] text-[var(--status-green)] border-[var(--status-green-border)]',
     capabilities: [
       'Record authorized stock in and stock out movements',
       'Browse available store inventory',
@@ -42,7 +45,8 @@ const ROLE_SUMMARIES: Array<{
   },
   {
     role: 'management',
-    badgeClass: 'bg-[#FFF7ED] text-[#D77A27] border-[#FED7AA]',
+    badgeClass:
+      'bg-[var(--status-orange-bg)] text-[var(--status-orange)] border-[var(--status-orange-border)]',
     capabilities: [
       'View Overview dashboard and stock levels',
       'View and export historical reports',
@@ -63,10 +67,10 @@ export default async function StaffPage() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
-            Staff & Roles
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Staff &amp; Roles
           </h1>
-          <p className="mt-1 text-sm text-[#748096]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Team members and role-based permissions enforced across the inventory ledger.
           </p>
         </div>
@@ -79,11 +83,11 @@ export default async function StaffPage() {
             return (
               <div
                 key={member.id}
-                className="rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-2xs space-y-3"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xs space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEF2FF] text-xs font-semibold text-[#4263EB]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-soft-bg)] text-xs font-semibold text-[var(--accent-primary)]">
                       {member.fullName
                         .split(' ')
                         .map((n) => n[0])
@@ -91,22 +95,22 @@ export default async function StaffPage() {
                         .join('')}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-[#172033]">
+                      <div className="text-sm font-semibold text-[var(--text-primary)]">
                         {member.fullName}
                       </div>
-                      <div className="text-xs text-[#748096]">
+                      <div className="text-xs text-[var(--text-secondary)]">
                         {member.department || 'Store Operations'}
                       </div>
                     </div>
                   </div>
                   {isCurrent && (
-                    <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#168653]">
+                    <span className="rounded-full border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-green)]">
                       You
                     </span>
                   )}
                 </div>
 
-                <div className="text-xs text-[#748096] truncate">
+                <div className="text-xs text-[var(--text-secondary)] truncate">
                   {member.email}
                 </div>
 
@@ -124,12 +128,12 @@ export default async function StaffPage() {
         </div>
 
         {/* Role Permissions Matrix */}
-        <section className="rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs space-y-4">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-4">
           <div>
-            <h2 className="text-base font-semibold text-[#172033]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Role Capabilities
             </h2>
-            <p className="text-xs text-[#748096]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Switch your acting staff member in the top bar anytime to preview how each role experiences the store.
             </p>
           </div>
@@ -137,7 +141,7 @@ export default async function StaffPage() {
             {ROLE_SUMMARIES.map((item) => (
               <div
                 key={item.role}
-                className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-4 space-y-2.5"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2.5"
               >
                 <span
                   className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.badgeClass}`}
@@ -148,9 +152,9 @@ export default async function StaffPage() {
                   {item.capabilities.map((cap) => (
                     <li
                       key={cap}
-                      className="flex items-start gap-2 text-xs text-[#526077]"
+                      className="flex items-start gap-2 text-xs text-[var(--text-secondary)]"
                     >
-                      <Check className="h-3.5 w-3.5 text-[#168653] shrink-0 mt-0.5" />
+                      <Check className="h-3.5 w-3.5 text-[var(--status-green)] shrink-0 mt-0.5" />
                       <span>{cap}</span>
                     </li>
                   ))}

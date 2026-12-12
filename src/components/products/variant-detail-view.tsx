@@ -206,28 +206,28 @@ export function VariantDetailClient({
   return (
     <div className="space-y-6 animate-fade-up">
       {/* Top Product Header */}
-      <div className="rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs space-y-5">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Link
               href="/inventory"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#748096] hover:text-[#172033]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to My Inventory
             </Link>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
+              <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                 {detail.productType.isStandalone
                   ? detail.productType.name
                   : `${detail.productType.name} — ${detail.variant.name}`}
               </h1>
               <StockStatusBadge status={detail.stockStatus} />
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[#748096]">
+            <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-secondary)]">
               <span>{detail.category.name}</span>
               <span>·</span>
-              <span className="font-mono text-[#172033]">
+              <span className="font-mono text-[var(--text-primary)]">
                 SKU: {detail.variant.sku}
               </span>
               <span>·</span>
@@ -237,23 +237,23 @@ export function VariantDetailClient({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E4D9FB] bg-[#F8F5FF] px-5 py-3 text-left sm:text-right">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8055CC]">
+          <div className="rounded-2xl border border-[var(--kpi-purple-border)] bg-[var(--kpi-purple-bg)] px-5 py-3 text-left sm:text-right">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--status-purple)]">
               Available Quantity
             </div>
-            <div className="mt-0.5 text-2xl font-semibold text-[#172033] tabular-nums">
+            <div className="mt-0.5 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
               {formatQty(detail.currentQuantity)} {detail.variant.unitCode}
             </div>
           </div>
         </div>
 
         {/* Three Primary Action Buttons + Admin Adjustment */}
-        <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#F1F4FA]">
+        <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[var(--border-row)]">
           {canStockIn && detail.variant.isActive && (
             <button
               type="button"
               onClick={() => setQuickMode('in')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#168653] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#126F45] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--status-green-solid)] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[var(--status-green-solid-hover)] transition-colors"
             >
               <Plus className="h-4 w-4" />
               Add Stock
@@ -263,7 +263,7 @@ export function VariantDetailClient({
             <button
               type="button"
               onClick={() => setQuickMode('out')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#D77A27] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#BC691F] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--status-orange-solid)] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[var(--status-orange-solid-hover)] transition-colors"
             >
               <Minus className="h-4 w-4" />
               Record Usage
@@ -271,9 +271,9 @@ export function VariantDetailClient({
           )}
           <a
             href="#history"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E7EAF0] bg-white px-4 py-2.5 text-xs font-semibold text-[#172033] hover:bg-[#F7F8FC] transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
           >
-            <History className="h-4 w-4 text-[#4263EB]" />
+            <History className="h-4 w-4 text-[var(--accent-primary)]" />
             View History
           </a>
           {canAdjust && (
@@ -283,7 +283,7 @@ export function VariantDetailClient({
                 setAdjustError(null);
                 setAdjustOpen(true);
               }}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-3.5 py-2 text-xs font-medium text-[#526077] hover:text-[#172033] transition-colors"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-nav)] hover:text-[var(--text-primary)] transition-colors"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Adjust Stock
@@ -327,41 +327,41 @@ export function VariantDetailClient({
 
       {/* Batches (only shown if batch tracking enabled or lots exist) */}
       {(detail.variant.trackBatches || detail.batches.length > 0) && (
-        <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E7EAF0] px-6 py-4">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[#748096]" />
-              <h2 className="text-sm font-semibold text-[#172033]">
+              <Layers className="h-4 w-4 text-[var(--text-secondary)]" />
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                 Batch & Lot Breakdown
               </h2>
             </div>
-            <span className="text-xs text-[#748096]">
+            <span className="text-xs text-[var(--text-secondary)]">
               {detail.batches.length} lots
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-2.5">Batch #</th>
                   <th className="px-4 py-2.5">Received</th>
                   <th className="px-4 py-2.5">Expiry</th>
                   <th className="px-6 py-2.5 text-right">Remaining</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {detail.batches.map((b) => (
                   <tr key={b.id}>
-                    <td className="px-6 py-3 font-mono font-medium text-[#172033]">
+                    <td className="px-6 py-3 font-mono font-medium text-[var(--text-primary)]">
                       {b.batchNumber}
                     </td>
-                    <td className="px-4 py-3 text-[#748096]">
+                    <td className="px-4 py-3 text-[var(--text-secondary)]">
                       {formatShortDate(b.receivedDate)}
                     </td>
-                    <td className="px-4 py-3 text-[#748096]">
+                    <td className="px-4 py-3 text-[var(--text-secondary)]">
                       {formatShortDate(b.expiryDate)}
                     </td>
-                    <td className="px-6 py-3 text-right font-semibold text-[#172033] tabular-nums">
+                    <td className="px-6 py-3 text-right font-semibold text-[var(--text-primary)] tabular-nums">
                       {formatQty(b.remainingQuantity)} {detail.variant.unitCode}
                     </td>
                   </tr>
@@ -375,18 +375,18 @@ export function VariantDetailClient({
       {/* Stock History Timeline with Date Filters */}
       <section
         id="history"
-        className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden"
+        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden"
       >
-        <div className="flex flex-col gap-3 border-b border-[#E7EAF0] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-[#748096]" />
+            <Clock className="h-4 w-4 text-[var(--text-secondary)]" />
             <div>
-              <h2 className="text-base font-semibold text-[#172033]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Stock History
               </h2>
-              <p className="text-xs text-[#748096]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Current available quantity:{' '}
-                <strong className="text-[#172033] tabular-nums">
+                <strong className="text-[var(--text-primary)] tabular-nums">
                   {formatQty(detail.currentQuantity)} {detail.variant.unitCode}
                 </strong>
               </p>
@@ -394,7 +394,7 @@ export function VariantDetailClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap items-center rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-1 text-xs">
+            <div className="inline-flex flex-wrap items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 text-xs">
               {HISTORY_PRESETS.map((p) => (
                 <button
                   key={p.id}
@@ -408,8 +408,8 @@ export function VariantDetailClient({
                   className={cn(
                     'rounded-lg px-2.5 py-1 font-medium transition-colors',
                     preset === p.id
-                      ? 'bg-[#4263EB] text-white'
-                      : 'text-[#748096] hover:text-[#172033]'
+                      ? 'bg-[var(--accent-solid-bg)] text-white'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   )}
                 >
                   {p.label}
@@ -418,25 +418,25 @@ export function VariantDetailClient({
             </div>
 
             {preset === 'custom' && (
-              <div className="flex items-center gap-2 rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-2.5 py-1 text-xs">
-                <Calendar className="h-3.5 w-3.5 text-[#748096]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs">
+                <Calendar className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                 <input
                   type="date"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="bg-transparent text-[#172033] focus:outline-none"
+                  className="bg-transparent text-[var(--text-primary)] focus:outline-none"
                 />
-                <span className="text-[#748096]">to</span>
+                <span className="text-[var(--text-secondary)]">to</span>
                 <input
                   type="date"
                   value={customEnd}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="bg-transparent text-[#172033] focus:outline-none"
+                  className="bg-transparent text-[var(--text-primary)] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => refreshDetail('custom', customStart, customEnd)}
-                  className="rounded-lg bg-[#4263EB] px-2.5 py-1 text-white font-medium hover:bg-[#3653D0]"
+                  className="rounded-lg bg-[var(--accent-solid-bg)] px-2.5 py-1 text-white font-medium hover:bg-[var(--accent-solid-hover)]"
                 >
                   Apply
                 </button>
@@ -453,7 +453,7 @@ export function VariantDetailClient({
         >
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                 <th className="px-6 py-3">Date</th>
                 <th className="px-4 py-3">Activity</th>
                 <th className="px-4 py-3 text-right">Quantity</th>
@@ -462,36 +462,36 @@ export function VariantDetailClient({
                 {canReverse && <th className="px-6 py-3 text-right">Correction</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F4FA]">
+            <tbody className="divide-y divide-[var(--border-row)]">
               {detail.transactions.length === 0 ? (
                 <tr>
                   <td
                     colSpan={canReverse ? 6 : 5}
-                    className="px-6 py-8 text-center text-sm text-[#748096]"
+                    className="px-6 py-8 text-center text-sm text-[var(--text-secondary)]"
                   >
                     No transactions recorded in this selected period.
                   </td>
                 </tr>
               ) : (
                 detail.transactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#F7F8FC]">
+                  <tr key={tx.id} className="hover:bg-[var(--bg-hover)]">
                     <td className="px-6 py-3.5">
-                      <div className="text-xs font-medium text-[#172033]">
+                      <div className="text-xs font-medium text-[var(--text-primary)]">
                         {formatDateTime(tx.transactionDate)}
                       </div>
-                      <div className="font-mono text-[11px] text-[#748096]">
+                      <div className="font-mono text-[11px] text-[var(--text-secondary)]">
                         {tx.referenceNumber}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
                         <TransactionTypeBadge type={tx.transactionType} />
-                        <span className="text-xs font-medium text-[#172033]">
+                        <span className="text-xs font-medium text-[var(--text-primary)]">
                           {activityLabel(tx)}
                         </span>
                       </div>
                       {tx.notes && (
-                        <div className="mt-0.5 text-xs text-[#748096]">
+                        <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
                           {tx.notes}
                         </div>
                       )}
@@ -499,26 +499,28 @@ export function VariantDetailClient({
                     <td
                       className={cn(
                         'px-4 py-3.5 text-right font-semibold tabular-nums',
-                        tx.signedQuantity >= 0 ? 'text-[#168653]' : 'text-[#D77A27]'
+                        tx.signedQuantity >= 0
+                          ? 'text-[var(--status-green)]'
+                          : 'text-[var(--status-orange)]'
                       )}
                     >
                       {tx.signedQuantity >= 0 ? '+' : ''}
                       {formatQty(tx.signedQuantity)}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-medium text-[#172033] tabular-nums">
+                    <td className="px-4 py-3.5 text-right font-medium text-[var(--text-primary)] tabular-nums">
                       {formatQty(tx.balanceAfter)}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#172033]">
+                    <td className="px-4 py-3.5 text-xs text-[var(--text-primary)]">
                       {tx.performedByName}
                     </td>
                     {canReverse && (
                       <td className="px-6 py-3.5 text-right">
                         {tx.isReversed ? (
-                          <span className="text-[11px] font-medium text-[#94A3B8]">
+                          <span className="text-[11px] font-medium text-[var(--text-muted)]">
                             Reversed
                           </span>
                         ) : tx.transactionType === 'reversal' ? (
-                          <span className="text-[11px] text-[#94A3B8]">—</span>
+                          <span className="text-[11px] text-[var(--text-muted)]">—</span>
                         ) : (
                           <button
                             type="button"
@@ -526,7 +528,7 @@ export function VariantDetailClient({
                               setReverseError(null);
                               setReverseTarget(tx);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#748096] hover:text-[#172033]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                             title="Reverse this transaction cleanly via ledger entry"
                           >
                             <RotateCcw className="h-3 w-3" />
@@ -559,28 +561,28 @@ export function VariantDetailClient({
 
       {/* Authorized Stock Adjustment Modal (Admin only) */}
       {adjustOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172033]/40 p-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-md rounded-2xl border border-[#E7EAF0] bg-white shadow-xl overflow-hidden animate-fade-up">
-            <div className="flex items-center justify-between border-b border-[#E7EAF0] px-5 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay-scrim)] p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xl overflow-hidden animate-fade-up">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
               <div>
-                <h3 className="text-base font-semibold text-[#172033]">
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
                   Authorised Stock Adjustment
                 </h3>
-                <p className="text-xs text-[#748096]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Recorded permanently in the ledger with your attribution.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAdjustOpen(false)}
-                className="rounded-lg p-1 text-[#748096] hover:bg-[#F7F8FC]"
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={submitAdjustment} className="p-5 space-y-4">
               {adjustError && (
-                <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#C82828]">
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text-strong)]">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{adjustError}</span>
                 </div>
@@ -592,8 +594,8 @@ export function VariantDetailClient({
                   className={cn(
                     'rounded-xl border px-3 py-2 text-xs font-semibold',
                     adjustDirection === 'increase'
-                      ? 'border-[#168653] bg-[#ECFDF5] text-[#168653]'
-                      : 'border-[#E7EAF0] text-[#748096]'
+                      ? 'border-[var(--status-green-border)] bg-[var(--status-green-bg)] text-[var(--status-green)]'
+                      : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
                   )}
                 >
                   + Increase Stock
@@ -604,15 +606,15 @@ export function VariantDetailClient({
                   className={cn(
                     'rounded-xl border px-3 py-2 text-xs font-semibold',
                     adjustDirection === 'decrease'
-                      ? 'border-[#D77A27] bg-[#FFF7ED] text-[#D77A27]'
-                      : 'border-[#E7EAF0] text-[#748096]'
+                      ? 'border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] text-[var(--status-orange)]'
+                      : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'
                   )}
                 >
                   − Decrease Stock
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#172033] mb-1">
+                <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Quantity ({detail.variant.unitCode}) *
                 </label>
                 <input
@@ -622,11 +624,11 @@ export function VariantDetailClient({
                   step="any"
                   value={adjustQty}
                   onChange={(e) => setAdjustQty(e.target.value)}
-                  className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm tabular-nums focus:border-[#4263EB] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#172033] mb-1">
+                <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Reason *
                 </label>
                 <input
@@ -635,21 +637,21 @@ export function VariantDetailClient({
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value)}
                   placeholder="e.g., Physical stock count variance"
-                  className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm focus:border-[#4263EB] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setAdjustOpen(false)}
-                  className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096]"
+                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={adjustSaving}
-                  className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3653D0] disabled:opacity-60"
+                  className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60"
                 >
                   {adjustSaving ? 'Saving...' : 'Post Adjustment'}
                 </button>
@@ -661,14 +663,14 @@ export function VariantDetailClient({
 
       {/* Transaction Reversal Modal (Admin only) */}
       {reverseTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172033]/40 p-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-md rounded-2xl border border-[#E7EAF0] bg-white shadow-xl overflow-hidden animate-fade-up">
-            <div className="flex items-center justify-between border-b border-[#E7EAF0] px-5 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay-scrim)] p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xl overflow-hidden animate-fade-up">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
               <div>
-                <h3 className="text-base font-semibold text-[#172033]">
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
                   Reverse Transaction
                 </h3>
-                <p className="text-xs font-mono text-[#748096]">
+                <p className="text-xs font-mono text-[var(--text-secondary)]">
                   {reverseTarget.referenceNumber} ({reverseTarget.signedQuantity >= 0 ? '+' : ''}
                   {formatQty(reverseTarget.signedQuantity)})
                 </p>
@@ -676,23 +678,23 @@ export function VariantDetailClient({
               <button
                 type="button"
                 onClick={() => setReverseTarget(null)}
-                className="rounded-lg p-1 text-[#748096] hover:bg-[#F7F8FC]"
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={submitReversal} className="p-5 space-y-4">
               {reverseError && (
-                <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#C82828]">
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text-strong)]">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{reverseError}</span>
                 </div>
               )}
-              <p className="text-xs text-[#748096]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Original records are never deleted. Confirming posts an offsetting reversal entry to keep your audit trail intact.
               </p>
               <div>
-                <label className="block text-xs font-medium text-[#172033] mb-1">
+                <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Reason for Reversal *
                 </label>
                 <input
@@ -701,21 +703,21 @@ export function VariantDetailClient({
                   value={reverseReason}
                   onChange={(e) => setReverseReason(e.target.value)}
                   placeholder="e.g., Duplicate entry or wrong quantity typed"
-                  className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm focus:border-[#4263EB] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setReverseTarget(null)}
-                  className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096]"
+                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={reverseSaving}
-                  className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3653D0] disabled:opacity-60"
+                  className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60"
                 >
                   {reverseSaving ? 'Reversing...' : 'Confirm Reversal'}
                 </button>
@@ -738,15 +740,19 @@ function SummaryTile({
   tone: 'green' | 'orange' | 'purple' | 'neutral';
 }) {
   const styles = {
-    green: 'border-[#CBEFD9] bg-[#F2FBF6] text-[#168653]',
-    orange: 'border-[#FCE0C6] bg-[#FFF8F1] text-[#D77A27]',
-    purple: 'border-[#E4D9FB] bg-[#F8F5FF] text-[#8055CC]',
-    neutral: 'border-[#E7EAF0] bg-white text-[#172033]',
+    green:
+      'border-[var(--kpi-green-border)] bg-[var(--kpi-green-bg)] text-[var(--status-green)]',
+    orange:
+      'border-[var(--kpi-orange-border)] bg-[var(--kpi-orange-bg)] text-[var(--status-orange)]',
+    purple:
+      'border-[var(--kpi-purple-border)] bg-[var(--kpi-purple-bg)] text-[var(--status-purple)]',
+    neutral:
+      'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]',
   }[tone];
 
   return (
     <div className={cn('rounded-2xl border p-4 shadow-2xs', styles)}>
-      <div className="text-[11px] font-medium text-[#748096]">{label}</div>
+      <div className="text-[11px] font-medium text-[var(--text-secondary)]">{label}</div>
       <div className="mt-1.5 text-xl font-semibold tabular-nums">{value}</div>
     </div>
   );

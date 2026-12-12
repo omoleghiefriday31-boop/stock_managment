@@ -58,32 +58,32 @@ export function SettingsView({
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
           Settings
         </h1>
-        <p className="mt-1 text-sm text-[#748096]">
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Manage your active store workspace, supported measurement units, and database storage.
         </p>
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#BDE8D3] bg-[#ECFDF5] px-4 py-3 text-xs font-medium text-[#168653]">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-4 py-3 text-xs font-medium text-[var(--status-green)]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
 
       {/* Workspace Isolation */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs space-y-4">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#4263EB]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-soft-bg)] text-[var(--accent-primary)]">
             <Database className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-base font-semibold text-[#172033]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Store Environment
             </h2>
-            <p className="text-xs text-[#748096]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Demo Store sample items are completely isolated from your Live Store inventory records.
             </p>
           </div>
@@ -97,8 +97,8 @@ export function SettingsView({
             className={cn(
               'rounded-xl border px-4 py-2 text-xs font-semibold transition-all',
               environment === 'demo'
-                ? 'border-[#FED7AA] bg-[#FFF7ED] text-[#D77A27]'
-                : 'border-[#E7EAF0] bg-white text-[#748096] hover:text-[#172033]'
+                ? 'border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] text-[var(--status-orange)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
             Demo Store (Sample Data)
@@ -110,8 +110,8 @@ export function SettingsView({
             className={cn(
               'rounded-xl border px-4 py-2 text-xs font-semibold transition-all',
               environment === 'production'
-                ? 'border-[#BDE8D3] bg-[#ECFDF5] text-[#168653]'
-                : 'border-[#E7EAF0] bg-white text-[#748096] hover:text-[#172033]'
+                ? 'border-[var(--status-green-border)] bg-[var(--status-green-bg)] text-[var(--status-green)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
             Live Store (Production Records)
@@ -122,7 +122,7 @@ export function SettingsView({
               type="button"
               disabled={busy}
               onClick={resetDemo}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[#E7EAF0] bg-white px-3.5 py-2 text-xs font-medium text-[#748096] hover:text-[#172033]"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <RefreshCw className={cn('h-3.5 w-3.5', busy && 'animate-spin')} />
               Reset Sample Data
@@ -132,16 +132,16 @@ export function SettingsView({
       </section>
 
       {/* Supported Units */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs space-y-4">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F3EFFE] text-[#8055CC]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--status-purple-bg)] text-[var(--status-purple)]">
             <Ruler className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-base font-semibold text-[#172033]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Units of Measurement
             </h2>
-            <p className="text-xs text-[#748096]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Configured units validated across stock receipts and usage entries.
             </p>
           </div>
@@ -151,12 +151,12 @@ export function SettingsView({
           {units.map((u) => (
             <div
               key={u.code}
-              className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3"
             >
-              <div className="text-sm font-semibold text-[#172033]">
+              <div className="text-sm font-semibold text-[var(--text-primary)]">
                 {u.label}
               </div>
-              <div className="text-xs text-[#748096]">
+              <div className="text-xs text-[var(--text-secondary)]">
                 {u.allowsDecimal ? 'Allows decimals (e.g. 2.5)' : 'Whole numbers only'}
               </div>
             </div>
@@ -165,19 +165,19 @@ export function SettingsView({
       </section>
 
       {/* Local & Cloud Storage Status */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs space-y-3 text-xs">
-        <div className="text-base font-semibold text-[#172033]">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-3 text-xs">
+        <div className="text-base font-semibold text-[var(--text-primary)]">
           Storage & Integration Status
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3">
-          <span className="text-[#748096]">Local Transactional Ledger</span>
-          <span className="font-mono font-medium text-[#168653]">
+        <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
+          <span className="text-[var(--text-secondary)]">Local Transactional Ledger</span>
+          <span className="font-mono font-medium text-[var(--status-green)]">
             SQLite Active (.local-data/inventory.db)
           </span>
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3">
-          <span className="text-[#748096]">Supabase Cloud PostgreSQL</span>
-          <span className="font-medium text-[#172033]">
+        <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
+          <span className="text-[var(--text-secondary)]">Supabase Cloud PostgreSQL</span>
+          <span className="font-medium text-[var(--text-primary)]">
             {supabaseConfigured
               ? 'Configured via environment variables'
               : 'Local mode (optional .env.local setup)'}

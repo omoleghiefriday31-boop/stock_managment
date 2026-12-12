@@ -30,6 +30,7 @@ import {
   Users,
 } from 'lucide-react';
 import { StockStatusBadge } from '@/components/ui/status-badge';
+import { useTheme } from '@/components/theme/theme-provider';
 import { canRolePerform, ROLE_LABELS } from '@/lib/ledger/permissions';
 import { REPORT_TYPE_META } from '@/lib/reports/export-helpers';
 import type {
@@ -60,13 +61,13 @@ const PERIOD_PRESETS: Array<{ id: ReportDatePreset; label: string }> = [
   { id: 'custom', label: 'Custom Date Range' },
 ];
 
-const REPORT_TYPES: Array<{ id: ReportType; badgeColor: string }> = [
-  { id: 'stock_usage', badgeColor: 'text-[#D77A27] bg-[#FFF7ED]' },
-  { id: 'stock_received', badgeColor: 'text-[#168653] bg-[#ECFDF5]' },
-  { id: 'current_stock', badgeColor: 'text-[#8055CC] bg-[#F3EFFE]' },
-  { id: 'historical_stock', badgeColor: 'text-[#4263EB] bg-[#EEF2FF]' },
-  { id: 'annual_inventory', badgeColor: 'text-[#4263EB] bg-[#EEF2FF]' },
-  { id: 'staff_usage', badgeColor: 'text-[#168653] bg-[#ECFDF5]' },
+const REPORT_TYPES: Array<{ id: ReportType }> = [
+  { id: 'stock_usage' },
+  { id: 'stock_received' },
+  { id: 'current_stock' },
+  { id: 'historical_stock' },
+  { id: 'annual_inventory' },
+  { id: 'staff_usage' },
 ];
 
 type StatementTab = 'usage' | 'received' | 'used' | 'remaining' | 'staff';
@@ -104,6 +105,8 @@ export function ReportsView({
   staffList: StaffMember[];
   activeStaff: StaffMember;
 }) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const canViewReports = canRolePerform(activeStaff.role, 'view_reports');
   const canExportReports = canRolePerform(activeStaff.role, 'export_reports');
 
@@ -326,14 +329,14 @@ export function ReportsView({
 
   if (!canViewReports) {
     return (
-      <div className="max-w-2xl rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-6">
+      <div className="max-w-2xl rounded-2xl border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] p-6">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="h-5 w-5 text-[#D77A27] shrink-0 mt-0.5" />
+          <ShieldAlert className="h-5 w-5 text-[var(--status-orange)] shrink-0 mt-0.5" />
           <div>
-            <h1 className="text-base font-semibold text-[#172033]">
+            <h1 className="text-base font-semibold text-[var(--text-primary)]">
               Reports Restricted for {ROLE_LABELS[activeStaff.role]}
             </h1>
-            <p className="mt-1 text-sm text-[#748096]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Stock Reports &amp; Downloads are available to Administrators, Management, and Inventory Managers. Switch your acting profile in the top bar if you are testing permissions.
             </p>
           </div>
@@ -361,10 +364,10 @@ export function ReportsView({
       {/* Page Heading */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Stock Reports
           </h1>
-          <p className="mt-1 text-sm text-[#748096]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Track what comes in, what goes out, and what remains in your store.
           </p>
         </div>
@@ -376,7 +379,7 @@ export function ReportsView({
               type="button"
               disabled={downloading !== null}
               onClick={() => handleDownload('xlsx')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#168653] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#126F45] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--status-green-solid)] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[var(--status-green-solid-hover)] disabled:opacity-50 transition-colors"
             >
               {downloading === 'xlsx' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -389,7 +392,7 @@ export function ReportsView({
               type="button"
               disabled={downloading !== null}
               onClick={() => handleDownload('pdf')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#8055CC] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#6D44B8] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--status-purple-solid)] hover:bg-[var(--status-purple-solid-hover)] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs disabled:opacity-50 transition-colors"
             >
               {downloading === 'pdf' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -404,7 +407,7 @@ export function ReportsView({
 
       {/* Step 1: Choose Report Type */}
       <section className="space-y-2.5">
-        <div className="text-xs font-semibold uppercase tracking-wider text-[#748096]">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           1. Choose Report Type
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -419,21 +422,21 @@ export function ReportsView({
                 className={cn(
                   'rounded-2xl border p-4 text-left transition-all',
                   selected
-                    ? 'border-[#4263EB] bg-[#F4F7FF] shadow-2xs'
-                    : 'border-[#E7EAF0] bg-white hover:border-[#D3DCFA]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--kpi-blue-bg)] shadow-2xs'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--accent-soft-border)]'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#172033]">
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
                     {meta.title}
                   </span>
                   {selected && (
-                    <span className="rounded-full bg-[#4263EB] px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="rounded-full bg-[var(--accent-solid-bg)] px-2 py-0.5 text-[10px] font-semibold text-white">
                       Selected
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#748096]">{meta.description}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">{meta.description}</p>
               </button>
             );
           })}
@@ -441,16 +444,16 @@ export function ReportsView({
       </section>
 
       {/* Step 2 & 3: Select Period + Filters + Generate Report */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-2xs space-y-4">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#748096]">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             2. Select Period &amp; Filters
           </div>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={handleClearFilters}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#4263EB] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
             >
               <RotateCcw className="h-3 w-3" />
               Clear Filters
@@ -473,8 +476,8 @@ export function ReportsView({
               className={cn(
                 'rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors',
                 preset === p.id
-                  ? 'border-[#4263EB] bg-[#4263EB] text-white'
-                  : 'border-[#E7EAF0] bg-[#F7F8FC] text-[#526077] hover:text-[#172033]'
+                  ? 'border-[var(--accent-solid-bg)] bg-[var(--accent-solid-bg)] text-white'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-nav)] hover:text-[var(--text-primary)]'
               )}
             >
               {p.label}
@@ -484,26 +487,26 @@ export function ReportsView({
 
         {/* Custom Start & End Date Inputs */}
         {preset === 'custom' && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-3 text-xs">
-            <Calendar className="h-4 w-4 text-[#4263EB]" />
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs">
+            <Calendar className="h-4 w-4 text-[var(--accent-primary)]" />
             <label className="flex items-center gap-2">
-              <span className="font-medium text-[#748096]">Start Date</span>
+              <span className="font-medium text-[var(--text-secondary)]">Start Date</span>
               <input
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1 text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </label>
             <label className="flex items-center gap-2">
-              <span className="font-medium text-[#748096]">
+              <span className="font-medium text-[var(--text-secondary)]">
                 {reportType === 'historical_stock' ? 'Snapshot End Date' : 'End Date'}
               </span>
               <input
                 type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1 text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </label>
           </div>
@@ -519,7 +522,7 @@ export function ReportsView({
               setProductTypeId('');
               setVariantId('');
             }}
-            className="rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -536,7 +539,7 @@ export function ReportsView({
               setProductTypeId(e.target.value);
               setVariantId('');
             }}
-            className="rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="">All Product Types</option>
             {availableTypes.map((pt) => (
@@ -550,7 +553,7 @@ export function ReportsView({
             aria-label="Variant filter"
             value={variantId}
             onChange={(e) => setVariantId(e.target.value)}
-            className="rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="">All Variants</option>
             {availableVariants.map((i) => (
@@ -566,7 +569,7 @@ export function ReportsView({
             aria-label="Staff member filter"
             value={staffId}
             onChange={(e) => setStaffId(e.target.value)}
-            className="rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="">All Staff Members</option>
             {staffList.map((s) => (
@@ -582,7 +585,7 @@ export function ReportsView({
             onChange={(e) =>
               setTransactionType(e.target.value as TransactionType | 'all')
             }
-            className="rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="all">All Activity Types</option>
             <option value="stock_in">Stock Received</option>
@@ -597,7 +600,7 @@ export function ReportsView({
             aria-label="Stock status filter"
             value={stockStatus}
             onChange={(e) => setStockStatus(e.target.value as StockStatus | 'all')}
-            className="rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           >
             <option value="all">All Stock Statuses</option>
             <option value="healthy">In Stock</option>
@@ -607,16 +610,16 @@ export function ReportsView({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[#F1F4FA]">
-          <div className="text-xs text-[#748096]">
-            Showing <strong className="text-[#172033]">{REPORT_TYPE_META[report.reportType].title}</strong> · Period:{' '}
-            <strong className="text-[#172033]">{report.dateRange.label}</strong>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[var(--border-row)]">
+          <div className="text-xs text-[var(--text-secondary)]">
+            Showing <strong className="text-[var(--text-primary)]">{REPORT_TYPE_META[report.reportType].title}</strong> · Period:{' '}
+            <strong className="text-[var(--text-primary)]">{report.dateRange.label}</strong>
           </div>
           <button
             type="button"
             disabled={generating}
             onClick={() => runGenerateReport()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#4263EB] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#3653D0] disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60 transition-colors"
           >
             {generating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -632,8 +635,8 @@ export function ReportsView({
             className={cn(
               'flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium animate-fade-up',
               feedback.type === 'success'
-                ? 'border-[#BDE8D3] bg-[#ECFDF5] text-[#168653]'
-                : 'border-[#FECACA] bg-[#FEF2F2] text-[#C82828]'
+                ? 'border-[var(--status-green-border)] bg-[var(--status-green-bg)] text-[var(--status-green)]'
+                : 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text-strong)]'
             )}
           >
             {feedback.type === 'success' ? (
@@ -646,50 +649,50 @@ export function ReportsView({
         )}
       </section>
 
-      {/* A. Inventory Summary (Unit-Safe — Never mixes incompatible units) */}
+      {/* A. Inventory Summary */}
       <section className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#DCE4FF] bg-[#F4F7FF] p-5">
+          <div className="rounded-2xl border border-[var(--kpi-blue-border)] bg-[var(--kpi-blue-bg)] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#4263EB]">
+              <span className="text-xs font-semibold text-[var(--accent-primary)]">
                 Total Unique Stock Items
               </span>
-              <Boxes className="h-4 w-4 text-[#4263EB]" />
+              <Boxes className="h-4 w-4 text-[var(--accent-primary)]" />
             </div>
-            <div className="mt-2 text-2xl font-semibold text-[#172033] tabular-nums">
+            <div className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
               {report.summary.totalUniqueItems} SKUs
             </div>
-            <div className="mt-0.5 text-xs text-[#748096]">
+            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Distinct variants matching filters
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#FCE0C6] bg-[#FFF8F1] p-5">
+          <div className="rounded-2xl border border-[var(--kpi-orange-border)] bg-[var(--kpi-orange-bg)] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#D77A27]">
+              <span className="text-xs font-semibold text-[var(--status-orange)]">
                 Low Stock Items (At Period End)
               </span>
-              <AlertCircle className="h-4 w-4 text-[#D77A27]" />
+              <AlertCircle className="h-4 w-4 text-[var(--status-orange)]" />
             </div>
-            <div className="mt-2 text-2xl font-semibold text-[#172033] tabular-nums">
+            <div className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
               {report.summary.lowStockCount} SKUs
             </div>
-            <div className="mt-0.5 text-xs text-[#748096]">
+            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
               At or below minimum stock level
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-5">
+          <div className="rounded-2xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#C82828]">
+              <span className="text-xs font-semibold text-[var(--status-danger-text-strong)]">
                 Out of Stock Items
               </span>
-              <PackageCheck className="h-4 w-4 text-[#C82828]" />
+              <PackageCheck className="h-4 w-4 text-[var(--status-danger-text-strong)]" />
             </div>
-            <div className="mt-2 text-2xl font-semibold text-[#172033] tabular-nums">
+            <div className="mt-2 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
               {report.summary.outOfStockCount} SKUs
             </div>
-            <div className="mt-0.5 text-xs text-[#748096]">
+            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Zero closing balance at {report.dateRange.endIso.slice(0, 10)}
             </div>
           </div>
@@ -697,13 +700,13 @@ export function ReportsView({
 
         {/* Unit-Grouped Physical Totals Table */}
         {report.summary.unitSummaries.length > 0 && (
-          <div className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-            <div className="border-b border-[#E7EAF0] px-6 py-3.5 flex items-center justify-between">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+            <div className="border-b border-[var(--border-subtle)] px-6 py-3.5 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-[#172033]">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Summary by Unit of Measurement
                 </h2>
-                <p className="text-xs text-[#748096]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Physical quantities grouped separately by unit · Closing = Opening + Received − Used + Adjustments
                 </p>
               </div>
@@ -711,7 +714,7 @@ export function ReportsView({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                     <th className="px-6 py-2.5">Unit</th>
                     <th className="px-4 py-2.5 text-right">Unique SKUs</th>
                     <th className="px-4 py-2.5 text-right">Opening Stock</th>
@@ -721,30 +724,30 @@ export function ReportsView({
                     <th className="px-6 py-2.5 text-right">Closing / Remaining</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F4FA]">
+                <tbody className="divide-y divide-[var(--border-row)]">
                   {report.summary.unitSummaries.map((u) => (
-                    <tr key={u.unitCode} className="hover:bg-[#F7F8FC]">
-                      <td className="px-6 py-3 font-semibold text-[#172033] capitalize">
+                    <tr key={u.unitCode} className="hover:bg-[var(--bg-hover)]">
+                      <td className="px-6 py-3 font-semibold text-[var(--text-primary)] capitalize">
                         {u.unitCode}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#748096] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {u.variantCount}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#748096] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {formatQty(u.openingStock)}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#168653] tabular-nums">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--status-green)] tabular-nums">
                         +{formatQty(u.received)}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#D77A27] tabular-nums">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--status-orange)] tabular-nums">
                         {formatQty(u.used)}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#748096] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {u.adjustments >= 0
                           ? `+${formatQty(u.adjustments)}`
                           : formatQty(u.adjustments)}
                       </td>
-                      <td className="px-6 py-3 text-right font-semibold text-[#8055CC] tabular-nums">
+                      <td className="px-6 py-3 text-right font-semibold text-[var(--status-purple)] tabular-nums">
                         {formatQty(u.closingStock)} {u.unitCode}
                       </td>
                     </tr>
@@ -757,19 +760,19 @@ export function ReportsView({
       </section>
 
       {/* Clean Visual Chart */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#172033]">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Received vs. Used ({report.dateRange.label})
           </h2>
-          <p className="text-xs text-[#748096]">
+          <p className="text-xs text-[var(--text-secondary)]">
             Transaction activity across the selected period
           </p>
         </div>
         {!mounted ? (
-          <div className="h-[240px] w-full rounded-xl bg-[#F7F8FC]" />
+          <div className="h-[240px] w-full rounded-xl bg-[var(--bg-elevated)]" />
         ) : !report.chart.some((d) => d.received > 0 || d.issued > 0) ? (
-          <div className="flex h-[200px] items-center justify-center rounded-xl border border-dashed border-[#E7EAF0] bg-[#F7F8FC] text-sm text-[#748096]">
+          <div className="flex h-[200px] items-center justify-center rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-sm text-[var(--text-secondary)]">
             No movements recorded during this period.
           </div>
         ) : (
@@ -779,39 +782,52 @@ export function ReportsView({
                 data={report.chart}
                 margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E7EAF0" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={isDark ? '#242D3D' : '#E7EAF0'}
+                  vertical={false}
+                />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: '#748096', fontSize: 11 }}
-                  axisLine={{ stroke: '#E7EAF0' }}
+                  tick={{ fill: isDark ? '#9AA6B7' : '#748096', fontSize: 11 }}
+                  axisLine={{ stroke: isDark ? '#242D3D' : '#E7EAF0' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#748096', fontSize: 11 }}
+                  tick={{ fill: isDark ? '#9AA6B7' : '#748096', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#E7EAF0',
+                    backgroundColor: isDark ? '#1A2230' : '#FFFFFF',
+                    borderColor: isDark ? '#293241' : '#E7EAF0',
                     borderRadius: '12px',
                     fontSize: '12px',
-                    color: '#172033',
+                    color: isDark ? '#F1F5F9' : '#172033',
+                    boxShadow: isDark
+                      ? '0 10px 28px rgba(0, 0, 0, 0.45)'
+                      : '0 6px 18px rgba(15, 23, 42, 0.08)',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                <Legend
+                  wrapperStyle={{
+                    fontSize: '12px',
+                    paddingTop: '8px',
+                    color: isDark ? '#9AA6B7' : '#748096',
+                  }}
+                />
                 <Bar
                   dataKey="received"
                   name="Stock Received"
-                  fill="#168653"
+                  fill={isDark ? '#42C98A' : '#168653'}
                   radius={[5, 5, 0, 0]}
                   maxBarSize={22}
                 />
                 <Bar
                   dataKey="issued"
                   name="Stock Used"
-                  fill="#D77A27"
+                  fill={isDark ? '#F0B45D' : '#D77A27'}
                   radius={[5, 5, 0, 0]}
                   maxBarSize={22}
                 />
@@ -821,9 +837,9 @@ export function ReportsView({
         )}
       </section>
 
-      {/* Statement Tabs Preview (B, C, D, E + Staff) */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7EAF0] px-6 py-3.5 bg-[#F7F8FC]/60">
+      {/* Statement Tabs Preview */}
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-3.5 bg-[var(--bg-elevated)]">
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -841,8 +857,8 @@ export function ReportsView({
                 className={cn(
                   'rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors',
                   activeTab === tab.id
-                    ? 'bg-[#4263EB] text-white'
-                    : 'bg-white text-[#748096] border border-[#E7EAF0] hover:text-[#172033]'
+                    ? 'bg-[var(--accent-solid-bg)] text-white'
+                    : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                 )}
               >
                 {tab.label}
@@ -856,7 +872,7 @@ export function ReportsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-3">Category</th>
                   <th className="px-4 py-3">Product Type</th>
                   <th className="px-4 py-3">Variant</th>
@@ -869,43 +885,43 @@ export function ReportsView({
                   <th className="px-6 py-3">Unit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {materialUsageRows.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="px-6 py-8 text-center text-sm text-[#748096]">
+                    <td colSpan={10} className="px-6 py-8 text-center text-sm text-[var(--text-secondary)]">
                       No material movements match your filters for this period.
                     </td>
                   </tr>
                 ) : (
                   materialUsageRows.map((r) => (
-                    <tr key={r.variantId} className="hover:bg-[#F7F8FC]">
-                      <td className="px-6 py-3 text-xs text-[#748096]">{r.categoryName}</td>
-                      <td className="px-4 py-3 font-medium text-[#172033]">{r.productTypeName}</td>
+                    <tr key={r.variantId} className="hover:bg-[var(--bg-hover)]">
+                      <td className="px-6 py-3 text-xs text-[var(--text-secondary)]">{r.categoryName}</td>
+                      <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{r.productTypeName}</td>
                       <td className="px-4 py-3">
                         <Link
                           href={`/products/${r.variantId}`}
-                          className="font-medium text-[#4263EB] hover:underline"
+                          className="font-medium text-[var(--accent-primary)] hover:underline"
                         >
                           {r.variantName}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-[#748096]">{r.sku}</td>
-                      <td className="px-4 py-3 text-right text-[#748096] tabular-nums">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">{r.sku}</td>
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {formatQty(r.openingStock)}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium text-[#168653] tabular-nums">
+                      <td className="px-4 py-3 text-right font-medium text-[var(--status-green)] tabular-nums">
                         +{formatQty(r.received)}
                       </td>
-                      <td className="px-4 py-3 text-right font-medium text-[#D77A27] tabular-nums">
+                      <td className="px-4 py-3 text-right font-medium text-[var(--status-orange)] tabular-nums">
                         {formatQty(r.used)}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#748096] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {r.adjustments >= 0 ? `+${formatQty(r.adjustments)}` : formatQty(r.adjustments)}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#172033] tabular-nums">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatQty(r.closingStock)}
                       </td>
-                      <td className="px-6 py-3 text-xs text-[#748096]">{r.unitCode}</td>
+                      <td className="px-6 py-3 text-xs text-[var(--text-secondary)]">{r.unitCode}</td>
                     </tr>
                   ))
                 )}
@@ -919,7 +935,7 @@ export function ReportsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-3">Date Received</th>
                   <th className="px-4 py-3">Product</th>
                   <th className="px-4 py-3">Variant</th>
@@ -929,39 +945,39 @@ export function ReportsView({
                   <th className="px-6 py-3">Reference</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {report.receivedRows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-sm text-[#748096]">
+                    <td colSpan={7} className="px-6 py-8 text-center text-sm text-[var(--text-secondary)]">
                       No stock receipts recorded in this period.
                     </td>
                   </tr>
                 ) : (
                   report.receivedRows.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F7F8FC]">
-                      <td className="px-6 py-3 text-xs text-[#172033]">
+                    <tr key={r.id} className="hover:bg-[var(--bg-hover)]">
+                      <td className="px-6 py-3 text-xs text-[var(--text-primary)]">
                         {formatShortDate(r.date)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#172033]">
+                      <td className="px-4 py-3 font-medium text-[var(--text-primary)]">
                         {r.productTypeName}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#526077]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-nav)]">
                         {r.variantName}{' '}
-                        <span className="font-mono text-[#748096]">({r.sku})</span>
+                        <span className="font-mono text-[var(--text-secondary)]">({r.sku})</span>
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#168653] tabular-nums">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--status-green)] tabular-nums">
                         <span className="inline-flex items-center gap-1">
                           <ArrowDownLeft className="h-3.5 w-3.5" />
                           +{formatQty(r.quantity)} {r.unitCode}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#748096]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-secondary)]">
                         {r.supplierName ?? '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#172033]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-primary)]">
                         {r.performedByName}
                       </td>
-                      <td className="px-6 py-3 font-mono text-xs text-[#748096]">
+                      <td className="px-6 py-3 font-mono text-xs text-[var(--text-secondary)]">
                         {r.referenceNumber}
                       </td>
                     </tr>
@@ -977,7 +993,7 @@ export function ReportsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-3">Date Used</th>
                   <th className="px-4 py-3">Category / Product</th>
                   <th className="px-4 py-3">Variant / SKU</th>
@@ -987,40 +1003,40 @@ export function ReportsView({
                   <th className="px-6 py-3">Reference</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {report.usedRows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-sm text-[#748096]">
+                    <td colSpan={7} className="px-6 py-8 text-center text-sm text-[var(--text-secondary)]">
                       No stock usage recorded in this period.
                     </td>
                   </tr>
                 ) : (
                   report.usedRows.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#F7F8FC]">
-                      <td className="px-6 py-3 text-xs text-[#172033]">
+                    <tr key={u.id} className="hover:bg-[var(--bg-hover)]">
+                      <td className="px-6 py-3 text-xs text-[var(--text-primary)]">
                         {formatShortDate(u.date)}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-medium text-[#172033]">{u.productTypeName}</div>
-                        <div className="text-xs text-[#748096]">{u.categoryName}</div>
+                        <div className="font-medium text-[var(--text-primary)]">{u.productTypeName}</div>
+                        <div className="text-xs text-[var(--text-secondary)]">{u.categoryName}</div>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#526077]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-nav)]">
                         <div>{u.variantName}</div>
-                        <div className="font-mono text-[#748096]">{u.sku}</div>
+                        <div className="font-mono text-[var(--text-secondary)]">{u.sku}</div>
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#D77A27] tabular-nums">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--status-orange)] tabular-nums">
                         <span className="inline-flex items-center gap-1">
                           <ArrowUpRight className="h-3.5 w-3.5" />
                           {formatQty(u.quantity)} {u.unitCode}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#748096]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-secondary)]">
                         {u.reason ?? '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#172033]">
+                      <td className="px-4 py-3 text-xs text-[var(--text-primary)]">
                         {u.performedByName}
                       </td>
-                      <td className="px-6 py-3 font-mono text-xs text-[#748096]">
+                      <td className="px-6 py-3 font-mono text-xs text-[var(--text-secondary)]">
                         {u.referenceNumber}
                       </td>
                     </tr>
@@ -1031,12 +1047,12 @@ export function ReportsView({
           </div>
         )}
 
-        {/* Tab E: Remaining Stock Statement (Snapshot at endIso) */}
+        {/* Tab E: Remaining Stock Statement */}
         {activeTab === 'remaining' && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-3">Category</th>
                   <th className="px-4 py-3">Product / Variant</th>
                   <th className="px-4 py-3">SKU</th>
@@ -1048,47 +1064,47 @@ export function ReportsView({
                   <th className="px-6 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {report.rows.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-6 py-8 text-center text-sm text-[#748096]">
+                    <td colSpan={9} className="px-6 py-8 text-center text-sm text-[var(--text-secondary)]">
                       No items match your filters.
                     </td>
                   </tr>
                 ) : (
                   report.rows.map((r) => (
-                    <tr key={r.variantId} className="hover:bg-[#F7F8FC]">
-                      <td className="px-6 py-3 text-xs text-[#748096]">{r.categoryName}</td>
+                    <tr key={r.variantId} className="hover:bg-[var(--bg-hover)]">
+                      <td className="px-6 py-3 text-xs text-[var(--text-secondary)]">{r.categoryName}</td>
                       <td className="px-4 py-3">
                         <Link
                           href={`/products/${r.variantId}`}
-                          className="font-medium text-[#172033] hover:text-[#4263EB]"
+                          className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
                         >
                           {r.isStandalone
                             ? r.productTypeName
                             : `${r.productTypeName} — ${r.variantName}`}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-[#748096]">{r.sku}</td>
-                      <td className="px-4 py-3 text-right text-[#168653] tabular-nums">
+                      <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">{r.sku}</td>
+                      <td className="px-4 py-3 text-right text-[var(--status-green)] tabular-nums">
                         +{formatQty(r.cumulativeReceived)}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#D77A27] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--status-orange)] tabular-nums">
                         {formatQty(r.cumulativeUsed)}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#748096] tabular-nums">
+                      <td className="px-4 py-3 text-right text-[var(--text-secondary)] tabular-nums">
                         {r.cumulativeAdjustments >= 0
                           ? `+${formatQty(r.cumulativeAdjustments)}`
                           : formatQty(r.cumulativeAdjustments)}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#8055CC] tabular-nums">
+                      <td className="px-4 py-3 text-right font-semibold text-[var(--status-purple)] tabular-nums">
                         {formatQty(r.closingStock)} {r.unitCode}
                       </td>
-                      <td className="px-4 py-3 text-right text-xs text-[#748096] tabular-nums">
-                        <div className="font-medium text-[#172033]">
+                      <td className="px-4 py-3 text-right text-xs text-[var(--text-secondary)] tabular-nums">
+                        <div className="font-medium text-[var(--text-primary)]">
                           {formatQty(r.minStockThreshold)}%
                         </div>
-                        <div className="text-[11px] text-[#748096]">
+                        <div className="text-[11px] text-[var(--text-secondary)]">
                           {r.remainingPercent}% left ({formatQty(r.effectiveMinQuantity)})
                         </div>
                       </td>
@@ -1108,7 +1124,7 @@ export function ReportsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-3">Staff Member</th>
                   <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3 text-right">Receipts</th>
@@ -1119,38 +1135,38 @@ export function ReportsView({
                   <th className="px-6 py-3">Last Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {report.staffRows.map((s) => (
-                  <tr key={s.staffId} className="hover:bg-[#F7F8FC]">
-                    <td className="px-6 py-3 font-medium text-[#172033]">
+                  <tr key={s.staffId} className="hover:bg-[var(--bg-hover)]">
+                    <td className="px-6 py-3 font-medium text-[var(--text-primary)]">
                       <span className="inline-flex items-center gap-2">
-                        <Users className="h-3.5 w-3.5 text-[#4263EB]" />
+                        <Users className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                         {s.staffName}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#748096]">
+                    <td className="px-4 py-3 text-xs text-[var(--text-secondary)]">
                       {ROLE_LABELS[s.role]}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-[#172033]">
+                    <td className="px-4 py-3 text-right tabular-nums text-[var(--text-primary)]">
                       {s.receiptsCount}
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-[#168653] tabular-nums">
+                    <td className="px-4 py-3 text-xs font-medium text-[var(--status-green)] tabular-nums">
                       {s.receivedByUnit
                         .map((u) => `+${formatQty(u.quantity)} ${u.unitCode}`)
                         .join(', ') || '—'}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-[#172033]">
+                    <td className="px-4 py-3 text-right tabular-nums text-[var(--text-primary)]">
                       {s.issuesCount}
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-[#D77A27] tabular-nums">
+                    <td className="px-4 py-3 text-xs font-medium text-[var(--status-orange)] tabular-nums">
                       {s.usedByUnit
                         .map((u) => `${formatQty(u.quantity)} ${u.unitCode}`)
                         .join(', ') || '—'}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-[#748096]">
+                    <td className="px-4 py-3 text-right tabular-nums text-[var(--text-secondary)]">
                       {s.adjustmentsCount}
                     </td>
-                    <td className="px-6 py-3 text-xs text-[#748096]">
+                    <td className="px-6 py-3 text-xs text-[var(--text-secondary)]">
                       {s.lastActivityAt ? formatDateTime(s.lastActivityAt) : '—'}
                     </td>
                   </tr>
@@ -1162,27 +1178,27 @@ export function ReportsView({
       </section>
 
       {/* Report Generation Activity Audit Log */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-[#E7EAF0] px-6 py-4">
-          <Clock className="h-4 w-4 text-[#748096]" />
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-6 py-4">
+          <Clock className="h-4 w-4 text-[var(--text-secondary)]" />
           <div>
-            <h2 className="text-sm font-semibold text-[#172033]">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Recent Report Activity Log
             </h2>
-            <p className="text-xs text-[#748096]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Audit trail of generated previews and Excel/PDF exports
             </p>
           </div>
         </div>
         {logs.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#748096]">
+          <div className="p-6 text-center text-xs text-[var(--text-secondary)]">
             No report generation events recorded yet. Click Generate Report or download an Excel/PDF statement above.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] font-medium text-[#748096]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-medium text-[var(--text-secondary)]">
                   <th className="px-6 py-2.5">Generated At</th>
                   <th className="px-4 py-2.5">Staff Member</th>
                   <th className="px-4 py-2.5">Report Type</th>
@@ -1191,34 +1207,34 @@ export function ReportsView({
                   <th className="px-6 py-2.5">Filters</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F4FA]">
+              <tbody className="divide-y divide-[var(--border-row)]">
                 {logs.map((l) => (
-                  <tr key={l.id}>
-                    <td className="px-6 py-2.5 text-[#172033]">
+                  <tr key={l.id} className="hover:bg-[var(--bg-hover)]">
+                    <td className="px-6 py-2.5 text-[var(--text-primary)]">
                       {formatDateTime(l.generatedAt)}
                     </td>
-                    <td className="px-4 py-2.5 font-medium text-[#172033]">
+                    <td className="px-4 py-2.5 font-medium text-[var(--text-primary)]">
                       {l.generatedByName}
                     </td>
-                    <td className="px-4 py-2.5 text-[#526077]">
+                    <td className="px-4 py-2.5 text-[var(--text-nav)]">
                       {REPORT_TYPE_META[l.reportType]?.title ?? l.reportType}
                     </td>
                     <td className="px-4 py-2.5">
                       <span
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase',
+                          'rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase',
                           l.format === 'xlsx'
-                            ? 'bg-[#ECFDF5] text-[#168653]'
+                            ? 'border-[var(--status-green-border)] bg-[var(--status-green-bg)] text-[var(--status-green)]'
                             : l.format === 'pdf'
-                              ? 'bg-[#F3EFFE] text-[#8055CC]'
-                              : 'bg-[#F1F4FA] text-[#748096]'
+                              ? 'border-[var(--status-purple-border)] bg-[var(--status-purple-bg)] text-[var(--status-purple)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-muted)] text-[var(--text-secondary)]'
                         )}
                       >
                         {l.format}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-[#748096]">{l.dateRangeLabel}</td>
-                    <td className="px-6 py-2.5 text-[#748096] max-w-[200px] truncate">
+                    <td className="px-4 py-2.5 text-[var(--text-secondary)]">{l.dateRangeLabel}</td>
+                    <td className="px-6 py-2.5 text-[var(--text-secondary)] max-w-[200px] truncate">
                       {l.filtersSummary}
                     </td>
                   </tr>

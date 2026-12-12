@@ -107,10 +107,10 @@ export function DashboardView({
       {/* Friendly Welcome Header + Quick Actions */}
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             {getGreeting()} 👋
           </h1>
-          <p className="mt-1 text-sm text-[#748096]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Here&apos;s what&apos;s happening in your store today.
           </p>
         </div>
@@ -121,7 +121,7 @@ export function DashboardView({
               type="button"
               disabled={isEmptyWorkspace}
               onClick={() => setQuickMode('in')}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#168653] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#126F45] transition-all hover:-translate-y-0.5 disabled:opacity-45 disabled:hover:translate-y-0"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[var(--status-green-solid)] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--status-green-solid-hover)] transition-all hover:-translate-y-0.5 disabled:opacity-45 disabled:hover:translate-y-0"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
               Add Stock
@@ -132,7 +132,7 @@ export function DashboardView({
               type="button"
               disabled={isEmptyWorkspace}
               onClick={() => setQuickMode('out')}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#D77A27] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#BC691F] transition-all hover:-translate-y-0.5 disabled:opacity-45 disabled:hover:translate-y-0"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[var(--status-orange-solid)] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--status-orange-solid-hover)] transition-all hover:-translate-y-0.5 disabled:opacity-45 disabled:hover:translate-y-0"
             >
               <Minus className="h-4 w-4 stroke-[2.5]" />
               Record Usage
@@ -140,15 +140,15 @@ export function DashboardView({
           )}
           <Link
             href="/movement"
-            className="inline-flex items-center gap-2 rounded-2xl border border-[#E7EAF0] bg-white px-4 py-3 text-sm font-medium text-[#172033] hover:bg-[#F7F8FC] transition-colors"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
           >
-            <History className="h-4 w-4 text-[#4263EB]" />
+            <History className="h-4 w-4 text-[var(--accent-primary)]" />
             View History
           </Link>
           {canViewReports && (
             <Link
               href="/reports"
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#D3DCFA] bg-[#EEF2FF] px-4 py-3 text-sm font-semibold text-[#4263EB] hover:bg-[#E0E7FF] transition-colors"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft-bg)] px-4 py-3 text-sm font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-soft-hover)] transition-colors"
             >
               <FileSpreadsheet className="h-4 w-4" />
               Stock Reports &amp; Downloads
@@ -158,20 +158,20 @@ export function DashboardView({
       </div>
 
       {isEmptyWorkspace ? (
-        <div className="rounded-2xl border border-[#E7EAF0] bg-white p-12 text-center shadow-2xs">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#4263EB]">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-12 text-center shadow-2xs">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft-bg)] text-[var(--accent-primary)]">
             <Boxes className="h-7 w-7" />
           </div>
-          <h2 className="mt-4 text-lg font-semibold text-[#172033]">
+          <h2 className="mt-4 text-lg font-semibold text-[var(--text-primary)]">
             Your Live Store is ready
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-[#748096]">
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
             Add your first category and product in My Inventory, or switch to Demo Store in the top bar to explore the pre-loaded catalog.
           </p>
           <div className="mt-6 flex justify-center">
             <Link
               href="/inventory"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#4263EB] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#3653D0]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-solid-hover)]"
             >
               Open My Inventory
               <ArrowRight className="h-4 w-4" />
@@ -182,10 +182,10 @@ export function DashboardView({
         <>
           {/* Period Switcher for Total Used */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#748096]">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
               Store Snapshot · {data.dateRange.label}
             </span>
-            <div className="inline-flex items-center rounded-xl border border-[#E7EAF0] bg-white p-1 text-xs">
+            <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1 text-xs">
               {(
                 [
                   { id: 'today', label: 'Today' },
@@ -201,8 +201,8 @@ export function DashboardView({
                   className={cn(
                     'rounded-lg px-2.5 py-1 font-medium transition-colors',
                     preset === p.id
-                      ? 'bg-[#4263EB] text-white'
-                      : 'text-[#748096] hover:text-[#172033]'
+                      ? 'bg-[var(--accent-solid-bg)] text-white'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   )}
                 >
                   {p.label}
@@ -216,61 +216,61 @@ export function DashboardView({
             {/* TOTAL PRODUCTS */}
             <Link
               href="/inventory"
-              className="rounded-2xl border border-[#DCE4FF] bg-[#F4F7FF] p-5 transition-all hover:shadow-sm"
+              className="rounded-2xl border border-[var(--kpi-blue-border)] bg-[var(--kpi-blue-bg)] p-5 transition-all hover:shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#4263EB]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
                   Total Products
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4263EB]/12 text-[#4263EB]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-blue-icon-bg)] text-[var(--accent-primary)]">
                   <Boxes className="h-[18px] w-[18px]" />
                 </span>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight text-[#172033] tabular-nums">
+                <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
                   {data.kpis.totalStockItems}
                 </span>
-                <span className="text-sm font-medium text-[#748096]">
+                <span className="text-sm font-medium text-[var(--text-secondary)]">
                   unique SKUs
                 </span>
               </div>
-              <div className="mt-1.5 text-xs text-[#748096]">
+              <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
                 Across {data.kpis.totalCategories} categories
               </div>
             </Link>
 
-            {/* TOTAL QUANTITY (Unit-Safe — never mixes pieces & bottles) */}
-            <div className="rounded-2xl border border-[#E4D9FB] bg-[#F8F5FF] p-5">
+            {/* TOTAL QUANTITY (Unit-Safe) */}
+            <div className="rounded-2xl border border-[var(--kpi-purple-border)] bg-[var(--kpi-purple-bg)] p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#8055CC]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--status-purple)]">
                   Total Quantity
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8055CC]/12 text-[#8055CC]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-purple-icon-bg)] text-[var(--status-purple)]">
                   <PackageCheck className="h-[18px] w-[18px]" />
                 </span>
               </div>
-              <div className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-[#172033] tabular-nums">
+              <div className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
                 {qtyDisplay.primary}
               </div>
-              <div className="mt-1.5 text-xs text-[#748096] truncate">
+              <div className="mt-1.5 text-xs text-[var(--text-secondary)] truncate">
                 {qtyDisplay.secondary ?? 'Available across active SKUs'}
               </div>
             </div>
 
-            {/* TOTAL USED (Unit-Safe for Selected Period) */}
-            <div className="rounded-2xl border border-[#FCE0C6] bg-[#FFF8F1] p-5">
+            {/* TOTAL USED */}
+            <div className="rounded-2xl border border-[var(--kpi-orange-border)] bg-[var(--kpi-orange-bg)] p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#D77A27]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--status-orange)]">
                   Total Used ({data.dateRange.label})
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D77A27]/12 text-[#D77A27]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-orange-icon-bg)] text-[var(--status-orange)]">
                   <ArrowUpRight className="h-[18px] w-[18px]" />
                 </span>
               </div>
-              <div className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-[#172033] tabular-nums">
+              <div className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
                 {usedDisplay.primary}
               </div>
-              <div className="mt-1.5 text-xs text-[#748096] truncate">
+              <div className="mt-1.5 text-xs text-[var(--text-secondary)] truncate">
                 {usedDisplay.secondary ??
                   `+${formatQty(data.kpis.stockReceivedInPeriod)} received in period`}
               </div>
@@ -279,25 +279,25 @@ export function DashboardView({
             {/* LOW STOCK */}
             <Link
               href="/inventory?status=low_stock"
-              className="rounded-2xl border border-[#CBEFD9] bg-[#F2FBF6] p-5 transition-all hover:shadow-sm"
+              className="rounded-2xl border border-[var(--kpi-green-border)] bg-[var(--kpi-green-bg)] p-5 transition-all hover:shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#168653]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--status-green)]">
                   Low Stock
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#168653]/12 text-[#168653]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-green-icon-bg)] text-[var(--status-green)]">
                   <AlertCircle className="h-[18px] w-[18px]" />
                 </span>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight text-[#172033] tabular-nums">
+                <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
                   {data.kpis.lowStockItems + data.kpis.outOfStockItems}
                 </span>
-                <span className="text-sm font-medium text-[#748096]">
+                <span className="text-sm font-medium text-[var(--text-secondary)]">
                   variants
                 </span>
               </div>
-              <div className="mt-1.5 text-xs text-[#748096]">
+              <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
                 {data.kpis.outOfStockItems > 0
                   ? `${data.kpis.outOfStockItems} out of stock · ${data.kpis.lowStockItems} running low`
                   : 'Items at or below minimum level'}
@@ -308,50 +308,52 @@ export function DashboardView({
           {/* Below Summary Containers: A. Recently Updated + B. Running Low */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* A. Recently Updated */}
-            <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E7EAF0] px-6 py-4">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
                 <div>
-                  <h2 className="text-base font-semibold text-[#172033]">
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
                     Recently Updated
                   </h2>
-                  <p className="text-xs text-[#748096]">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Latest stock-in and usage entries
                   </p>
                 </div>
                 <Link
                   href="/movement"
-                  className="text-xs font-medium text-[#4263EB] hover:underline"
+                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
                 >
                   See all
                 </Link>
               </div>
               {data.recentTransactions.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#748096]">
+                <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
                   No recent movements recorded yet.
                 </div>
               ) : (
-                <div className="divide-y divide-[#F1F4FA]">
+                <div className="divide-y divide-[var(--border-row)]">
                   {data.recentTransactions.slice(0, 6).map((tx) => (
                     <Link
                       key={tx.id}
                       href={`/products/${tx.variantId}`}
-                      className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[#F7F8FC] transition-colors"
+                      className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium text-[#172033]">
+                          <span className="truncate text-sm font-medium text-[var(--text-primary)]">
                             {tx.productTypeName} — {tx.variantName}
                           </span>
                           <TransactionTypeBadge type={tx.transactionType} />
                         </div>
-                        <div className="mt-0.5 text-xs text-[#748096]">
+                        <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
                           {tx.performedByName} · {formatDateTime(tx.transactionDate)}
                         </div>
                       </div>
                       <span
                         className={cn(
                           'shrink-0 inline-flex items-center gap-1 text-sm font-semibold tabular-nums',
-                          tx.signedQuantity >= 0 ? 'text-[#168653]' : 'text-[#D77A27]'
+                          tx.signedQuantity >= 0
+                            ? 'text-[var(--status-green)]'
+                            : 'text-[var(--status-orange)]'
                         )}
                       >
                         {tx.signedQuantity >= 0 ? (
@@ -369,47 +371,47 @@ export function DashboardView({
             </section>
 
             {/* B. Running Low / Needs Attention */}
-            <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#E7EAF0] px-6 py-4">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
                 <div>
-                  <h2 className="text-base font-semibold text-[#172033]">
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
                     Running Low
                   </h2>
-                  <p className="text-xs text-[#748096]">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Items approaching or below minimum stock
                   </p>
                 </div>
                 <Link
                   href="/inventory?status=low_stock"
-                  className="text-xs font-medium text-[#4263EB] hover:underline"
+                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
                 >
                   Browse all
                 </Link>
               </div>
               {data.lowStockMaterials.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#168653]">
+                <div className="p-8 text-center text-sm text-[var(--status-green)]">
                   Every item is comfortably stocked!
                 </div>
               ) : (
-                <div className="divide-y divide-[#F1F4FA]">
+                <div className="divide-y divide-[var(--border-row)]">
                   {data.lowStockMaterials.slice(0, 6).map((item) => (
                     <Link
                       key={item.variant.id}
                       href={`/products/${item.variant.id}`}
-                      className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[#F7F8FC] transition-colors"
+                      className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors"
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-[#172033]">
+                        <div className="truncate text-sm font-medium text-[var(--text-primary)]">
                           {item.productType.isStandalone
                             ? item.productType.name
                             : `${item.productType.name} — ${item.variant.name}`}
                         </div>
-                        <div className="mt-0.5 text-xs text-[#748096] tabular-nums">
+                        <div className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
                           {item.remainingPercent}% left · Min level: {formatQty(item.variant.minStockThreshold)}% ({formatQty(item.effectiveMinQuantity)} {item.variant.unitCode})
                         </div>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="text-sm font-semibold text-[#172033] tabular-nums">
+                        <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                           {formatQty(item.currentQuantity)} {item.variant.unitCode}
                         </span>
                         <StockStatusBadge status={item.stockStatus} />
@@ -423,7 +425,6 @@ export function DashboardView({
         </>
       )}
 
-      {/* Quick Action Modal */}
       {quickMode && (
         <QuickActionModal
           mode={quickMode}

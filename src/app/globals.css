@@ -1,22 +1,198 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
+  color-scheme: light;
+
+  /* Core surfaces */
   --bg-canvas: #F7F8FC;
-  --bg-surface: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-topbar: rgba(255, 255, 255, 0.94);
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F7F8FC;
   --bg-muted: #F1F4FA;
+  --bg-hover: #F7F8FC;
+  --overlay-scrim: rgba(23, 32, 51, 0.42);
+  --brand-logo-bg: transparent;
+  --brand-logo-border: transparent;
+
+  /* Typography */
   --text-primary: #172033;
   --text-secondary: #748096;
+  --text-nav: #526077;
+  --text-muted: #94A3B8;
+
+  /* Borders & dividers */
+  --border-subtle: #E7EAF0;
+  --border-row: #F1F4FA;
+
+  /* Primary accent */
   --accent-primary: #4263EB;
   --accent-primary-hover: #3653D0;
-  --accent-soft: #EEF2FF;
-  --border-subtle: #E7EAF0;
+  --accent-solid-bg: #4263EB;
+  --accent-solid-hover: #3653D0;
+  --accent-soft-bg: #EEF2FF;
+  --accent-soft-hover: #E0E7FF;
+  --accent-soft-border: #D3DCFA;
+
+  /* Semantic colours */
   --status-green: #168653;
+  --status-green-solid: #168653;
+  --status-green-solid-hover: #126F45;
+  --status-green-bg: #ECFDF5;
+  --status-green-bg-hover: #DCFCE7;
+  --status-green-border: #BDE8D3;
+
   --status-orange: #D77A27;
-  --status-purple: #8055CC;
+  --status-orange-solid: #D77A27;
+  --status-orange-solid-hover: #BC691F;
+  --status-orange-bg: #FFF7ED;
+  --status-orange-text-strong: #C25E0E;
+  --status-orange-banner-text: #9A3412;
+  --status-orange-border: #FED7AA;
+
+  --status-amber: #D99B26;
+  --status-amber-text: #B45309;
+  --status-amber-bg: #FFFBEB;
+  --status-amber-border: #FDE68A;
+
   --status-danger: #DC4444;
+  --status-danger-text-strong: #C82828;
+  --status-danger-bg: #FEF2F2;
+  --status-danger-border: #FECACA;
+
+  --status-purple: #8055CC;
+  --status-purple-solid: #7048B8;
+  --status-purple-solid-hover: #5E3AA3;
+  --status-purple-bg: #F3EFFE;
+  --status-purple-border: #DDD2FA;
+
+  --status-neutral-text: #64748B;
+  --status-neutral-dot: #94A3B8;
+  --status-neutral-bg: #F1F5F9;
+  --status-neutral-border: #E2E8F0;
+
+  /* Dashboard summary cards */
+  --kpi-blue-bg: #F4F7FF;
+  --kpi-blue-border: #DCE4FF;
+  --kpi-blue-icon-bg: rgba(66, 99, 235, 0.12);
+
+  --kpi-purple-bg: #F8F5FF;
+  --kpi-purple-border: #E4D9FB;
+  --kpi-purple-icon-bg: rgba(128, 85, 204, 0.12);
+
+  --kpi-orange-bg: #FFF8F1;
+  --kpi-orange-border: #FCE0C6;
+  --kpi-orange-icon-bg: rgba(215, 122, 39, 0.12);
+
+  --kpi-green-bg: #F2FBF6;
+  --kpi-green-border: #CBEFD9;
+  --kpi-green-icon-bg: rgba(22, 134, 83, 0.12);
+
+  /* Charts */
+  --chart-grid: #E7EAF0;
+  --chart-tick: #748096;
+  --tooltip-bg: #FFFFFF;
+  --tooltip-shadow: 0 8px 24px rgba(15, 23, 42, 0.09);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --bg-canvas: #090B10;
+  --bg-sidebar: #0D1017;
+  --bg-topbar: rgba(13, 16, 23, 0.92);
+  --bg-card: #141923;
+  --bg-elevated: #1A2230;
+  --bg-muted: #161D2A;
+  --bg-hover: #1D2636;
+  --overlay-scrim: rgba(4, 6, 10, 0.72);
+  --brand-logo-bg: rgba(247, 248, 252, 0.94);
+  --brand-logo-border: rgba(255, 255, 255, 0.14);
+
+  /* Typography */
+  --text-primary: #F1F5F9;
+  --text-secondary: #9AA6B7;
+  --text-nav: #B3BFCE;
+  --text-muted: #758195;
+
+  /* Borders & dividers */
+  --border-subtle: #293241;
+  --border-row: #1F2735;
+
+  /* Primary accent */
+  --accent-primary: #8298FF;
+  --accent-primary-hover: #9AAEFF;
+  --accent-solid-bg: #4C6EF5;
+  --accent-solid-hover: #5C7CFA;
+  --accent-soft-bg: rgba(130, 152, 255, 0.14);
+  --accent-soft-hover: rgba(130, 152, 255, 0.22);
+  --accent-soft-border: rgba(130, 152, 255, 0.30);
+
+  /* Semantic colours */
+  --status-green: #42C98A;
+  --status-green-solid: #168653;
+  --status-green-solid-hover: #1A995F;
+  --status-green-bg: rgba(66, 201, 138, 0.13);
+  --status-green-bg-hover: rgba(66, 201, 138, 0.22);
+  --status-green-border: rgba(66, 201, 138, 0.28);
+
+  --status-orange: #F0B45D;
+  --status-orange-solid: #C96D1E;
+  --status-orange-solid-hover: #DC7B28;
+  --status-orange-bg: rgba(240, 180, 93, 0.13);
+  --status-orange-text-strong: #F0B45D;
+  --status-orange-banner-text: #F7C77D;
+  --status-orange-border: rgba(240, 180, 93, 0.30);
+
+  --status-amber: #F5B841;
+  --status-amber-text: #FCD34D;
+  --status-amber-bg: rgba(245, 184, 65, 0.13);
+  --status-amber-border: rgba(245, 184, 65, 0.28);
+
+  --status-danger: #F07878;
+  --status-danger-text-strong: #F79494;
+  --status-danger-bg: rgba(240, 120, 120, 0.13);
+  --status-danger-border: rgba(240, 120, 120, 0.30);
+
+  --status-purple: #B49AFF;
+  --status-purple-solid: #6D46B8;
+  --status-purple-solid-hover: #7E56CA;
+  --status-purple-bg: rgba(180, 154, 255, 0.14);
+  --status-purple-border: rgba(180, 154, 255, 0.28);
+
+  --status-neutral-text: #9AA6B7;
+  --status-neutral-dot: #758195;
+  --status-neutral-bg: rgba(148, 163, 184, 0.12);
+  --status-neutral-border: #293241;
+
+  /* Dashboard summary cards */
+  --kpi-blue-bg: rgba(130, 152, 255, 0.10);
+  --kpi-blue-border: rgba(130, 152, 255, 0.26);
+  --kpi-blue-icon-bg: rgba(130, 152, 255, 0.16);
+
+  --kpi-purple-bg: rgba(180, 154, 255, 0.10);
+  --kpi-purple-border: rgba(180, 154, 255, 0.26);
+  --kpi-purple-icon-bg: rgba(180, 154, 255, 0.16);
+
+  --kpi-orange-bg: rgba(240, 180, 93, 0.10);
+  --kpi-orange-border: rgba(240, 180, 93, 0.26);
+  --kpi-orange-icon-bg: rgba(240, 180, 93, 0.16);
+
+  --kpi-green-bg: rgba(66, 201, 138, 0.10);
+  --kpi-green-border: rgba(66, 201, 138, 0.26);
+  --kpi-green-icon-bg: rgba(66, 201, 138, 0.16);
+
+  /* Charts */
+  --chart-grid: #242D3D;
+  --chart-tick: #9AA6B7;
+  --tooltip-bg: #1A2230;
+  --tooltip-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
+
   html,
   body {
     background-color: var(--bg-canvas);
@@ -25,6 +201,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* Applied transiently during user toggle so themes animate smoothly (250ms) without flash on load */
+html.theme-animating *,
+html.theme-animating *::before,
+html.theme-animating *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tabular-nums {
@@ -36,6 +221,7 @@
     opacity: 0;
     transform: translateY(4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

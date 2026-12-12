@@ -309,10 +309,10 @@ export function StockMovementView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
           Stock Movement
         </h1>
-        <p className="mt-1 text-sm text-[#748096]">
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Select an action, pick your item, enter the quantity, and save.
         </p>
       </div>
@@ -330,25 +330,25 @@ export function StockMovementView({
           className={cn(
             'flex items-center gap-4 rounded-2xl border p-4 text-left transition-all',
             mode === 'in'
-              ? 'border-[#168653] bg-[#F2FBF6] shadow-2xs'
-              : 'border-[#E7EAF0] bg-white hover:border-[#CBEFD9]'
+              ? 'border-[var(--status-green)] bg-[var(--kpi-green-bg)] shadow-2xs'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--status-green-border)]'
           )}
         >
           <span
             className={cn(
               'flex h-11 w-11 items-center justify-center rounded-2xl',
               mode === 'in'
-                ? 'bg-[#168653] text-white'
-                : 'bg-[#ECFDF5] text-[#168653]'
+                ? 'bg-[var(--status-green-solid)] text-white'
+                : 'bg-[var(--status-green-bg)] text-[var(--status-green)]'
             )}
           >
             <Plus className="h-5 w-5" />
           </span>
           <div>
-            <div className="text-sm font-semibold text-[#172033]">
+            <div className="text-sm font-semibold text-[var(--text-primary)]">
               Add Stock (Stock In)
             </div>
-            <div className="text-xs text-[#748096]">
+            <div className="text-xs text-[var(--text-secondary)]">
               Record new materials received into the store
             </div>
           </div>
@@ -365,25 +365,25 @@ export function StockMovementView({
           className={cn(
             'flex items-center gap-4 rounded-2xl border p-4 text-left transition-all',
             mode === 'out'
-              ? 'border-[#D77A27] bg-[#FFF8F1] shadow-2xs'
-              : 'border-[#E7EAF0] bg-white hover:border-[#FCE0C6]'
+              ? 'border-[var(--status-orange)] bg-[var(--kpi-orange-bg)] shadow-2xs'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--status-orange-border)]'
           )}
         >
           <span
             className={cn(
               'flex h-11 w-11 items-center justify-center rounded-2xl',
               mode === 'out'
-                ? 'bg-[#D77A27] text-white'
-                : 'bg-[#FFF7ED] text-[#D77A27]'
+                ? 'bg-[var(--status-orange-solid)] text-white'
+                : 'bg-[var(--status-orange-bg)] text-[var(--status-orange)]'
             )}
           >
             <Minus className="h-5 w-5" />
           </span>
           <div>
-            <div className="text-sm font-semibold text-[#172033]">
+            <div className="text-sm font-semibold text-[var(--text-primary)]">
               Record Usage (Stock Out)
             </div>
-            <div className="text-xs text-[#748096]">
+            <div className="text-xs text-[var(--text-secondary)]">
               Deduct materials used with negative-stock protection
             </div>
           </div>
@@ -391,14 +391,14 @@ export function StockMovementView({
       </div>
 
       {!canAct ? (
-        <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5">
+        <div className="rounded-2xl border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] p-5">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="h-5 w-5 text-[#D77A27] shrink-0 mt-0.5" />
+            <ShieldAlert className="h-5 w-5 text-[var(--status-orange)] shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-semibold text-[#172033]">
+              <div className="text-sm font-semibold text-[var(--text-primary)]">
                 View-only role ({activeStaff.fullName})
               </div>
-              <p className="mt-1 text-xs text-[#748096]">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Switch to Store Officer, Inventory Manager, or Administrator in the header to record stock movements.
               </p>
             </div>
@@ -408,17 +408,17 @@ export function StockMovementView({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <form
             onSubmit={handleFormAction}
-            className="lg:col-span-2 rounded-2xl border border-[#E7EAF0] bg-white p-6 shadow-2xs space-y-5"
+            className="lg:col-span-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-5"
           >
             {successMsg && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-[#BDE8D3] bg-[#ECFDF5] px-4 py-3 text-xs font-medium text-[#168653] animate-fade-up">
+              <div className="flex items-start gap-2.5 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-4 py-3 text-xs font-medium text-[var(--status-green)] animate-fade-up">
                 <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{successMsg}</span>
               </div>
             )}
 
             {error && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs text-[#C82828]">
+              <div className="flex items-start gap-2.5 rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-xs text-[var(--status-danger-text-strong)]">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -427,13 +427,13 @@ export function StockMovementView({
             {/* Cascading Selectors: Category -> Product -> [Variant if not standalone] */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-medium text-[#172033] mb-1">
+                <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Category *
                 </label>
                 <select
                   value={categoryId}
                   onChange={(e) => onCategoryChange(e.target.value)}
-                  className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -444,13 +444,13 @@ export function StockMovementView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#172033] mb-1">
+                <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Product *
                 </label>
                 <select
                   value={productTypeId}
                   onChange={(e) => onProductTypeChange(e.target.value)}
-                  className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                 >
                   {productTypesInCat.map((pt) => (
                     <option key={pt.id} value={pt.id}>
@@ -462,7 +462,7 @@ export function StockMovementView({
 
               {selectedType && !selectedType.isStandalone ? (
                 <div>
-                  <label className="block text-xs font-medium text-[#172033] mb-1">
+                  <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                     Variant *
                   </label>
                   <select
@@ -472,7 +472,7 @@ export function StockMovementView({
                       setConfirming(false);
                       setError(null);
                     }}
-                    className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                   >
                     {variantsInType.map((v) => (
                       <option key={v.variant.id} value={v.variant.id}>
@@ -483,7 +483,7 @@ export function StockMovementView({
                 </div>
               ) : (
                 <div className="flex flex-col justify-end">
-                  <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-3 py-2 text-xs text-[#748096]">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-secondary)]">
                     Standalone item (no variant needed)
                   </div>
                 </div>
@@ -492,13 +492,13 @@ export function StockMovementView({
 
             {/* Available Quantity Banner for Record Usage */}
             {selectedItem && mode === 'out' && (
-              <div className="flex items-center justify-between rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3 text-sm">
-                <span className="font-medium text-[#172033]">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-sm">
+                <span className="font-medium text-[var(--text-primary)]">
                   {selectedItem.productType.isStandalone
                     ? selectedItem.productType.name
                     : `${selectedItem.productType.name} → ${selectedItem.variant.name}`}
                 </span>
-                <span className="font-semibold text-[#4263EB] tabular-nums">
+                <span className="font-semibold text-[var(--accent-primary)] tabular-nums">
                   Available stock: {formatQty(available)} {selectedItem.variant.unitCode}
                 </span>
               </div>
@@ -507,7 +507,7 @@ export function StockMovementView({
             {/* Quantity & Purpose */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[#172033] mb-1">
+                <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   {mode === 'in' ? 'Quantity Received' : 'Quantity Used'} (
                   {selectedItem?.variant.unitCode ?? 'pieces'}) *
                 </label>
@@ -524,23 +524,23 @@ export function StockMovementView({
                   }}
                   placeholder="e.g. 500"
                   className={cn(
-                    'w-full rounded-xl border px-3 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:outline-none',
+                    'w-full rounded-xl border px-3 py-2 text-sm font-semibold text-[var(--text-primary)] tabular-nums focus:outline-none',
                     exceedsAvailable
-                      ? 'border-[#DC4444] bg-[#FEF2F2]'
-                      : 'border-[#E7EAF0] focus:border-[#4263EB]'
+                      ? 'border-[var(--status-danger)] bg-[var(--status-danger-bg)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] focus:border-[var(--accent-primary)]'
                   )}
                 />
               </div>
 
               {mode === 'out' && (
                 <div>
-                  <label className="block text-xs font-medium text-[#172033] mb-1">
+                  <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                     Reason / Purpose
                   </label>
                   <select
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                   >
                     {ISSUE_REASONS.map((r) => (
                       <option key={r} value={r}>
@@ -553,7 +553,7 @@ export function StockMovementView({
             </div>
 
             {exceedsAvailable && selectedItem && (
-              <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#C82828]">
+              <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-2.5 text-xs text-[var(--status-danger-text-strong)]">
                 Insufficient stock: you cannot remove more than the available {formatQty(available)} {selectedItem.variant.unitCode}.
               </div>
             )}
@@ -563,7 +563,7 @@ export function StockMovementView({
               <button
                 type="button"
                 onClick={() => setShowOptional((prev) => !prev)}
-                className="text-xs font-medium text-[#748096] hover:text-[#172033]"
+                className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 {showOptional
                   ? '− Hide optional supplier, date & notes'
@@ -571,17 +571,17 @@ export function StockMovementView({
               </button>
 
               {showOptional && (
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-4">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
                   {mode === 'in' && (
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] font-medium text-[#748096]">
+                        <label className="text-[11px] font-medium text-[var(--text-secondary)]">
                           Supplier (Optional)
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowAddSupplier((p) => !p)}
-                          className="text-[11px] font-medium text-[#4263EB] hover:underline"
+                          className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline"
                         >
                           + Add new
                         </button>
@@ -589,7 +589,7 @@ export function StockMovementView({
                       <select
                         value={supplierId}
                         onChange={(e) => setSupplierId(e.target.value)}
-                        className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                       >
                         <option value="">None</option>
                         {suppliers.map((s) => (
@@ -605,12 +605,12 @@ export function StockMovementView({
                             value={newSupplierName}
                             onChange={(e) => setNewSupplierName(e.target.value)}
                             placeholder="Supplier name..."
-                            className="flex-1 rounded-lg border border-[#E7EAF0] bg-white px-2 py-1 text-xs"
+                            className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1 text-xs text-[var(--text-primary)]"
                           />
                           <button
                             type="button"
                             onClick={handleAddSupplier}
-                            className="rounded-lg bg-[#4263EB] px-2.5 py-1 text-xs text-white"
+                            className="rounded-lg bg-[var(--accent-solid-bg)] px-2.5 py-1 text-xs text-white"
                           >
                             Save
                           </button>
@@ -620,33 +620,33 @@ export function StockMovementView({
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-medium text-[#748096] mb-1">
+                    <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                       Date
                     </label>
                     <input
                       type="date"
                       value={dateValue}
                       onChange={(e) => setDateValue(e.target.value)}
-                      className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                     />
                   </div>
 
                   {mode === 'in' && selectedItem?.variant.trackBatches && (
                     <div>
-                      <label className="block text-[11px] font-medium text-[#748096] mb-1">
+                      <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                         Batch Number
                       </label>
                       <input
                         type="text"
                         value={batchNumber}
                         onChange={(e) => setBatchNumber(e.target.value)}
-                        className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                       />
                     </div>
                   )}
 
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-medium text-[#748096] mb-1">
+                    <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                       Notes (Optional)
                     </label>
                     <input
@@ -654,7 +654,7 @@ export function StockMovementView({
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Optional delivery or job note..."
-                      className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                     />
                   </div>
                 </div>
@@ -663,8 +663,8 @@ export function StockMovementView({
 
             {/* Action / Confirmation */}
             {confirming && selectedItem ? (
-              <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF8F1] p-4 space-y-2.5 animate-fade-up">
-                <p className="text-sm font-medium text-[#172033]">
+              <div className="rounded-2xl border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] p-4 space-y-2.5 animate-fade-up">
+                <p className="text-sm font-medium text-[var(--text-primary)]">
                   You are about to remove{' '}
                   <strong className="tabular-nums">
                     {formatQty(numQty)} {selectedItem.variant.unitCode}
@@ -677,14 +677,14 @@ export function StockMovementView({
                   </strong>{' '}
                   from inventory.
                 </p>
-                <p className="text-xs text-[#748096]">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Remaining after this transaction:{' '}
-                  <strong className="text-[#172033] tabular-nums">
+                  <strong className="text-[var(--text-primary)] tabular-nums">
                     {formatQty(remainingAfter)} {selectedItem.variant.unitCode}
                   </strong>
                   {selectedItem.variant.minStockThreshold > 0 &&
                     remainingAfter <= selectedItem.effectiveMinQuantity && (
-                      <span className="ml-2 inline-block rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-medium text-[#92400E]">
+                      <span className="ml-2 inline-block rounded-md bg-[var(--status-amber-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--status-amber-text)]">
                         At/below min level ({formatQty(selectedItem.variant.minStockThreshold)}% /{' '}
                         {formatQty(selectedItem.effectiveMinQuantity)} {selectedItem.variant.unitCode})
                       </span>
@@ -695,7 +695,7 @@ export function StockMovementView({
                     type="button"
                     disabled={submitting}
                     onClick={commitTransaction}
-                    className="rounded-xl bg-[#D77A27] px-4 py-2 text-xs font-semibold text-white hover:bg-[#BC691F] disabled:opacity-50"
+                    className="rounded-xl bg-[var(--status-orange-solid)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--status-orange-solid-hover)] disabled:opacity-50"
                   >
                     {submitting ? 'Saving...' : 'Confirm'}
                   </button>
@@ -703,7 +703,7 @@ export function StockMovementView({
                     type="button"
                     disabled={submitting}
                     onClick={() => setConfirming(false)}
-                    className="rounded-xl border border-[#E7EAF0] bg-white px-3.5 py-2 text-xs font-medium text-[#748096] hover:text-[#172033]"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     Edit
                   </button>
@@ -724,8 +724,8 @@ export function StockMovementView({
                   className={cn(
                     'rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-45',
                     mode === 'in'
-                      ? 'bg-[#168653] hover:bg-[#126F45]'
-                      : 'bg-[#D77A27] hover:bg-[#BC691F]'
+                      ? 'bg-[var(--status-green-solid)] hover:bg-[var(--status-green-solid-hover)]'
+                      : 'bg-[var(--status-orange-solid)] hover:bg-[var(--status-orange-solid-hover)]'
                   )}
                 >
                   {mode === 'in'
@@ -739,41 +739,41 @@ export function StockMovementView({
           </form>
 
           {/* Live Balance Preview */}
-          <aside className="rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-2xs h-fit space-y-4">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#748096]">
+          <aside className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xs h-fit space-y-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Balance Preview
             </div>
             {selectedItem && (
               <>
                 <div>
-                  <div className="text-sm font-semibold text-[#172033]">
+                  <div className="text-sm font-semibold text-[var(--text-primary)]">
                     {selectedItem.productType.isStandalone
                       ? selectedItem.productType.name
                       : `${selectedItem.productType.name} — ${selectedItem.variant.name}`}
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className="font-mono text-xs text-[#748096]">
+                    <span className="font-mono text-xs text-[var(--text-secondary)]">
                       {selectedItem.variant.sku}
                     </span>
                     <StockStatusBadge status={selectedItem.stockStatus} />
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-4 space-y-2.5 text-xs">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2.5 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#748096]">Available now</span>
-                    <span className="font-semibold text-[#172033] tabular-nums">
+                    <span className="text-[var(--text-secondary)]">Available now</span>
+                    <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                       {formatQty(available)} {selectedItem.variant.unitCode}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#748096]">
+                    <span className="text-[var(--text-secondary)]">
                       {mode === 'in' ? 'Adding' : 'Removing'}
                     </span>
                     <span
                       className={cn(
                         'font-semibold tabular-nums',
-                        mode === 'in' ? 'text-[#168653]' : 'text-[#D77A27]'
+                        mode === 'in' ? 'text-[var(--status-green)]' : 'text-[var(--status-orange)]'
                       )}
                     >
                       {mode === 'in' ? '+' : '−'}
@@ -781,14 +781,14 @@ export function StockMovementView({
                       {selectedItem.variant.unitCode}
                     </span>
                   </div>
-                  <div className="border-t border-[#E7EAF0] pt-2.5 flex justify-between">
-                    <span className="font-semibold text-[#172033]">
+                  <div className="border-t border-[var(--border-subtle)] pt-2.5 flex justify-between">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       Remaining after
                     </span>
                     <span
                       className={cn(
                         'font-semibold tabular-nums',
-                        exceedsAvailable ? 'text-[#DC4444]' : 'text-[#8055CC]'
+                        exceedsAvailable ? 'text-[var(--status-danger)]' : 'text-[var(--status-purple)]'
                       )}
                     >
                       {exceedsAvailable
@@ -798,16 +798,16 @@ export function StockMovementView({
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-[#748096]">
+                <div className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                   <div className="flex justify-between">
                     <span>Min Level (%)</span>
-                    <span className="font-medium text-[#172033] tabular-nums">
+                    <span className="font-medium text-[var(--text-primary)] tabular-nums">
                       {formatQty(selectedItem.variant.minStockThreshold)}% ({formatQty(selectedItem.effectiveMinQuantity)} {selectedItem.variant.unitCode})
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Staff</span>
-                    <span className="font-medium text-[#172033]">
+                    <span className="font-medium text-[var(--text-primary)]">
                       {activeStaff.fullName}
                     </span>
                   </div>
@@ -819,15 +819,15 @@ export function StockMovementView({
       )}
 
       {/* Recent Accountability Log */}
-      <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E7EAF0] px-6 py-4">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-[#748096]" />
+            <History className="h-4 w-4 text-[var(--text-secondary)]" />
             <div>
-              <h2 className="text-base font-semibold text-[#172033]">
-                Recent Movements & History
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Recent Movements &amp; History
               </h2>
-              <p className="text-xs text-[#748096]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Every recorded addition, usage, and balance update
               </p>
             </div>
@@ -836,8 +836,8 @@ export function StockMovementView({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
-                <th className="px-6 py-3">Date & Ref</th>
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
+                <th className="px-6 py-3">Date &amp; Ref</th>
                 <th className="px-4 py-3">Activity</th>
                 <th className="px-4 py-3">Item</th>
                 <th className="px-4 py-3 text-right">Quantity</th>
@@ -845,21 +845,21 @@ export function StockMovementView({
                 <th className="px-6 py-3">Staff</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F4FA]">
+            <tbody className="divide-y divide-[var(--border-row)]">
               {recentTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-sm text-[#748096]">
+                  <td colSpan={6} className="px-6 py-8 text-center text-sm text-[var(--text-secondary)]">
                     No movements recorded yet.
                   </td>
                 </tr>
               ) : (
                 recentTransactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#F7F8FC]">
+                  <tr key={tx.id} className="hover:bg-[var(--bg-hover)]">
                     <td className="px-6 py-3">
-                      <div className="text-xs font-medium text-[#172033]">
+                      <div className="text-xs font-medium text-[var(--text-primary)]">
                         {formatDateTime(tx.transactionDate)}
                       </div>
-                      <div className="font-mono text-[11px] text-[#748096]">
+                      <div className="font-mono text-[11px] text-[var(--text-secondary)]">
                         {tx.referenceNumber}
                       </div>
                     </td>
@@ -869,18 +869,18 @@ export function StockMovementView({
                     <td className="px-4 py-3">
                       <Link
                         href={`/products/${tx.variantId}`}
-                        className="font-medium text-[#172033] hover:text-[#4263EB]"
+                        className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
                       >
                         {tx.productTypeName} — {tx.variantName}
                       </Link>
-                      <div className="text-xs text-[#748096]">
+                      <div className="text-xs text-[var(--text-secondary)]">
                         {tx.reason || tx.supplierName || tx.categoryName}
                       </div>
                     </td>
                     <td
                       className={cn(
                         'px-4 py-3 text-right font-semibold tabular-nums',
-                        tx.signedQuantity >= 0 ? 'text-[#168653]' : 'text-[#D77A27]'
+                        tx.signedQuantity >= 0 ? 'text-[var(--status-green)]' : 'text-[var(--status-orange)]'
                       )}
                     >
                       <span className="inline-flex items-center gap-1">
@@ -893,10 +893,10 @@ export function StockMovementView({
                         {formatQty(tx.signedQuantity)} {tx.unitCode}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-medium text-[#172033] tabular-nums">
+                    <td className="px-4 py-3 text-right font-medium text-[var(--text-primary)] tabular-nums">
                       {formatQty(tx.balanceAfter)}
                     </td>
-                    <td className="px-6 py-3 text-xs text-[#172033]">
+                    <td className="px-6 py-3 text-xs text-[var(--text-primary)]">
                       {tx.performedByName}
                     </td>
                   </tr>

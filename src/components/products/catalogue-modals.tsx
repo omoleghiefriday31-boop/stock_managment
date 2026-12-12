@@ -20,19 +20,19 @@ interface ModalWrapperProps {
 
 function ModalWrapper({ title, subtitle, onClose, children }: ModalWrapperProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172033]/40 p-4">
-      <div className="w-full max-w-lg rounded-xl border border-[#E7EAF0] bg-white shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-        <div className="flex items-start justify-between border-b border-[#E7EAF0] px-5 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay-scrim)] p-4 backdrop-blur-[2px]">
+      <div className="w-full max-w-lg rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="flex items-start justify-between border-b border-[var(--border-subtle)] px-5 py-4">
           <div>
-            <h3 className="text-base font-semibold text-[#172033]">{title}</h3>
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">{title}</h3>
             {subtitle && (
-              <p className="mt-0.5 text-xs text-[#748096]">{subtitle}</p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-[#748096] hover:bg-[#F1F5F9]"
+            className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -108,12 +108,12 @@ export function CategoryModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text-strong)]">
             {error}
           </div>
         )}
         <div>
-          <label className="block text-xs font-medium text-[#172033] mb-1">
+          <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
             Category Name *
           </label>
           <input
@@ -122,11 +122,11 @@ export function CategoryModal({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Cards, Inks, Packaging Materials"
-            className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#172033] mb-1">
+          <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
             Description
           </label>
           <textarea
@@ -134,12 +134,12 @@ export function CategoryModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Brief description of materials inside this category"
-            className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
         {!editing && (
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Custom Variant Fields (comma-separated, optional)
             </label>
             <input
@@ -147,7 +147,7 @@ export function CategoryModal({
               value={fieldsText}
               onChange={(e) => setFieldsText(e.target.value)}
               placeholder="e.g., Surface Finish, Chip Type, GSM"
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
         )}
@@ -155,14 +155,14 @@ export function CategoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096] hover:bg-[#F7F8FC]"
+            className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#3653D0] disabled:opacity-60"
+            className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60"
           >
             {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Category'}
           </button>
@@ -230,20 +230,20 @@ export function ProductTypeModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text-strong)]">
             {error}
           </div>
         )}
         {!editing && (
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Parent Category *
             </label>
             <select
               required
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               {categories
                 .filter((c) => c.isActive)
@@ -256,7 +256,7 @@ export function ProductTypeModal({
           </div>
         )}
         <div>
-          <label className="block text-xs font-medium text-[#172033] mb-1">
+          <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
             Product Type Name *
           </label>
           <input
@@ -265,32 +265,32 @@ export function ProductTypeModal({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., NFC Cards, RFID Cards, Kraft Hardcover A5"
-            className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#172033] mb-1">
+          <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
             Description
           </label>
           <textarea
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096] hover:bg-[#F7F8FC]"
+            className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#3653D0] disabled:opacity-60"
+            className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60"
           >
             {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Product Type'}
           </button>
@@ -410,7 +410,7 @@ export function VariantModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text-strong)]">
             {error}
           </div>
         )}
@@ -418,7 +418,7 @@ export function VariantModal({
         {!editing && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Category *
               </label>
               <select
@@ -429,7 +429,7 @@ export function VariantModal({
                   const first = productTypes.find((pt) => pt.categoryId === cid && pt.isActive);
                   setProductTypeId(first?.id ?? '');
                 }}
-                className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               >
                 {categories
                   .filter((c) => c.isActive)
@@ -441,14 +441,14 @@ export function VariantModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Product Type *
               </label>
               <select
                 required
                 value={productTypeId}
                 onChange={(e) => setProductTypeId(e.target.value)}
-                className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               >
                 {filteredTypes.length === 0 ? (
                   <option value="">No product types in category</option>
@@ -466,7 +466,7 @@ export function VariantModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Variant Name *
             </label>
             <input
@@ -475,11 +475,11 @@ export function VariantModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Eggshell, Luster, Medium"
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Unique SKU *
             </label>
             <input
@@ -488,20 +488,20 @@ export function VariantModal({
               value={sku}
               onChange={(e) => setSku(e.target.value.toUpperCase())}
               placeholder="e.g., CRD-NFC-EGG"
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 font-mono text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Unit *
             </label>
             <select
               value={unitCode}
               onChange={(e) => setUnitCode(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] px-2.5 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               {units.map((u) => (
                 <option key={u.code} value={u.code}>
@@ -511,7 +511,7 @@ export function VariantModal({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Min Stock (%)
             </label>
             <div className="relative">
@@ -522,15 +522,15 @@ export function VariantModal({
                 step="any"
                 value={minStock}
                 onChange={(e) => setMinStock(e.target.value)}
-                className="w-full rounded-xl border border-[#E7EAF0] px-2.5 py-2 pr-7 text-sm text-[#172033] tabular-nums focus:border-[#4263EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 pr-7 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
               />
-              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#748096]">
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[var(--text-secondary)]">
                 %
               </span>
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Critical (%)
             </label>
             <div className="relative">
@@ -541,15 +541,15 @@ export function VariantModal({
                 step="any"
                 value={criticalStock}
                 onChange={(e) => setCriticalStock(e.target.value)}
-                className="w-full rounded-xl border border-[#E7EAF0] px-2.5 py-2 pr-7 text-sm text-[#172033] tabular-nums focus:border-[#4263EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 pr-7 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
               />
-              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#748096]">
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[var(--text-secondary)]">
                 %
               </span>
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Reorder Qty
             </label>
             <input
@@ -558,14 +558,14 @@ export function VariantModal({
               step="any"
               value={reorderQty}
               onChange={(e) => setReorderQty(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
         </div>
 
         {!editing && (
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Opening Quantity (recorded as ledger entry if &gt; 0)
             </label>
             <input
@@ -574,17 +574,17 @@ export function VariantModal({
               step="any"
               value={openingQty}
               onChange={(e) => setOpeningQty(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] tabular-nums focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
         )}
 
-        <div className="rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-3 space-y-2.5">
-          <div className="text-xs font-semibold text-[#172033]">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 space-y-2.5">
+          <div className="text-xs font-semibold text-[var(--text-primary)]">
             Batch & Expiry Controls
           </div>
           <div className="flex flex-wrap gap-4">
-            <label className="flex items-center gap-2 text-xs text-[#172033]">
+            <label className="flex items-center gap-2 text-xs text-[var(--text-primary)]">
               <input
                 type="checkbox"
                 checked={trackBatches || trackExpiry}
@@ -594,11 +594,11 @@ export function VariantModal({
                     setStrategy('FIFO');
                   }
                 }}
-                className="rounded border-[#CBD5E1]"
+                className="rounded border-[var(--border-subtle)] accent-[var(--accent-solid-bg)]"
               />
               Enable batch tracking
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#172033]">
+            <label className="flex items-center gap-2 text-xs text-[var(--text-primary)]">
               <input
                 type="checkbox"
                 checked={trackExpiry}
@@ -609,20 +609,20 @@ export function VariantModal({
                     setStrategy('FEFO');
                   }
                 }}
-                className="rounded border-[#CBD5E1]"
+                className="rounded border-[var(--border-subtle)] accent-[var(--accent-solid-bg)]"
               />
               Track expiry dates (FEFO)
             </label>
           </div>
           {(trackBatches || trackExpiry) && (
             <div className="pt-1">
-              <label className="block text-[11px] font-medium text-[#748096] mb-1">
+              <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                 Stock Issue Allocation Rule
               </label>
               <select
                 value={strategy === 'NONE' ? 'FIFO' : strategy}
                 onChange={(e) => setStrategy(e.target.value as AllocationStrategy)}
-                className="rounded-md border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
               >
                 <option value="FIFO">FIFO (First In, First Out)</option>
                 <option value="FEFO">FEFO (First Expired, First Out)</option>
@@ -633,13 +633,13 @@ export function VariantModal({
 
         {activeCategory && activeCategory.customFieldSchema.length > 0 && (
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-[#172033]">
+            <div className="text-xs font-semibold text-[var(--text-primary)]">
               Category Custom Fields ({activeCategory.name})
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {activeCategory.customFieldSchema.map((field) => (
                 <div key={field.key}>
-                  <label className="block text-[11px] text-[#748096] mb-1">
+                  <label className="block text-[11px] text-[var(--text-secondary)] mb-1">
                     {field.label}
                   </label>
                   <input
@@ -651,7 +651,7 @@ export function VariantModal({
                         [field.key]: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#E7EAF0] px-2.5 py-1.5 text-xs text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                   />
                 </div>
               ))}
@@ -663,14 +663,14 @@ export function VariantModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096] hover:bg-[#F7F8FC]"
+            className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || (!editing && !productTypeId)}
-            className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#3653D0] disabled:opacity-60"
+            className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60"
           >
             {saving ? 'Saving...' : editing ? 'Save Variant' : 'Create Variant'}
           </button>
@@ -775,7 +775,7 @@ export function QuickAddItemModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+          <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs text-[var(--status-danger-text-strong)]">
             {error}
           </div>
         )}
@@ -783,14 +783,14 @@ export function QuickAddItemModal({
         {/* 1. Select or create category */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-medium text-[#172033]">
+            <label className="text-xs font-medium text-[var(--text-primary)]">
               1. Category *
             </label>
             {activeCategories.length > 0 && (
               <button
                 type="button"
                 onClick={() => setCreateNewCategory((prev) => !prev)}
-                className="text-[11px] font-medium text-[#4263EB] hover:underline"
+                className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline"
               >
                 {createNewCategory ? 'Choose existing' : '+ New category'}
               </button>
@@ -803,13 +803,13 @@ export function QuickAddItemModal({
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               placeholder="e.g., Cards, Packaging, Inks"
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           ) : (
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               {activeCategories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -823,7 +823,7 @@ export function QuickAddItemModal({
         {/* 2. Product type + 3. Variant or Standalone */}
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               2. Product Name / Type *
             </label>
             <input
@@ -832,23 +832,23 @@ export function QuickAddItemModal({
               value={productTypeName}
               onChange={(e) => setProductTypeName(e.target.value)}
               placeholder="e.g., RFID, Metal Cards, RFID Dual Chip"
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[#172033] cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-xs text-[var(--text-primary)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={isStandalone}
               onChange={(e) => setIsStandalone(e.target.checked)}
-              className="rounded border-[#CBD5E1]"
+              className="rounded border-[var(--border-subtle)] accent-[var(--accent-solid-bg)]"
             />
             Standalone product (no separate variants needed)
           </label>
 
           {!isStandalone && (
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 3. Variant Name *
               </label>
               <input
@@ -857,7 +857,7 @@ export function QuickAddItemModal({
                 value={variantName}
                 onChange={(e) => setVariantName(e.target.value)}
                 placeholder="e.g., Classic Lustre, Egg Shell, Big Size"
-                className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </div>
           )}
@@ -866,7 +866,7 @@ export function QuickAddItemModal({
         {/* 4. Auto SKU + 5. Unit + 6. Min Stock + Opening Qty */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               4. SKU (auto-generated)
             </label>
             <input
@@ -874,18 +874,18 @@ export function QuickAddItemModal({
               value={customSku}
               onChange={(e) => setCustomSku(e.target.value.toUpperCase())}
               placeholder={autoSku}
-              className="w-full rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-3 py-2 font-mono text-sm text-[#172033] focus:border-[#4263EB] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               5. Unit *
             </label>
             <select
               value={unitCode}
               onChange={(e) => setUnitCode(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               {units.map((u) => (
                 <option key={u.code} value={u.code}>
@@ -898,7 +898,7 @@ export function QuickAddItemModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               6. Minimum Stock Level (%)
             </label>
             <div className="relative">
@@ -909,20 +909,20 @@ export function QuickAddItemModal({
                 step="any"
                 value={minStock}
                 onChange={(e) => setMinStock(e.target.value)}
-                className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 pr-8 text-sm text-[#172033] tabular-nums focus:border-[#4263EB] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 pr-8 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#748096]">
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--text-secondary)]">
                 %
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-[#748096]">
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
               {Number(openingQty) > 0 && Number(minStock) > 0
                 ? `Alerts when stock falls to ≤ ${Math.round(((Number(openingQty) * Number(minStock)) / 100) * 1000) / 1000} ${unitCode}`
                 : 'Triggers Running Low when remaining stock falls to this %'}
             </p>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Starting Stock (Optional)
             </label>
             <input
@@ -931,7 +931,7 @@ export function QuickAddItemModal({
               step="any"
               value={openingQty}
               onChange={(e) => setOpeningQty(e.target.value)}
-              className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm text-[#172033] tabular-nums focus:border-[#4263EB] focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
         </div>
@@ -940,14 +940,14 @@ export function QuickAddItemModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096] hover:bg-[#F7F8FC]"
+            className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3653D0] disabled:opacity-60"
+            className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-solid-hover)] disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Save Item'}
           </button>

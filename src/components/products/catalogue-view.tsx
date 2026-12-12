@@ -49,18 +49,38 @@ interface CategoryVisualMeta {
 function getCategoryVisual(name: string): CategoryVisualMeta {
   const n = name.toLowerCase();
   if (n.includes('holder')) {
-    return { icon: WalletCards, iconBg: 'bg-[#F3EFFE]', iconText: 'text-[#8055CC]' };
+    return {
+      icon: WalletCards,
+      iconBg: 'bg-[var(--status-purple-bg)]',
+      iconText: 'text-[var(--status-purple)]',
+    };
   }
   if (n.includes('card')) {
-    return { icon: CreditCard, iconBg: 'bg-[#EEF2FF]', iconText: 'text-[#4263EB]' };
+    return {
+      icon: CreditCard,
+      iconBg: 'bg-[var(--accent-soft-bg)]',
+      iconText: 'text-[var(--accent-primary)]',
+    };
   }
   if (n.includes('craft')) {
-    return { icon: Scissors, iconBg: 'bg-[#FFF7ED]', iconText: 'text-[#D77A27]' };
+    return {
+      icon: Scissors,
+      iconBg: 'bg-[var(--status-orange-bg)]',
+      iconText: 'text-[var(--status-orange)]',
+    };
   }
   if (n.includes('notepad') || n.includes('vintage')) {
-    return { icon: BookOpen, iconBg: 'bg-[#ECFDF5]', iconText: 'text-[#168653]' };
+    return {
+      icon: BookOpen,
+      iconBg: 'bg-[var(--status-green-bg)]',
+      iconText: 'text-[var(--status-green)]',
+    };
   }
-  return { icon: Box, iconBg: 'bg-[#F1F4FA]', iconText: 'text-[#526077]' };
+  return {
+    icon: Box,
+    iconBg: 'bg-[var(--bg-muted)]',
+    iconText: 'text-[var(--text-nav)]',
+  };
 }
 
 interface CatalogueViewProps {
@@ -240,10 +260,10 @@ export function CatalogueView({
       {/* Header & Simple Add New Item CTA */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#172033]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             My Inventory
           </h1>
-          <p className="mt-1 text-sm text-[#748096]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Select a category to browse products and variants, or search any SKU instantly.
           </p>
         </div>
@@ -253,7 +273,7 @@ export function CatalogueView({
             <button
               type="button"
               onClick={() => setQuickAddOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#4263EB] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#3653D0] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs hover:bg-[var(--accent-solid-hover)] transition-colors"
             >
               <PackagePlus className="h-4 w-4" />
               Add New Item
@@ -263,15 +283,15 @@ export function CatalogueView({
       </div>
 
       {/* Search & Simple Filter Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center rounded-2xl border border-[#E7EAF0] bg-white p-3.5 shadow-2xs">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5 shadow-2xs">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#748096]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search RFID, NFC, Metal Cards, Acrylic Cards, Craft items, or SKU..."
-            className="w-full rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] pl-10 pr-4 py-2 text-sm text-[#172033] placeholder:text-[#748096] focus:border-[#4263EB] focus:bg-white focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-10 pr-4 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-card)] focus:outline-none transition-colors"
           />
         </div>
 
@@ -289,8 +309,8 @@ export function CatalogueView({
               className={cn(
                 'rounded-xl px-3 py-1.5 text-xs font-medium transition-colors',
                 statusFilter === pill.id
-                  ? 'bg-[#4263EB] text-white'
-                  : 'bg-[#F7F8FC] text-[#748096] hover:text-[#172033]'
+                  ? 'bg-[var(--accent-solid-bg)] text-white'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               )}
             >
               {pill.label}
@@ -309,20 +329,20 @@ export function CatalogueView({
                 setSelectedCategoryId(null);
                 setSelectedTypeId(null);
               }}
-              className="font-medium text-[#4263EB] hover:underline"
+              className="font-medium text-[var(--accent-primary)] hover:underline"
             >
               All Categories
             </button>
             {selectedCategory && (
               <>
-                <ChevronRight className="h-4 w-4 text-[#748096]" />
+                <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" />
                 <button
                   type="button"
                   onClick={() => setSelectedTypeId(null)}
                   className={cn(
                     selectedType
-                      ? 'font-medium text-[#4263EB] hover:underline'
-                      : 'font-semibold text-[#172033]'
+                      ? 'font-medium text-[var(--accent-primary)] hover:underline'
+                      : 'font-semibold text-[var(--text-primary)]'
                   )}
                 >
                   {selectedCategory.name}
@@ -331,8 +351,8 @@ export function CatalogueView({
             )}
             {selectedType && (
               <>
-                <ChevronRight className="h-4 w-4 text-[#748096]" />
-                <span className="font-semibold text-[#172033]">
+                <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" />
+                <span className="font-semibold text-[var(--text-primary)]">
                   {selectedType.name}
                 </span>
               </>
@@ -346,7 +366,7 @@ export function CatalogueView({
                 onClick={() =>
                   setCategoryModal({ open: true, editing: selectedCategory })
                 }
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E7EAF0] bg-white px-3 py-1.5 text-xs font-medium text-[#748096] hover:text-[#172033]"
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <Edit3 className="h-3.5 w-3.5" />
                 Rename Category
@@ -358,18 +378,18 @@ export function CatalogueView({
 
       {/* Main Browser View */}
       {categories.length === 0 ? (
-        <div className="rounded-2xl border border-[#E7EAF0] bg-white p-12 text-center shadow-2xs">
-          <h2 className="text-base font-semibold text-[#172033]">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-12 text-center shadow-2xs">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             No items in inventory yet
           </h2>
-          <p className="mt-1 text-sm text-[#748096]">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Add your first category and product to start tracking inventory.
           </p>
           {canManage && (
             <button
               type="button"
               onClick={() => setQuickAddOpen(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3653D0]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-solid-hover)]"
             >
               <FolderPlus className="h-4 w-4" />
               Add First Item
@@ -415,7 +435,7 @@ export function CatalogueView({
                     }
                   }}
                   className={cn(
-                    'group cursor-pointer rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-2xs transition-all duration-150 hover:border-[#4263EB]/45 hover:shadow-md hover:-translate-y-0.5',
+                    'group cursor-pointer rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xs transition-all duration-150 hover:border-[var(--accent-primary)]/50 hover:shadow-md hover:-translate-y-0.5',
                     !category.isActive && 'opacity-60'
                   )}
                 >
@@ -433,40 +453,40 @@ export function CatalogueView({
                     {lowCount > 0 ? (
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium',
+                          'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
                           outCount > 0
-                            ? 'bg-[#FEF2F2] text-[#C82828]'
-                            : 'bg-[#FFF7ED] text-[#D77A27]'
+                            ? 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-text-strong)]'
+                            : 'border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] text-[var(--status-orange)]'
                         )}
                       >
                         <AlertTriangle className="h-3 w-3" />
                         {lowCount} low
                       </span>
                     ) : (
-                      <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-medium text-[#168653]">
+                      <span className="rounded-full border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--status-green)]">
                         In Stock
                       </span>
                     )}
                   </div>
 
                   <div className="mt-4">
-                    <h2 className="text-base font-semibold text-[#172033] group-hover:text-[#4263EB] transition-colors">
+                    <h2 className="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
                       {category.name}
                     </h2>
-                    <div className="mt-1 text-xs text-[#748096]">
+                    <div className="mt-1 text-xs text-[var(--text-secondary)]">
                       {typeCount} {typeCount === 1 ? 'product' : 'products'} ·{' '}
                       {variantCount} {variantCount === 1 ? 'item' : 'items'}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#F1F4FA] pt-3">
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--border-row)] pt-3">
                     <div>
-                      <div className="text-[11px] text-[#748096]">Available</div>
-                      <div className="text-base font-semibold text-[#172033] tabular-nums">
+                      <div className="text-[11px] text-[var(--text-secondary)]">Available</div>
+                      <div className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatQty(totalQty)} pieces
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#4263EB] group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-all" />
                   </div>
                 </div>
               );
@@ -477,15 +497,15 @@ export function CatalogueView({
         /* Level 2: Product Types & Standalone Items inside Selected Category */
         <div className="space-y-4 animate-fade-up">
           {typeSummaries.length === 0 ? (
-            <div className="rounded-2xl border border-[#E7EAF0] bg-white p-10 text-center">
-              <p className="text-sm text-[#748096]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-10 text-center">
+              <p className="text-sm text-[var(--text-secondary)]">
                 No products in {selectedCategory?.name} yet.
               </p>
               {canManage && selectedCategory && (
                 <button
                   type="button"
                   onClick={() => setQuickAddOpen(true)}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3653D0]"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-solid-hover)]"
                 >
                   <Layers className="h-3.5 w-3.5" />
                   Add Item to {selectedCategory.name}
@@ -516,26 +536,26 @@ export function CatalogueView({
                           openProduct();
                         }
                       }}
-                      className="group cursor-pointer rounded-2xl border border-[#E7EAF0] bg-white p-5 shadow-2xs transition-all duration-150 hover:border-[#4263EB]/45 hover:shadow-md hover:-translate-y-0.5"
+                      className="group cursor-pointer rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xs transition-all duration-150 hover:border-[var(--accent-primary)]/50 hover:shadow-md hover:-translate-y-0.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="text-base font-semibold text-[#172033] group-hover:text-[#4263EB] transition-colors">
+                            <h3 className="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
                               {productType.name}
                             </h3>
                             {standaloneItem && (
-                              <span className="rounded-full bg-[#F1F4FA] px-2 py-0.5 text-[10px] font-medium text-[#748096]">
+                              <span className="rounded-full bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                                 Standalone
                               </span>
                             )}
                           </div>
                           {standaloneItem ? (
-                            <p className="mt-1 font-mono text-xs text-[#748096]">
+                            <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
                               SKU: {standaloneItem.variant.sku}
                             </p>
                           ) : (
-                            <p className="mt-1 text-xs text-[#748096] line-clamp-2">
+                            <p className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2">
                               {productType.description || 'Click to view variants'}
                             </p>
                           )}
@@ -547,7 +567,7 @@ export function CatalogueView({
                               e.stopPropagation();
                               setTypeModal({ open: true, editing: productType });
                             }}
-                            className="rounded-lg p-1.5 text-[#748096] hover:bg-[#F7F8FC] hover:text-[#172033]"
+                            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                             title="Edit product"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
@@ -555,14 +575,14 @@ export function CatalogueView({
                         )}
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-[#F1F4FA] pt-3">
+                      <div className="mt-4 flex items-center justify-between border-t border-[var(--border-row)] pt-3">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-semibold text-[#172033] tabular-nums">
+                          <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                             {formatQty(totalQty)}{' '}
                             {standaloneItem?.variant.unitCode ?? 'pieces'}
                           </span>
                           {!standaloneItem && (
-                            <span className="text-[#748096]">
+                            <span className="text-[var(--text-secondary)]">
                               · {variantCount}{' '}
                               {variantCount === 1 ? 'variant' : 'variants'}
                             </span>
@@ -571,11 +591,11 @@ export function CatalogueView({
                         {standaloneItem ? (
                           <StockStatusBadge status={standaloneItem.stockStatus} />
                         ) : lowCount > 0 ? (
-                          <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[11px] font-medium text-[#D77A27]">
+                          <span className="rounded-full border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--status-orange)]">
                             {lowCount} low
                           </span>
                         ) : (
-                          <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#4263EB]" />
+                          <ChevronRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
                         )}
                       </div>
                     </div>
@@ -686,21 +706,21 @@ function VariantCompactTable({
   onToggle: (v: Variant) => void;
 }) {
   return (
-    <section className="rounded-2xl border border-[#E7EAF0] bg-white shadow-2xs overflow-hidden animate-fade-up">
-      <div className="border-b border-[#E7EAF0] px-6 py-4">
-        <h2 className="text-base font-semibold text-[#172033]">{title}</h2>
-        <p className="text-xs text-[#748096]">{subtitle}</p>
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xs overflow-hidden animate-fade-up">
+      <div className="border-b border-[var(--border-subtle)] px-6 py-4">
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>
+        <p className="text-xs text-[var(--text-secondary)]">{subtitle}</p>
       </div>
 
       {rows.length === 0 ? (
-        <div className="p-10 text-center text-sm text-[#748096]">
+        <div className="p-10 text-center text-sm text-[var(--text-secondary)]">
           No items found matching this selection.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E7EAF0] bg-[#F7F8FC] text-xs font-medium text-[#748096]">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)]">
                 <th className="px-6 py-3">Item / Variant</th>
                 <th className="px-4 py-3">SKU</th>
                 <th className="px-4 py-3 text-right">Available</th>
@@ -710,16 +730,16 @@ function VariantCompactTable({
                 <th className="px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F4FA]">
+            <tbody className="divide-y divide-[var(--border-row)]">
               {rows.map((item) => (
                 <tr
                   key={item.variant.id}
-                  className="hover:bg-[#F7F8FC]/80 transition-colors"
+                  className="hover:bg-[var(--bg-hover)] transition-colors"
                 >
                   <td className="px-6 py-3.5">
                     <Link
                       href={`/products/${item.variant.id}`}
-                      className="font-semibold text-[#172033] hover:text-[#4263EB] transition-colors"
+                      className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors"
                     >
                       {showHierarchyPath
                         ? item.productType.isStandalone
@@ -728,30 +748,30 @@ function VariantCompactTable({
                         : item.variant.name}
                     </Link>
                     {showHierarchyPath && (
-                      <div className="text-xs text-[#748096]">
+                      <div className="text-xs text-[var(--text-secondary)]">
                         {item.category.name}
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3.5 font-mono text-xs text-[#748096] tabular-nums">
+                  <td className="px-4 py-3.5 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
                     {item.variant.sku}
                   </td>
                   <td className="px-4 py-3.5 text-right tabular-nums">
-                    <div className="font-semibold text-[#172033]">
+                    <div className="font-semibold text-[var(--text-primary)]">
                       {formatQty(item.currentQuantity)}
                     </div>
-                    <div className="text-[11px] text-[#748096]">
+                    <div className="text-[11px] text-[var(--text-secondary)]">
                       {item.remainingPercent}% left
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#748096]">
+                  <td className="px-4 py-3.5 text-xs text-[var(--text-secondary)]">
                     {item.variant.unitCode}
                   </td>
-                  <td className="px-4 py-3.5 text-right text-xs text-[#748096] tabular-nums">
-                    <div className="font-medium text-[#172033]">
+                  <td className="px-4 py-3.5 text-right text-xs text-[var(--text-secondary)] tabular-nums">
+                    <div className="font-medium text-[var(--text-primary)]">
                       {formatQty(item.variant.minStockThreshold)}%
                     </div>
-                    <div className="text-[11px] text-[#748096]">
+                    <div className="text-[11px] text-[var(--text-secondary)]">
                       {formatQty(item.effectiveMinQuantity)} {item.variant.unitCode}
                     </div>
                   </td>
@@ -764,7 +784,7 @@ function VariantCompactTable({
                         <button
                           type="button"
                           onClick={() => onQuickIn(item.variant.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#BDE8D3] bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#168653] hover:bg-[#DCFCE7] transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-2.5 py-1 text-xs font-medium text-[var(--status-green)] hover:bg-[var(--status-green-bg-hover)] transition-colors"
                         >
                           <Plus className="h-3 w-3" />
                           Add
@@ -776,7 +796,7 @@ function VariantCompactTable({
                           <button
                             type="button"
                             onClick={() => onQuickOut(item.variant.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 text-xs font-medium text-[#D77A27] hover:bg-[#FFEDD5] transition-colors"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] px-2.5 py-1 text-xs font-medium text-[var(--status-orange)] hover:opacity-90 transition-colors"
                           >
                             <Minus className="h-3 w-3" />
                             Use
@@ -787,7 +807,7 @@ function VariantCompactTable({
                           <button
                             type="button"
                             onClick={() => onEdit(item.variant)}
-                            className="rounded-lg border border-[#E7EAF0] bg-white p-1.5 text-[#748096] hover:text-[#172033]"
+                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                             title="Edit item"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
@@ -795,7 +815,7 @@ function VariantCompactTable({
                           <button
                             type="button"
                             onClick={() => onToggle(item.variant)}
-                            className="rounded-lg border border-[#E7EAF0] bg-white p-1.5 text-[#748096] hover:text-[#172033]"
+                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                             title={
                               item.variant.isActive
                                 ? 'Deactivate item'

@@ -235,14 +235,14 @@ export function StockInForm({
 
   if (!canReceive) {
     return (
-      <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-6 max-w-2xl">
+      <div className="rounded-xl border border-[var(--status-amber-border)] bg-[var(--status-amber-bg)] p-6 max-w-2xl">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="h-5 w-5 text-[#B45309] shrink-0 mt-0.5" />
+          <ShieldAlert className="h-5 w-5 text-[var(--status-amber-text)] shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-sm font-semibold text-[#92400E]">
+            <h2 className="text-sm font-semibold text-[var(--status-amber-text)]">
               Read-Only Role ({activeStaff.fullName})
             </h2>
-            <p className="mt-1 text-xs text-[#92400E]/90">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Management accounts have visibility into inventory, dashboard metrics, and reports but cannot directly post stock receipts. Switch to Store Officer, Inventory Manager, or Administrator in the header to test Stock In.
             </p>
           </div>
@@ -253,64 +253,64 @@ export function StockInForm({
 
   if (receipt && selectedItem) {
     return (
-      <div className="max-w-2xl rounded-xl border border-[#BBF7D0] bg-white p-6 shadow-2xs space-y-5">
+      <div className="max-w-2xl rounded-xl border border-[var(--status-green-border)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-5">
         <div className="flex items-start gap-3">
-          <div className="rounded-full bg-[#ECFDF5] p-2 text-[#16A36A]">
+          <div className="rounded-full bg-[var(--status-green-bg)] p-2 text-[var(--status-green)]">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[#172033]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Stock Receipt Recorded
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Ledger updated atomically under reference{' '}
-              <span className="font-mono font-semibold text-[#172033]">
+              <span className="font-mono font-semibold text-[var(--text-primary)]">
                 {receipt.referenceNumber}
               </span>
             </p>
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-4 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
           <div>
-            <div className="text-[#64748B]">Material</div>
-            <div className="mt-0.5 font-semibold text-[#172033]">
+            <div className="text-[var(--text-secondary)]">Material</div>
+            <div className="mt-0.5 font-semibold text-[var(--text-primary)]">
               {selectedItem.productType.name} — {selectedItem.variant.name}
             </div>
-            <div className="font-mono text-[11px] text-[#64748B]">
+            <div className="font-mono text-[11px] text-[var(--text-secondary)]">
               {selectedItem.variant.sku}
             </div>
           </div>
           <div>
-            <div className="text-[#64748B]">Quantity Received</div>
-            <div className="mt-0.5 font-semibold text-[#16A36A] tabular-nums">
+            <div className="text-[var(--text-secondary)]">Quantity Received</div>
+            <div className="mt-0.5 font-semibold text-[var(--status-green)] tabular-nums">
               +{formatQty(receipt.quantity)} {selectedItem.variant.unitCode}
             </div>
           </div>
           <div>
-            <div className="text-[#64748B]">New Balance</div>
-            <div className="mt-0.5 font-semibold text-[#172033] tabular-nums">
+            <div className="text-[var(--text-secondary)]">New Balance</div>
+            <div className="mt-0.5 font-semibold text-[var(--text-primary)] tabular-nums">
               {formatQty(receipt.balanceAfter)} {selectedItem.variant.unitCode}
             </div>
-            <div className="text-[11px] text-[#64748B]">
+            <div className="text-[11px] text-[var(--text-secondary)]">
               Before: {formatQty(receipt.balanceBefore)}
             </div>
           </div>
           <div>
-            <div className="text-[#64748B]">Recorded By</div>
-            <div className="mt-0.5 font-medium text-[#172033]">
+            <div className="text-[var(--text-secondary)]">Recorded By</div>
+            <div className="mt-0.5 font-medium text-[var(--text-primary)]">
               {receipt.performedByName}
             </div>
           </div>
           <div>
-            <div className="text-[#64748B]">Supplier</div>
-            <div className="mt-0.5 font-medium text-[#172033]">
+            <div className="text-[var(--text-secondary)]">Supplier</div>
+            <div className="mt-0.5 font-medium text-[var(--text-primary)]">
               {receipt.supplierName || 'Not specified'}
             </div>
           </div>
           <div>
-            <div className="text-[#64748B]">Batch</div>
-            <div className="mt-0.5 font-mono text-[#172033]">
+            <div className="text-[var(--text-secondary)]">Batch</div>
+            <div className="mt-0.5 font-mono text-[var(--text-primary)]">
               {receipt.batchNumber || '—'}
             </div>
           </div>
@@ -320,13 +320,13 @@ export function StockInForm({
           <button
             type="button"
             onClick={resetFormForAnother}
-            className="rounded-lg bg-[#8D1435] px-4 py-2 text-xs font-medium text-white hover:bg-[#73102B]"
+            className="rounded-lg bg-[var(--status-green-solid)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--status-green-solid-hover)]"
           >
             Record Another Receipt
           </button>
           <Link
             href={`/products/${selectedItem.variant.id}`}
-            className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#172033] hover:bg-[#F8FAFC]"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
           >
             View Variant Ledger
           </Link>
@@ -340,10 +340,10 @@ export function StockInForm({
       {/* Guided Receiving Form */}
       <form
         onSubmit={handleReviewSubmit}
-        className="lg:col-span-2 rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-2xs space-y-6"
+        className="lg:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-6"
       >
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]">
+          <div className="flex items-start gap-2 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--status-danger-text-strong)]">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -351,19 +351,19 @@ export function StockInForm({
 
         {/* Steps 1–3: Category -> Product Type -> Exact Variant */}
         <div className="space-y-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            1. Select Material & Exact Variant
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            1. Select Material &amp; Exact Variant
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Category *
               </label>
               <select
                 required
                 value={categoryId}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               >
                 {activeCategories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -374,14 +374,14 @@ export function StockInForm({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Product Type *
               </label>
               <select
                 required
                 value={productTypeId}
                 onChange={(e) => handleProductTypeChange(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               >
                 {filteredTypes.length === 0 ? (
                   <option value="">No types available</option>
@@ -396,7 +396,7 @@ export function StockInForm({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Variant (SKU) *
               </label>
               <select
@@ -406,7 +406,7 @@ export function StockInForm({
                   setVariantId(e.target.value);
                   setConfirming(false);
                 }}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               >
                 {filteredVariants.length === 0 ? (
                   <option value="">No variants available</option>
@@ -423,14 +423,14 @@ export function StockInForm({
         </div>
 
         {/* Steps 4–6: Quantity, Supplier, Date */}
-        <div className="space-y-4 pt-2 border-t border-[#F1F5F9]">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+        <div className="space-y-4 pt-2 border-t border-[var(--border-row)]">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             2. Receipt Details
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Quantity Received ({selectedItem?.variant.unitCode ?? 'units'}) *
               </label>
               <input
@@ -444,19 +444,19 @@ export function StockInForm({
                   setConfirming(false);
                 }}
                 placeholder="0"
-                className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-[#172033] tabular-nums focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-[#172033]">
+                <label className="text-xs font-medium text-[var(--text-primary)]">
                   Supplier
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowAddSupplier((prev) => !prev)}
-                  className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#8D1435] hover:underline"
+                  className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--accent-primary)] hover:underline"
                 >
                   <Plus className="h-3 w-3" />
                   Add Supplier
@@ -465,7 +465,7 @@ export function StockInForm({
               <select
                 value={supplierId}
                 onChange={(e) => setSupplierId(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               >
                 <option value="">Not specified / Internal</option>
                 {suppliers.map((s) => (
@@ -477,7 +477,7 @@ export function StockInForm({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Date Received *
               </label>
               <input
@@ -485,24 +485,24 @@ export function StockInForm({
                 required
                 value={receivedDate}
                 onChange={(e) => setReceivedDate(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </div>
           </div>
 
           {showAddSupplier && (
-            <div className="flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3">
+            <div className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
               <input
                 type="text"
                 value={newSupplierName}
                 onChange={(e) => setNewSupplierName(e.target.value)}
                 placeholder="Enter new supplier name..."
-                className="flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleCreateSupplier}
-                className="rounded-lg bg-[#8D1435] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#73102B]"
+                className="rounded-lg bg-[var(--accent-solid-bg)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-solid-hover)]"
               >
                 Save
               </button>
@@ -511,13 +511,13 @@ export function StockInForm({
         </div>
 
         {/* Steps 7–8: Batch, Expiry & Notes */}
-        <div className="space-y-4 pt-2 border-t border-[#F1F5F9]">
+        <div className="space-y-4 pt-2 border-t border-[var(--border-row)]">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-              3. Batch, Expiry & Notes
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              3. Batch, Expiry &amp; Notes
             </div>
             {selectedItem?.variant.trackBatches && (
-              <span className="rounded bg-[#FDF2F5] px-2 py-0.5 text-[11px] font-medium text-[#8D1435]">
+              <span className="rounded bg-[var(--accent-soft-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-primary)]">
                 Batch Tracking Required ({selectedItem.variant.allocationStrategy})
               </span>
             )}
@@ -525,7 +525,7 @@ export function StockInForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Batch / Lot Number{' '}
                 {selectedItem?.variant.trackBatches ? '*' : '(Optional)'}
               </label>
@@ -535,12 +535,12 @@ export function StockInForm({
                 value={batchNumber}
                 onChange={(e) => setBatchNumber(e.target.value)}
                 placeholder="e.g., LOT-2026-12A"
-                className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 font-mono text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#172033] mb-1">
+              <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Expiry Date{' '}
                 {selectedItem?.variant.trackExpiry ? '*' : '(Optional)'}
               </label>
@@ -549,13 +549,13 @@ export function StockInForm({
                 required={Boolean(selectedItem?.variant.trackExpiry)}
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#172033] mb-1">
+            <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Receiving Notes / Waybill Reference
             </label>
             <textarea
@@ -563,38 +563,38 @@ export function StockInForm({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Delivery note number, packaging condition, or inspection notes..."
-              className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-[#172033] focus:border-[#8D1435] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Step 9: Explicit Confirmation Gate */}
         {confirming && selectedItem ? (
-          <div className="rounded-xl border border-[#F3C6D2] bg-[#FDF2F5]/60 p-4 space-y-3">
-            <div className="text-xs font-semibold text-[#172033]">
+          <div className="rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] p-4 space-y-3">
+            <div className="text-xs font-semibold text-[var(--text-primary)]">
               Confirm Stock Receipt Before Posting
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <div className="text-[#64748B]">Variant</div>
-                <div className="font-medium text-[#172033]">
+                <div className="text-[var(--text-secondary)]">Variant</div>
+                <div className="font-medium text-[var(--text-primary)]">
                   {selectedItem.variant.name} ({selectedItem.variant.sku})
                 </div>
               </div>
               <div>
-                <div className="text-[#64748B]">Balance Change</div>
-                <div className="font-semibold text-[#16A36A] tabular-nums">
+                <div className="text-[var(--text-secondary)]">Balance Change</div>
+                <div className="font-semibold text-[var(--status-green)] tabular-nums">
                   {formatQty(selectedItem.currentQuantity)} → {formatQty(projectedBalance)}{' '}
                   {selectedItem.variant.unitCode}
                 </div>
               </div>
               <div>
-                <div className="text-[#64748B]">Received Date</div>
-                <div className="font-medium text-[#172033]">{receivedDate}</div>
+                <div className="text-[var(--text-secondary)]">Received Date</div>
+                <div className="font-medium text-[var(--text-primary)]">{receivedDate}</div>
               </div>
               <div>
-                <div className="text-[#64748B]">Staff Member</div>
-                <div className="font-medium text-[#172033]">
+                <div className="text-[var(--text-secondary)]">Staff Member</div>
+                <div className="font-medium text-[var(--text-primary)]">
                   {activeStaff.fullName}
                 </div>
               </div>
@@ -604,7 +604,7 @@ export function StockInForm({
                 type="button"
                 disabled={submitting}
                 onClick={handleFinalCommit}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#16A36A] px-4 py-2 text-xs font-medium text-white hover:bg-[#15803D] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--status-green-solid)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--status-green-solid-hover)] disabled:opacity-60"
               >
                 <ArrowDownToLine className="h-3.5 w-3.5" />
                 {submitting ? 'Posting to Ledger...' : 'Confirm & Update Stock Balance'}
@@ -613,7 +613,7 @@ export function StockInForm({
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirming(false)}
-                className="rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-medium text-[#64748B] hover:text-[#172033]"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Edit Details
               </button>
@@ -624,7 +624,7 @@ export function StockInForm({
             <button
               type="submit"
               disabled={!selectedItem || !isValidQty}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#8D1435] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#73102B] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--status-green-solid)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--status-green-solid-hover)] disabled:opacity-50"
             >
               Review Receipt Confirmation
             </button>
@@ -633,67 +633,67 @@ export function StockInForm({
       </form>
 
       {/* Live Stock Impact Preview Sidebar */}
-      <aside className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-2xs h-fit space-y-4">
-        <div className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+      <aside className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xs h-fit space-y-4">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Live Ledger Preview
         </div>
         {selectedItem ? (
           <>
             <div>
-              <div className="text-sm font-semibold text-[#172033]">
+              <div className="text-sm font-semibold text-[var(--text-primary)]">
                 {selectedItem.productType.name} — {selectedItem.variant.name}
               </div>
               <div className="mt-1 flex items-center gap-2">
-                <span className="font-mono text-xs text-[#64748B]">
+                <span className="font-mono text-xs text-[var(--text-secondary)]">
                   {selectedItem.variant.sku}
                 </span>
                 <StockStatusBadge status={selectedItem.stockStatus} />
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-4 space-y-2.5 text-xs">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-2.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Current Balance</span>
-                <span className="font-medium text-[#172033] tabular-nums">
+                <span className="text-[var(--text-secondary)]">Current Balance</span>
+                <span className="font-medium text-[var(--text-primary)] tabular-nums">
                   {formatQty(selectedItem.currentQuantity)} {selectedItem.variant.unitCode}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Incoming Quantity</span>
-                <span className="font-semibold text-[#16A36A] tabular-nums">
+                <span className="text-[var(--text-secondary)]">Incoming Quantity</span>
+                <span className="font-semibold text-[var(--status-green)] tabular-nums">
                   +{Number.isFinite(numericQty) && numericQty > 0 ? formatQty(numericQty) : 0}{' '}
                   {selectedItem.variant.unitCode}
                 </span>
               </div>
-              <div className="border-t border-[#E5E7EB] pt-2 flex justify-between">
-                <span className="font-semibold text-[#172033]">Projected Balance</span>
-                <span className="font-semibold text-[#8D1435] tabular-nums">
+              <div className="border-t border-[var(--border-subtle)] pt-2 flex justify-between">
+                <span className="font-semibold text-[var(--text-primary)]">Projected Balance</span>
+                <span className="font-semibold text-[var(--status-green)] tabular-nums">
                   {formatQty(projectedBalance)} {selectedItem.variant.unitCode}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-1.5 text-xs text-[#64748B]">
+            <div className="space-y-1.5 text-xs text-[var(--text-secondary)]">
               <div className="flex justify-between">
                 <span>Minimum Level (%)</span>
-                <span className="tabular-nums text-[#172033]">
+                <span className="tabular-nums text-[var(--text-primary)]">
                   {formatQty(selectedItem.variant.minStockThreshold)}% ({formatQty(selectedItem.effectiveMinQuantity)} {selectedItem.variant.unitCode})
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Suggested Reorder Qty</span>
-                <span className="tabular-nums text-[#172033]">
+                <span className="tabular-nums text-[var(--text-primary)]">
                   {formatQty(selectedItem.variant.reorderQuantity)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Recorded By</span>
-                <span className="text-[#172033]">{activeStaff.fullName}</span>
+                <span className="text-[var(--text-primary)]">{activeStaff.fullName}</span>
               </div>
             </div>
           </>
         ) : (
-          <div className="text-xs text-[#64748B]">
+          <div className="text-xs text-[var(--text-secondary)]">
             Select a category, product type, and variant to preview balance impact.
           </div>
         )}

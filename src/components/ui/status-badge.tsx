@@ -7,28 +7,33 @@ const STATUS_CONFIG: Record<
 > = {
   healthy: {
     label: 'In Stock',
-    dot: 'bg-[#168653]',
-    classes: 'bg-[#ECFDF5] text-[#168653] border-[#BDE8D3]',
+    dot: 'bg-[var(--status-green)]',
+    classes:
+      'bg-[var(--status-green-bg)] text-[var(--status-green)] border-[var(--status-green-border)]',
   },
   low_stock: {
     label: 'Running Low',
-    dot: 'bg-[#D99B26]',
-    classes: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+    dot: 'bg-[var(--status-amber)]',
+    classes:
+      'bg-[var(--status-amber-bg)] text-[var(--status-amber-text)] border-[var(--status-amber-border)]',
   },
   critical: {
     label: 'Critical',
-    dot: 'bg-[#D77A27]',
-    classes: 'bg-[#FFF7ED] text-[#C25E0E] border-[#FED7AA]',
+    dot: 'bg-[var(--status-orange)]',
+    classes:
+      'bg-[var(--status-orange-bg)] text-[var(--status-orange-text-strong)] border-[var(--status-orange-border)]',
   },
   out_of_stock: {
     label: 'Out of Stock',
-    dot: 'bg-[#DC4444]',
-    classes: 'bg-[#FEF2F2] text-[#C82828] border-[#FECACA]',
+    dot: 'bg-[var(--status-danger)]',
+    classes:
+      'bg-[var(--status-danger-bg)] text-[var(--status-danger-text-strong)] border-[var(--status-danger-border)]',
   },
   inactive: {
     label: 'Inactive',
-    dot: 'bg-[#94A3B8]',
-    classes: 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]',
+    dot: 'bg-[var(--status-neutral-dot)]',
+    classes:
+      'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-text)] border-[var(--status-neutral-border)]',
   },
 };
 
@@ -60,27 +65,33 @@ const TX_CONFIG: Record<
 > = {
   opening: {
     label: 'Opening',
-    classes: 'bg-[#EEF2FF] text-[#4263EB] border-[#D3DCFA]',
+    classes:
+      'bg-[var(--accent-soft-bg)] text-[var(--accent-primary)] border-[var(--accent-soft-border)]',
   },
   stock_in: {
     label: 'Stock In',
-    classes: 'bg-[#ECFDF5] text-[#168653] border-[#BDE8D3]',
+    classes:
+      'bg-[var(--status-green-bg)] text-[var(--status-green)] border-[var(--status-green-border)]',
   },
   stock_out: {
     label: 'Used',
-    classes: 'bg-[#FFF7ED] text-[#D77A27] border-[#FED7AA]',
+    classes:
+      'bg-[var(--status-orange-bg)] text-[var(--status-orange)] border-[var(--status-orange-border)]',
   },
   adjustment_in: {
     label: 'Adj (+)',
-    classes: 'bg-[#F3EFFE] text-[#8055CC] border-[#DDD2FA]',
+    classes:
+      'bg-[var(--status-purple-bg)] text-[var(--status-purple)] border-[var(--status-purple-border)]',
   },
   adjustment_out: {
     label: 'Adj (-)',
-    classes: 'bg-[#FEF2F2] text-[#DC4444] border-[#FECACA]',
+    classes:
+      'bg-[var(--status-danger-bg)] text-[var(--status-danger)] border-[var(--status-danger-border)]',
   },
   reversal: {
     label: 'Reversal',
-    classes: 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]',
+    classes:
+      'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-text)] border-[var(--status-neutral-border)]',
   },
 };
 

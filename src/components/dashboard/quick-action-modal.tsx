@@ -209,26 +209,26 @@ export function QuickActionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172033]/40 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-lg rounded-2xl border border-[#E7EAF0] bg-white shadow-xl overflow-hidden animate-fade-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay-scrim)] p-4 backdrop-blur-[2px]">
+      <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xl overflow-hidden animate-fade-up">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E7EAF0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
           <div className="flex items-center gap-3">
             <div
               className={cn(
                 'flex h-9 w-9 items-center justify-center rounded-xl',
                 mode === 'in'
-                  ? 'bg-[#ECFDF5] text-[#168653]'
-                  : 'bg-[#FFF7ED] text-[#D77A27]'
+                  ? 'bg-[var(--status-green-bg)] text-[var(--status-green)]'
+                  : 'bg-[var(--status-orange-bg)] text-[var(--status-orange)]'
               )}
             >
               {mode === 'in' ? <Plus className="h-5 w-5" /> : <Minus className="h-5 w-5" />}
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#172033]">
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">
                 {mode === 'in' ? 'Add Stock' : 'Record Usage'}
               </h3>
-              <p className="text-xs text-[#748096]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 {resultTx
                   ? 'Completed'
                   : step === 'category'
@@ -246,7 +246,7 @@ export function QuickActionModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-[#748096] hover:bg-[#F7F8FC] hover:text-[#172033]"
+            className="rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -256,31 +256,31 @@ export function QuickActionModal({
         <div className="p-6">
           {resultTx && selected ? (
             <div className="space-y-5 text-center py-2">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ECFDF5] text-[#168653]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--status-green-bg)] text-[var(--status-green)]">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="text-base font-semibold text-[#172033]">
+                <h4 className="text-base font-semibold text-[var(--text-primary)]">
                   {mode === 'in' ? 'Stock successfully added!' : 'Usage successfully recorded.'}
                 </h4>
-                <p className="mt-1.5 text-sm text-[#748096]">
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                   {mode === 'in' ? (
                     <>
-                      <strong className="text-[#172033] tabular-nums">
+                      <strong className="text-[var(--text-primary)] tabular-nums">
                         {formatQty(resultTx.quantity)}
                       </strong>{' '}
                       {displayName} ({resultTx.quantity === 1 ? 'item' : selected.variant.unitCode}) added to inventory.
                     </>
                   ) : (
                     <>
-                      <strong className="text-[#172033] tabular-nums">
+                      <strong className="text-[var(--text-primary)] tabular-nums">
                         {formatQty(resultTx.balanceAfter)} {selected.variant.unitCode}
                       </strong>{' '}
                       remaining for {displayName}.
                     </>
                   )}
                 </p>
-                <div className="mt-2 text-xs font-mono text-[#748096]">
+                <div className="mt-2 text-xs font-mono text-[var(--text-secondary)]">
                   Ref: {resultTx.referenceNumber} · Recorded by {activeStaff.fullName}
                 </div>
               </div>
@@ -293,14 +293,14 @@ export function QuickActionModal({
                     setNotes('');
                     setStep('category');
                   }}
-                  className="rounded-xl border border-[#E7EAF0] bg-white px-4 py-2 text-xs font-medium text-[#172033] hover:bg-[#F7F8FC]"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                 >
                   {mode === 'in' ? 'Add More Stock' : 'Record More Usage'}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl bg-[#4263EB] px-4 py-2 text-xs font-medium text-white hover:bg-[#3653D0]"
+                  className="rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-solid-hover)]"
                 >
                   Done
                 </button>
@@ -309,7 +309,7 @@ export function QuickActionModal({
           ) : (
             <div className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#C82828]">
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--status-danger-text-strong)]">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
@@ -328,12 +328,12 @@ export function QuickActionModal({
                         setVariantId('');
                         setStep('product');
                       }}
-                      className="flex items-center justify-between rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3.5 text-left hover:border-[#4263EB] hover:bg-white transition-all"
+                      className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3.5 text-left hover:border-[var(--accent-primary)] hover:bg-[var(--bg-hover)] transition-all"
                     >
-                      <span className="text-sm font-semibold text-[#172033]">
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">
                         {cat.name}
                       </span>
-                      <ChevronRight className="h-4 w-4 text-[#748096]" />
+                      <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" />
                     </button>
                   ))}
                 </div>
@@ -345,7 +345,7 @@ export function QuickActionModal({
                   <button
                     type="button"
                     onClick={() => setStep('category')}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#4263EB] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Back to Categories
@@ -371,19 +371,19 @@ export function QuickActionModal({
                               setStep('variant');
                             }
                           }}
-                          className="flex items-center justify-between rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3 text-left hover:border-[#4263EB] hover:bg-white transition-all disabled:opacity-45"
+                          className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-left hover:border-[var(--accent-primary)] hover:bg-[var(--bg-hover)] transition-all disabled:opacity-45"
                         >
                           <div>
-                            <div className="text-sm font-semibold text-[#172033]">
+                            <div className="text-sm font-semibold text-[var(--text-primary)]">
                               {pt.name}
                             </div>
-                            <div className="text-[11px] text-[#748096]">
+                            <div className="text-[11px] text-[var(--text-secondary)]">
                               {standalone
                                 ? `${formatQty(standalone.currentQuantity)} ${standalone.variant.unitCode} available`
                                 : `${ptItems.length} variants`}
                             </div>
                           </div>
-                          <ChevronRight className="h-4 w-4 text-[#748096]" />
+                          <ChevronRight className="h-4 w-4 text-[var(--text-secondary)]" />
                         </button>
                       );
                     })}
@@ -397,12 +397,12 @@ export function QuickActionModal({
                   <button
                     type="button"
                     onClick={() => setStep('product')}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#4263EB] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Back to Products
                   </button>
-                  <div className="max-h-[300px] overflow-y-auto divide-y divide-[#F1F4FA] rounded-xl border border-[#E7EAF0]">
+                  <div className="max-h-[300px] overflow-y-auto divide-y divide-[var(--border-row)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
                     {variantsInType.map((item) => {
                       const disabledOut = mode === 'out' && item.currentQuantity <= 0;
                       return (
@@ -414,18 +414,18 @@ export function QuickActionModal({
                             setVariantId(item.variant.id);
                             setStep('quantity');
                           }}
-                          className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#F7F8FC] transition-colors disabled:opacity-45"
+                          className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-45"
                         >
                           <div>
-                            <div className="text-sm font-semibold text-[#172033]">
+                            <div className="text-sm font-semibold text-[var(--text-primary)]">
                               {item.variant.name}
                             </div>
-                            <div className="font-mono text-[11px] text-[#748096]">
+                            <div className="font-mono text-[11px] text-[var(--text-secondary)]">
                               {item.variant.sku}
                             </div>
                           </div>
                           <div className="flex items-center gap-2.5">
-                            <span className="text-xs font-semibold text-[#172033] tabular-nums">
+                            <span className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">
                               {formatQty(item.currentQuantity)} {item.variant.unitCode}
                             </span>
                             <StockStatusBadge status={item.stockStatus} />
@@ -440,16 +440,16 @@ export function QuickActionModal({
               {/* STEP 4: Quantity Entry */}
               {step === 'quantity' && selected && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-4 py-3">
+                  <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
                     <div>
-                      <div className="text-sm font-semibold text-[#172033]">
+                      <div className="text-sm font-semibold text-[var(--text-primary)]">
                         {selected.productType.isStandalone
                           ? selected.productType.name
                           : `${selected.productType.name} → ${selected.variant.name}`}
                       </div>
-                      <div className="text-xs text-[#748096] mt-0.5">
+                      <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                         Available stock:{' '}
-                        <strong className="text-[#172033] tabular-nums">
+                        <strong className="text-[var(--text-primary)] tabular-nums">
                           {formatQty(available)} {selected.variant.unitCode}
                         </strong>
                       </div>
@@ -457,14 +457,14 @@ export function QuickActionModal({
                     <button
                       type="button"
                       onClick={() => setStep('category')}
-                      className="text-xs font-medium text-[#4263EB] hover:underline"
+                      className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
                     >
                       Change
                     </button>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-[#172033] mb-1">
+                    <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                       {mode === 'in' ? 'Quantity Received' : 'Quantity Used'} (
                       {selected.variant.unitCode}) *
                     </label>
@@ -480,23 +480,23 @@ export function QuickActionModal({
                       }}
                       placeholder="e.g. 500"
                       className={cn(
-                        'w-full rounded-xl border px-3.5 py-2.5 text-base font-semibold text-[#172033] tabular-nums focus:outline-none',
+                        'w-full rounded-xl border px-3.5 py-2.5 text-base font-semibold text-[var(--text-primary)] tabular-nums focus:outline-none',
                         exceedsAvailable
-                          ? 'border-[#DC4444] bg-[#FEF2F2]'
-                          : 'border-[#E7EAF0] focus:border-[#4263EB]'
+                          ? 'border-[var(--status-danger)] bg-[var(--status-danger-bg)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] focus:border-[var(--accent-primary)]'
                       )}
                     />
                   </div>
 
                   {mode === 'out' && (
                     <div>
-                      <label className="block text-xs font-medium text-[#172033] mb-1">
+                      <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                         Purpose / Reason
                       </label>
                       <select
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
-                        className="w-full rounded-xl border border-[#E7EAF0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#4263EB] focus:outline-none"
+                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                       >
                         {USAGE_REASONS.map((r) => (
                           <option key={r} value={r}>
@@ -508,13 +508,13 @@ export function QuickActionModal({
                   )}
 
                   {exceedsAvailable && (
-                    <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#C82828]">
+                    <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--status-danger-text-strong)]">
                       Insufficient stock: only {formatQty(available)} {selected.variant.unitCode} available. You cannot issue more than available stock.
                     </div>
                   )}
 
                   {wholeInvalid && (
-                    <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#C82828]">
+                    <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--status-danger-text-strong)]">
                       {selected.variant.unitCode} requires a whole number.
                     </div>
                   )}
@@ -522,53 +522,53 @@ export function QuickActionModal({
                   {mode === 'in' && selected.variant.trackBatches && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-[#172033] mb-1">
+                        <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                           Batch Number *
                         </label>
                         <input
                           type="text"
                           value={batchNumber}
                           onChange={(e) => setBatchNumber(e.target.value)}
-                          className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 font-mono text-sm focus:border-[#4263EB] focus:outline-none"
+                          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                         />
                       </div>
                       {selected.variant.trackExpiry && (
                         <div>
-                          <label className="block text-xs font-medium text-[#172033] mb-1">
+                          <label className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                             Expiry Date *
                           </label>
                           <input
                             type="date"
                             value={expiryDate}
                             onChange={(e) => setExpiryDate(e.target.value)}
-                            className="w-full rounded-xl border border-[#E7EAF0] px-3 py-2 text-sm focus:border-[#4263EB] focus:outline-none"
+                            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                           />
                         </div>
                       )}
                     </div>
                   )}
 
-                  {/* Optional fields tucked away cleanly so normal entry takes 1 click */}
+                  {/* Optional fields tucked away cleanly */}
                   <div>
                     <button
                       type="button"
                       onClick={() => setShowOptional((prev) => !prev)}
-                      className="text-xs font-medium text-[#748096] hover:text-[#172033]"
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
                       {showOptional ? '− Hide optional details' : '+ Add optional supplier, date, or note'}
                     </button>
 
                     {showOptional && (
-                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-3">
+                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
                         {mode === 'in' && (
                           <div>
-                            <label className="block text-[11px] font-medium text-[#748096] mb-1">
+                            <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                               Supplier (Optional)
                             </label>
                             <select
                               value={supplierId}
                               onChange={(e) => setSupplierId(e.target.value)}
-                              className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                             >
                               <option value="">None</option>
                               {suppliers.map((s) => (
@@ -580,18 +580,18 @@ export function QuickActionModal({
                           </div>
                         )}
                         <div>
-                          <label className="block text-[11px] font-medium text-[#748096] mb-1">
+                          <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                             Date
                           </label>
                           <input
                             type="date"
                             value={dateValue}
                             onChange={(e) => setDateValue(e.target.value)}
-                            className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-medium text-[#748096] mb-1">
+                          <label className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
                             Note (Optional)
                           </label>
                           <input
@@ -599,7 +599,7 @@ export function QuickActionModal({
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="Optional note..."
-                            className="w-full rounded-lg border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs text-[#172033]"
+                            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
                           />
                         </div>
                       </div>
@@ -612,7 +612,7 @@ export function QuickActionModal({
                         type="button"
                         disabled={!canSubmit || submitting}
                         onClick={submitTransaction}
-                        className="rounded-xl bg-[#168653] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#126F45] disabled:opacity-45"
+                        className="rounded-xl bg-[var(--status-green-solid)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--status-green-solid-hover)] disabled:opacity-45"
                       >
                         {submitting ? 'Saving...' : 'Save Stock'}
                       </button>
@@ -621,7 +621,7 @@ export function QuickActionModal({
                         type="button"
                         disabled={!canSubmit}
                         onClick={() => setStep('confirm')}
-                        className="rounded-xl bg-[#D77A27] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#BC691F] disabled:opacity-45"
+                        className="rounded-xl bg-[var(--status-orange-solid)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--status-orange-solid-hover)] disabled:opacity-45"
                       >
                         Confirm Usage
                       </button>
@@ -633,17 +633,17 @@ export function QuickActionModal({
               {/* STEP 5: Record Usage Confirmation Message */}
               {step === 'confirm' && selected && (
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF8F1] p-4 space-y-2 text-sm">
-                    <p className="font-medium text-[#172033]">
+                  <div className="rounded-2xl border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] p-4 space-y-2 text-sm">
+                    <p className="font-medium text-[var(--text-primary)]">
                       You are about to remove{' '}
                       <strong className="tabular-nums">
                         {formatQty(numQty)} {selected.variant.unitCode}
                       </strong>{' '}
                       of <strong>{displayName}</strong> from inventory.
                     </p>
-                    <p className="text-xs text-[#748096]">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       Remaining after this transaction:{' '}
-                      <strong className="text-[#172033] tabular-nums">
+                      <strong className="text-[var(--text-primary)] tabular-nums">
                         {formatQty(remainingAfter)} {selected.variant.unitCode}
                       </strong>
                     </p>
@@ -654,7 +654,7 @@ export function QuickActionModal({
                       type="button"
                       disabled={submitting}
                       onClick={() => setStep('quantity')}
-                      className="rounded-xl border border-[#E7EAF0] px-4 py-2 text-xs font-medium text-[#748096] hover:text-[#172033]"
+                      className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
                       Edit
                     </button>
@@ -662,7 +662,7 @@ export function QuickActionModal({
                       type="button"
                       disabled={submitting}
                       onClick={submitTransaction}
-                      className="rounded-xl bg-[#D77A27] px-5 py-2 text-xs font-semibold text-white hover:bg-[#BC691F] disabled:opacity-50"
+                      className="rounded-xl bg-[var(--status-orange-solid)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--status-orange-solid-hover)] disabled:opacity-50"
                     >
                       {submitting ? 'Recording...' : 'Confirm'}
                     </button>

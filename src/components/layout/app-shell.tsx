@@ -11,11 +11,14 @@ import {
   Check,
   Home,
   Menu,
+  Moon,
   RefreshCw,
   Settings,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
+import { useTheme } from '@/components/theme/theme-provider';
 import { ROLE_LABELS } from '@/lib/ledger/permissions';
 import type {
   DataEnvironment,
@@ -60,6 +63,7 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, mounted, toggleTheme, syncStaffPreference } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -70,6 +74,10 @@ export function AppShell({
   useEffect(() => {
     setNotifications(initialNotifications);
   }, [initialNotifications]);
+
+  useEffect(() => {
+    syncStaffPreference(activeStaff.id);
+  }, [activeStaff.id, syncStaffPreference]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -84,6 +92,8 @@ export function AppShell({
   }, [bellOpen]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const themeTooltip =
+    theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
 
   async function updateSession(payload: {
     environment?: DataEnvironment;
@@ -92,6 +102,9 @@ export function AppShell({
   }) {
     setSwitching(true);
     try {
+      if (payload.staffId) {
+        syncStaffPreference(payload.staffId);
+      }
       await fetch('/api/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -124,18 +137,20 @@ export function AppShell({
   }
 
   const sidebarBody = (
-    <div className="flex h-full flex-col bg-white border-r border-[#E7EAF0]">
-      <div className="flex h-[68px] items-center justify-between px-4 border-b border-[#E7EAF0]">
+    <div className="flex h-full flex-col bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)]">
+      <div className="flex h-[68px] items-center justify-between px-4 border-b border-[var(--border-subtle)]">
         <Link href="/" className="flex items-center gap-3 min-w-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/xtreme-cardz-logo.png"
-            alt="Xtreme Cardz"
-            width={1024}
-            height={552}
-            className="h-10 w-auto shrink-0 object-contain"
-          />
-          <span className="border-l border-[#E7EAF0] pl-2.5 text-[11px] font-medium text-[#748096] leading-tight">
+          <span className="inline-flex items-center rounded-xl border border-[var(--brand-logo-border)] bg-[var(--brand-logo-bg)] px-1.5 py-1 transition-colors">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/xtreme-cardz-logo.png"
+              alt="Xtreme Cardz"
+              width={1024}
+              height={552}
+              className="h-9 w-auto shrink-0 object-contain"
+            />
+          </span>
+          <span className="border-l border-[var(--border-subtle)] pl-2.5 text-[11px] font-medium text-[var(--text-secondary)] leading-tight">
             Stock
             <br />
             Studio
@@ -144,7 +159,7 @@ export function AppShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden rounded-lg p-1.5 text-[#748096] hover:bg-[#F7F8FC]"
+          className="lg:hidden rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           aria-label="Close navigation"
         >
           <X className="h-4 w-4" />
@@ -172,14 +187,16 @@ export function AppShell({
                   className={cn(
                     'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
                     active
-                      ? 'bg-[#EEF2FF] text-[#4263EB] shadow-2xs'
-                      : 'text-[#526077] hover:bg-[#F7F8FC] hover:text-[#172033]'
+                      ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-primary)] shadow-2xs'
+                      : 'text-[var(--text-nav)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                   )}
                 >
                   <Icon
                     className={cn(
                       'h-[18px] w-[18px] transition-colors',
-                      active ? 'text-[#4263EB]' : 'text-[#748096]'
+                      active
+                        ? 'text-[var(--accent-primary)]'
+                        : 'text-[var(--text-secondary)]'
                     )}
                   />
                   {item.label}
@@ -190,9 +207,9 @@ export function AppShell({
         </ul>
       </nav>
 
-      <div className="m-3 rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-3.5">
+      <div className="m-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] text-xs font-semibold text-[#4263EB]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft-bg)] text-xs font-semibold text-[var(--accent-primary)]">
             {activeStaff.fullName
               .split(' ')
               .map((n) => n[0])
@@ -200,10 +217,10 @@ export function AppShell({
               .join('')}
           </div>
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold text-[#172033]">
+            <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
               {activeStaff.fullName}
             </div>
-            <div className="truncate text-[11px] text-[#748096]">
+            <div className="truncate text-[11px] text-[var(--text-secondary)]">
               {ROLE_LABELS[activeStaff.role]}
             </div>
           </div>
@@ -213,7 +230,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F7F8FC]">
+    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <aside className="hidden lg:block lg:w-[240px] lg:shrink-0">
         <div className="fixed inset-y-0 left-0 w-[240px] z-30">{sidebarBody}</div>
       </aside>
@@ -221,7 +238,7 @@ export function AppShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#172033]/35 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[var(--overlay-scrim)] backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative w-[256px] max-w-[82vw] h-full z-10">
@@ -231,18 +248,18 @@ export function AppShell({
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 flex h-[64px] items-center justify-between gap-3 border-b border-[#E7EAF0] bg-white/95 backdrop-blur-sm px-4 sm:px-7">
+        <header className="sticky top-0 z-20 flex h-[64px] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-topbar)] backdrop-blur-sm px-4 sm:px-7">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden rounded-xl border border-[#E7EAF0] p-2 text-[#172033] hover:bg-[#F7F8FC]"
+              className="lg:hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
               aria-label="Open navigation"
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="inline-flex items-center rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] p-1">
+            <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1">
               <button
                 type="button"
                 disabled={switching}
@@ -250,8 +267,8 @@ export function AppShell({
                 className={cn(
                   'rounded-lg px-3 py-1 text-xs font-medium transition-all',
                   environment === 'demo'
-                    ? 'bg-white text-[#D77A27] shadow-2xs border border-[#FED7AA]'
-                    : 'text-[#748096] hover:text-[#172033]'
+                    ? 'bg-[var(--bg-card)] text-[var(--status-orange)] shadow-2xs border border-[var(--status-orange-border)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 Demo Store
@@ -263,8 +280,8 @@ export function AppShell({
                 className={cn(
                   'rounded-lg px-3 py-1 text-xs font-medium transition-all',
                   environment === 'production'
-                    ? 'bg-white text-[#168653] shadow-2xs border border-[#BDE8D3]'
-                    : 'text-[#748096] hover:text-[#172033]'
+                    ? 'bg-[var(--bg-card)] text-[var(--status-green)] shadow-2xs border border-[var(--status-green-border)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
                 Live Store
@@ -276,7 +293,7 @@ export function AppShell({
                 type="button"
                 disabled={switching}
                 onClick={() => updateSession({ action: 'reset_demo' })}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#E7EAF0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#748096] hover:text-[#172033] hover:bg-[#F7F8FC] transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
                 title="Restore sample inventory"
               >
                 <RefreshCw className={cn('h-3 w-3', switching && 'animate-spin')} />
@@ -285,13 +302,13 @@ export function AppShell({
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <select
               aria-label="Acting staff member"
               disabled={switching}
               value={activeStaff.id}
               onChange={(e) => updateSession({ staffId: e.target.value })}
-              className="hidden sm:block rounded-xl border border-[#E7EAF0] bg-[#F7F8FC] px-3 py-1.5 text-xs font-medium text-[#172033] hover:bg-white focus:border-[#4263EB] focus:outline-none transition-colors"
+              className="hidden sm:block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-card)] focus:border-[var(--accent-primary)] focus:outline-none transition-colors"
             >
               {staffList.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -299,6 +316,32 @@ export function AppShell({
                 </option>
               ))}
             </select>
+
+            {/* Theme Toggle Button + Tooltip */}
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={mounted ? themeTooltip : 'Toggle color theme'}
+                title={mounted ? themeTooltip : 'Toggle color theme'}
+                data-testid="theme-toggle"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-nav)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] hover:border-[var(--accent-soft-border)] transition-colors"
+              >
+                {!mounted ? (
+                  <Moon className="h-4 w-4 opacity-70" />
+                ) : theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-[var(--status-orange)]" />
+                ) : (
+                  <Moon className="h-4 w-4 text-[var(--accent-primary)]" />
+                )}
+              </button>
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full mt-2 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 z-40"
+              >
+                {mounted ? themeTooltip : 'Toggle Theme'}
+              </span>
+            </div>
 
             {/* Notifications Bell Popover */}
             <div className="relative" ref={bellRef}>
@@ -309,25 +352,25 @@ export function AppShell({
                   setBellOpen(next);
                   if (next) refreshNotifications();
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7EAF0] bg-white text-[#526077] hover:bg-[#F7F8FC] hover:text-[#172033] transition-colors"
+                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-nav)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D77A27] px-1 text-[10px] font-semibold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-orange-solid)] px-1 text-[10px] font-semibold text-white">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {bellOpen && (
-                <div className="absolute right-0 mt-2 w-[340px] max-w-[90vw] rounded-2xl border border-[#E7EAF0] bg-white shadow-lg z-40 overflow-hidden animate-fade-up">
-                  <div className="flex items-center justify-between border-b border-[#E7EAF0] px-4 py-3">
+                <div className="absolute right-0 mt-2 w-[340px] max-w-[90vw] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-xl z-40 overflow-hidden animate-fade-up">
+                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
                     <div>
-                      <div className="text-sm font-semibold text-[#172033]">
+                      <div className="text-sm font-semibold text-[var(--text-primary)]">
                         Store Alerts
                       </div>
-                      <div className="text-[11px] text-[#748096]">
+                      <div className="text-[11px] text-[var(--text-secondary)]">
                         {notifications.length === 0
                           ? 'Everything looks healthy'
                           : `${unreadCount} unread · ${notifications.length} active`}
@@ -337,7 +380,7 @@ export function AppShell({
                       <button
                         type="button"
                         onClick={() => markNotificationRead()}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[#4263EB] hover:bg-[#EEF2FF]"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-soft-bg)]"
                       >
                         <Check className="h-3 w-3" />
                         Mark all read
@@ -345,9 +388,9 @@ export function AppShell({
                     )}
                   </div>
 
-                  <div className="max-h-[340px] overflow-y-auto divide-y divide-[#F1F4FA]">
+                  <div className="max-h-[340px] overflow-y-auto divide-y divide-[var(--border-row)]">
                     {notifications.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-[#748096]">
+                      <div className="p-6 text-center text-xs text-[var(--text-secondary)]">
                         No low-stock or out-of-stock alerts right now.
                       </div>
                     ) : (
@@ -355,8 +398,8 @@ export function AppShell({
                         <div
                           key={n.id}
                           className={cn(
-                            'p-3.5 transition-colors hover:bg-[#F7F8FC]',
-                            !n.isRead && 'bg-[#EEF2FF]/35'
+                            'p-3.5 transition-colors hover:bg-[var(--bg-hover)]',
+                            !n.isRead && 'bg-[var(--accent-soft-bg)]/45'
                           )}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -366,15 +409,15 @@ export function AppShell({
                                   className={cn(
                                     'h-2 w-2 rounded-full shrink-0',
                                     n.severity === 'critical'
-                                      ? 'bg-[#DC4444]'
-                                      : 'bg-[#D77A27]'
+                                      ? 'bg-[var(--status-danger)]'
+                                      : 'bg-[var(--status-orange)]'
                                   )}
                                 />
-                                <span className="truncate text-xs font-semibold text-[#172033]">
+                                <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
                                   {n.title}
                                 </span>
                               </div>
-                              <p className="mt-1 text-xs text-[#748096]">
+                              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {n.message}
                               </p>
                               <div className="mt-2 flex items-center gap-3 text-[11px]">
@@ -385,7 +428,7 @@ export function AppShell({
                                       markNotificationRead(n.id);
                                       setBellOpen(false);
                                     }}
-                                    className="font-medium text-[#4263EB] hover:underline"
+                                    className="font-medium text-[var(--accent-primary)] hover:underline"
                                   >
                                     + Add Stock
                                   </Link>
@@ -397,12 +440,12 @@ export function AppShell({
                                       markNotificationRead(n.id);
                                       setBellOpen(false);
                                     }}
-                                    className="text-[#748096] hover:text-[#172033]"
+                                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                   >
                                     View item
                                   </Link>
                                 )}
-                                <span className="ml-auto text-[#94A3B8]">
+                                <span className="ml-auto text-[var(--text-muted)]">
                                   {formatShortDate(n.createdAt)}
                                 </span>
                               </div>
@@ -419,7 +462,7 @@ export function AppShell({
         </header>
 
         {environment === 'demo' && (
-          <div className="border-b border-[#FED7AA] bg-[#FFF7ED] px-4 sm:px-7 py-1.5 text-xs text-[#9A3412] flex items-center justify-between">
+          <div className="border-b border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] px-4 sm:px-7 py-1.5 text-xs text-[var(--status-orange-banner-text)] flex items-center justify-between">
             <span>
               <strong>Demo Store Mode:</strong> Browsing sample materials. Switch to <strong>Live Store</strong> anytime for real production inventory.
             </span>
