@@ -1,0 +1,492 @@
+import { describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
+import { InventorySqliteStore } from '@/lib/data/sqlite-store';
+
+// Mock Next.js cookies/headers and use an isolated :memory: SQLite store so disk DB stays clean
+const mockState = {
+  env: 'demo',
+  staffId: 'staff-admin-1',
+};
+
+const memStore = new InventorySqliteStore(':memory:');
+
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) => {
+      if (name === 'inv_environment') return { value: mockState.env };
+      if (name === 'inv_staff_id') return { value: mockState.staffId };
+      return undefined;
+    },
+    getAll: () => [],
+  }),
+}));
+
+vi.mock('@/lib/data/sqlite-store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/data/sqlite-store')>();
+  return {
+    ...actual,
+    getInventoryStore: () => memStore,
+  };
+});
+
+import { GET as getDashboard } from '@/app/api/dashboard/route';
+import { GET as getCatalogue } from '@/app/api/catalogue/route';
+import { POST as postStockIn } from '@/app/api/stock/in/route';
+import { POST as postStockOut } from '@/app/api/stock/out/route';
+import { GET as getVariantDetail } from '@/app/api/catalogue/variants/[id]/route';
+import { POST as postCategory } from '@/app/api/catalogue/categories/route';
+import { POST as postProductType } from '@/app/api/catalogue/product-types/route';
+import { POST as postVariant } from '@/app/api/catalogue/variants/route';
+import { GET as getReports } from '@/app/api/reports/route';
+import { GET as exportReportExcel } from '@/app/api/reports/export/excel/route';
+import { GET as exportReportPdf } from '@/app/api/reports/export/pdf/route';
+import { GET as getNotifications, POST as postNotificationRead } from '@/app/api/notifications/route';
+import { GET as getTransactions } from '@/app/api/transactions/route';
+import { POST as postQuickItem } from '@/app/api/catalogue/quick-item/route';
+import { POST as postAdjust } from '@/app/api/stock/adjust/route';
+import { POST as postReverse } from '@/app/api/stock/reverse/route';
+
+describe('API Route Handlers E2E Verification', () => {
+  it('returns dashboard overview and supports all date range presets', async () => {
+    mockState.env = 'demo';
+    mockState.staffId = 'staff-admin-1';
+
+    for (const preset of ['today', 'this_week', 'this_month', 'this_quarter', 'this_year']) {
+      const req = new NextRequest(`http://localhost:3000/api/dashboard?preset=${preset}`);
+      const res = await getDashboard(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.kpis.totalStockItems).toBeGreaterThanOrEqual(20);
+      expect(data.dateRange.preset).toBe(preset);
+    }
+  });
+
+  it('returns catalogue hierarchy and variant detail history', async () => {
+    mockState.env = 'demo';
+    const res = await getCatalogue();
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.categories.length).toBe(4);
+    expect(json.items.length).toBeGreaterThanOrEqual(50);
+
+    const nfcEgg = json.items.find((i: { variant: { sku: string } }) => i.variant.sku === 'CRD-NFC-EGG');
+    expect(nfcEgg).toBeDefined();
+
+    const dualChip = json.items.find((i: { variant: { sku: string } }) => i.variant.sku === 'CRD-RFD-DUAL');
+    expect(dualChip).toBeDefined();
+    expect(dualChip.productType.isStandalone).toBe(true);
+
+    const detailRes = await getVariantDetail(
+      new NextRequest(`http://localhost:3000/api/catalogue/variants/${nfcEgg.variant.id}`),
+      { params: Promise.resolve({ id: nfcEgg.variant.id }) }
+    );
+    expect(detailRes.status).toBe(200);
+    const detail = await detailRes.json();
+    expect(detail.transactions.length).toBeGreaterThan(0);
+    expect(detail.ledgerSummary.closingQuantity).toBe(detail.currentQuantity);
+  });
+
+  it('executes Stock-In, Stock-Out, and blocks negative stock in isolated Production scope', async () => {
+    mockState.env = 'production';
+    mockState.staffId = 'staff-admin-1';
+
+    const uniqueSuffix = Date.now();
+    const catRes = await postCategory(
+      new NextRequest('http://localhost:3000/api/catalogue/categories', {
+        method: 'POST',
+        body: JSON.stringify({ name: `E2E Cards ${uniqueSuffix}` }),
+      })
+    );
+    expect(catRes.status).toBe(201);
+    const cat = await catRes.json();
+
+    const ptRes = await postProductType(
+      new NextRequest('http://localhost:3000/api/catalogue/product-types', {
+        method: 'POST',
+        body: JSON.stringify({ categoryId: cat.id, name: `NFC ${uniqueSuffix}` }),
+      })
+    );
+    expect(ptRes.status).toBe(201);
+    const pt = await ptRes.json();
+
+    const varRes = await postVariant(
+      new NextRequest('http://localhost:3000/api/catalogue/variants', {
+        method: 'POST',
+        body: JSON.stringify({
+          productTypeId: pt.id,
+          name: 'Eggshell',
+          sku: `E2E-NFC-${uniqueSuffix}`,
+          unitCode: 'pieces',
+          minStockThreshold: 20,
+          reorderQuantity: 200,
+          openingQuantity: 100,
+        }),
+      })
+    );
+    expect(varRes.status).toBe(201);
+    const variant = await varRes.json();
+
+    // Stock In +40 => 140
+    const inRes = await postStockIn(
+      new NextRequest('http://localhost:3000/api/stock/in', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: variant.id,
+          quantity: 40,
+          receivedDate: '2026-12-04',
+          notes: 'Test delivery',
+        }),
+      })
+    );
+    expect(inRes.status).toBe(201);
+    const inData = await inRes.json();
+    expect(inData.transaction.balanceAfter).toBe(140);
+
+    // Negative stock attempt -200 => blocked with 422
+    const badOutRes = await postStockOut(
+      new NextRequest('http://localhost:3000/api/stock/out', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: variant.id,
+          quantity: 200,
+          reason: 'Client Order Fulfillment',
+          issuedDate: '2026-12-04',
+        }),
+      })
+    );
+    expect(badOutRes.status).toBe(422);
+
+    // Valid Stock Out -60 => 80
+    mockState.staffId = 'staff-off-1'; // Store Officer
+    const outRes = await postStockOut(
+      new NextRequest('http://localhost:3000/api/stock/out', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: variant.id,
+          quantity: 60,
+          reason: 'Client Order Fulfillment',
+          departmentOrProject: 'Card Printing',
+          recipientName: 'Operator Test',
+          issuedDate: '2026-12-04',
+        }),
+      })
+    );
+    expect(outRes.status).toBe(201);
+    const outData = await outRes.json();
+    expect(outData.transactions[0].balanceAfter).toBe(80);
+    expect(outData.transactions[0].performedByName).toBe('Chisom Eze');
+
+    // Management role blocked from Stock In
+    mockState.staffId = 'staff-mgmt-1';
+    const mgmtRes = await postStockIn(
+      new NextRequest('http://localhost:3000/api/stock/in', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: variant.id,
+          quantity: 10,
+          receivedDate: '2026-12-04',
+        }),
+      })
+    );
+    expect(mgmtRes.status).toBe(403);
+  });
+
+  it('serves transaction-based reports, notifications, and recent movements', async () => {
+    mockState.env = 'demo';
+    mockState.staffId = 'staff-admin-1';
+
+    for (const preset of ['this_month', 'last_month', 'this_year']) {
+      const repRes = await getReports(
+        new NextRequest(`http://localhost:3000/api/reports?preset=${preset}`)
+      );
+      expect(repRes.status).toBe(200);
+      const rep = await repRes.json();
+      expect(rep.totals.closingStock).toBe(
+        Math.round(
+          (rep.totals.openingStock +
+            rep.totals.received -
+            rep.totals.used +
+            rep.totals.adjustments) *
+          1000
+        ) / 1000
+      );
+    }
+
+    const notifRes = await getNotifications();
+    expect(notifRes.status).toBe(200);
+    const notifData = await notifRes.json();
+    expect(notifData.notifications.length).toBeGreaterThan(0);
+
+    const markRes = await postNotificationRead(
+      new NextRequest('http://localhost:3000/api/notifications', {
+        method: 'POST',
+        body: JSON.stringify({ all: true }),
+      })
+    );
+    expect(markRes.status).toBe(200);
+    const markData = await markRes.json();
+    expect(markData.notifications.every((n: { isRead: boolean }) => n.isRead)).toBe(true);
+
+    const txRes = await getTransactions(
+      new NextRequest('http://localhost:3000/api/transactions?limit=15')
+    );
+    expect(txRes.status).toBe(200);
+    const txData = await txRes.json();
+    expect(txData.transactions.length).toBeGreaterThan(0);
+  });
+
+  it('supports Add New Item auto-SKU, authorized adjustment, and safe reversal', async () => {
+    mockState.env = 'production';
+    mockState.staffId = 'staff-admin-1';
+
+    const quickRes = await postQuickItem(
+      new NextRequest('http://localhost:3000/api/catalogue/quick-item', {
+        method: 'POST',
+        body: JSON.stringify({
+          newCategoryName: 'Accessories',
+          productTypeName: 'Lanyards',
+          isStandalone: true,
+          unitCode: 'pieces',
+          minStockThreshold: 25,
+          openingQuantity: 100,
+        }),
+      })
+    );
+    expect(quickRes.status).toBe(201);
+    const created = await quickRes.json();
+    expect(created.productType.isStandalone).toBe(true);
+    expect(created.variant.sku).toContain('ACC-LANY-');
+
+    // Record stock in +50 => 150
+    const inRes = await postStockIn(
+      new NextRequest('http://localhost:3000/api/stock/in', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: created.variant.id,
+          quantity: 50,
+          receivedDate: '2026-12-09',
+        }),
+      })
+    );
+    const inJson = await inRes.json();
+    expect(inJson.transaction.balanceAfter).toBe(150);
+
+    // Authorized adjustment -10 => 140
+    const adjRes = await postAdjust(
+      new NextRequest('http://localhost:3000/api/stock/adjust', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: created.variant.id,
+          direction: 'decrease',
+          quantity: 10,
+          reason: 'Damaged pack count reconciliation',
+        }),
+      })
+    );
+    expect(adjRes.status).toBe(201);
+    const adjJson = await adjRes.json();
+    expect(adjJson.transaction.balanceAfter).toBe(140);
+
+    // Reverse the +50 stock-in => 90, and reject double reversal
+    const revRes = await postReverse(
+      new NextRequest('http://localhost:3000/api/stock/reverse', {
+        method: 'POST',
+        body: JSON.stringify({
+          transactionId: inJson.transaction.id,
+          reason: 'Duplicate receipt entry',
+        }),
+      })
+    );
+    expect(revRes.status).toBe(201);
+    const revJson = await revRes.json();
+    expect(revJson.transaction.balanceAfter).toBe(90);
+
+    const dupRevRes = await postReverse(
+      new NextRequest('http://localhost:3000/api/stock/reverse', {
+        method: 'POST',
+        body: JSON.stringify({
+          transactionId: inJson.transaction.id,
+          reason: 'Retry reversal',
+        }),
+      })
+    );
+    expect(dupRevRes.status).toBe(409);
+  });
+
+  it('generates historical snapshots, unit-safe statements, filtered reports, Excel/PDF exports, and enforces RBAC', async () => {
+    mockState.env = 'production';
+    mockState.staffId = 'staff-admin-1';
+
+    // Create one pieces item and one bottles item in Production to test unit-safe reporting
+    const cardRes = await postQuickItem(
+      new NextRequest('http://localhost:3000/api/catalogue/quick-item', {
+        method: 'POST',
+        body: JSON.stringify({
+          newCategoryName: 'Report Cards',
+          productTypeName: 'RFID Report',
+          variantName: 'Classic Lustre',
+          unitCode: 'pieces',
+          minStockThreshold: 20,
+          openingQuantity: 0,
+        }),
+      })
+    );
+    expect(cardRes.status).toBe(201);
+    const cardItem = await cardRes.json();
+
+    const inkRes = await postQuickItem(
+      new NextRequest('http://localhost:3000/api/catalogue/quick-item', {
+        method: 'POST',
+        body: JSON.stringify({
+          newCategoryName: 'Report Inks',
+          productTypeName: 'Cyan Ribbon Ink',
+          isStandalone: true,
+          unitCode: 'bottles',
+          minStockThreshold: 20,
+          openingQuantity: 0,
+        }),
+      })
+    );
+    expect(inkRes.status).toBe(201);
+    const inkItem = await inkRes.json();
+
+    // Oct 5 (+500), Oct 12 (+200), Oct 18 (-150) => Historical Snapshot at Oct 20 = 550
+    // Later Nov 5 (-100) => Current Live Balance = 450
+    await postStockIn(
+      new NextRequest('http://localhost:3000/api/stock/in', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: cardItem.variant.id,
+          quantity: 500,
+          supplierName: 'CardCo Supply',
+          receivedDate: '2026-10-05',
+        }),
+      })
+    );
+    await postStockIn(
+      new NextRequest('http://localhost:3000/api/stock/in', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: cardItem.variant.id,
+          quantity: 200,
+          supplierName: 'CardCo Supply',
+          receivedDate: '2026-10-12',
+        }),
+      })
+    );
+    await postStockOut(
+      new NextRequest('http://localhost:3000/api/stock/out', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: cardItem.variant.id,
+          quantity: 150,
+          reason: 'October Batch Printing',
+          issuedDate: '2026-10-18',
+        }),
+      })
+    );
+    await postStockOut(
+      new NextRequest('http://localhost:3000/api/stock/out', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: cardItem.variant.id,
+          quantity: 100,
+          reason: 'November Batch Printing',
+          issuedDate: '2026-11-05',
+        }),
+      })
+    );
+    await postStockIn(
+      new NextRequest('http://localhost:3000/api/stock/in', {
+        method: 'POST',
+        body: JSON.stringify({
+          variantId: inkItem.variant.id,
+          quantity: 12,
+          receivedDate: '2026-10-14',
+        }),
+      })
+    );
+
+    // Query Historical Stock Statement for Oct 10 – Oct 20 filtered by category
+    const histRes = await getReports(
+      new NextRequest(
+        `http://localhost:3000/api/reports?reportType=historical_stock&preset=custom&start=2026-10-10&end=2026-10-20&categoryId=${cardItem.category.id}&recordLog=1`
+      )
+    );
+    expect(histRes.status).toBe(200);
+    const histData = await histRes.json();
+    expect(histData.rows.length).toBe(1);
+    const histRow = histData.rows[0];
+    expect(histRow.openingStock).toBe(500);
+    expect(histRow.received).toBe(200);
+    expect(histRow.used).toBe(150);
+    // Closing balance at Oct 20 must be 550 (not 450 today)
+    expect(histRow.closingStock).toBe(550);
+    expect(histRow.minStockThreshold).toBe(20);
+    expect(histRow.effectiveMinQuantity).toBe(140); // 20% of 700 cumulative cycle peak on Oct 20
+    expect(histData.receivedRows.length).toBe(1);
+    expect(histData.usedRows.length).toBe(1);
+
+    // Unfiltered report for Oct 10 – Oct 20 keeps pieces and bottles separate in unitSummaries
+    const allUnitsRes = await getReports(
+      new NextRequest(
+        'http://localhost:3000/api/reports?reportType=stock_usage&preset=custom&start=2026-10-10&end=2026-10-20'
+      )
+    );
+    expect(allUnitsRes.status).toBe(200);
+    const allUnitsData = await allUnitsRes.json();
+    const piecesSummary = allUnitsData.summary.unitSummaries.find(
+      (u: { unitCode: string }) => u.unitCode === 'pieces'
+    );
+    const bottlesSummary = allUnitsData.summary.unitSummaries.find(
+      (u: { unitCode: string }) => u.unitCode === 'bottles'
+    );
+    expect(piecesSummary).toBeDefined();
+    expect(bottlesSummary).toBeDefined();
+    expect(bottlesSummary.received).toBe(12);
+    expect(allUnitsData.logs.length).toBeGreaterThanOrEqual(1);
+
+    // Store Officer must be blocked (403) from viewing or exporting reports
+    mockState.staffId = 'staff-off-1';
+    const officerReportRes = await getReports(
+      new NextRequest('http://localhost:3000/api/reports?preset=this_month')
+    );
+    expect(officerReportRes.status).toBe(403);
+    const officerExcelRes = await exportReportExcel(
+      new NextRequest('http://localhost:3000/api/reports/export/excel?preset=this_month')
+    );
+    expect(officerExcelRes.status).toBe(403);
+    const officerPdfRes = await exportReportPdf(
+      new NextRequest('http://localhost:3000/api/reports/export/pdf?preset=this_month')
+    );
+    expect(officerPdfRes.status).toBe(403);
+
+    // Management can preview and download valid Excel (.xlsx) & PDF (.pdf)
+    mockState.staffId = 'staff-mgmt-1';
+    const xlsxRes = await exportReportExcel(
+      new NextRequest(
+        'http://localhost:3000/api/reports/export/excel?reportType=stock_usage&preset=custom&start=2026-10-10&end=2026-10-20'
+      )
+    );
+    expect(xlsxRes.status).toBe(200);
+    expect(xlsxRes.headers.get('content-type')).toContain(
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    expect(xlsxRes.headers.get('content-disposition')).toContain('.xlsx');
+    const xlsxBytes = new Uint8Array(await xlsxRes.arrayBuffer());
+    expect(xlsxBytes[0]).toBe(0x50); // 'P'
+    expect(xlsxBytes[1]).toBe(0x4b); // 'K'
+
+    const pdfRes = await exportReportPdf(
+      new NextRequest(
+        'http://localhost:3000/api/reports/export/pdf?reportType=annual_inventory&preset=this_year'
+      )
+    );
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get('content-type')).toContain('application/pdf');
+    expect(pdfRes.headers.get('content-disposition')).toContain('.pdf');
+    const pdfBytes = new Uint8Array(await pdfRes.arrayBuffer());
+    const pdfHeader = String.fromCharCode(...pdfBytes.slice(0, 4));
+    expect(pdfHeader).toBe('%PDF');
+  });
+});

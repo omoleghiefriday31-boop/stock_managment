@@ -1,0 +1,305 @@
+import { describe, expect, it } from 'vitest';
+import {
+  computePeriodLedgerSummary,
+  verifyRunningBalances,
+} from '@/lib/ledger/calculator';
+import { InventorySqliteStore, LedgerOperationError } from '@/lib/data/sqlite-store';
+
+describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () => {
+  it('validates every demo variant ledger chain and Closing = Opening + Received - Issued + Net Adjustments', () => {
+    const store = new InventorySqliteStore(':memory:');
+    const items = store.listCatalogueItems('demo', true);
+    expect(items.length).toBeGreaterThanOrEqual(20);
+
+    for (const item of items) {
+      const detail = store.getVariantDetail(item.variant.id, 'demo');
+      expect(detail).not.toBeNull();
+      if (!detail) continue;
+
+      const chain = verifyRunningBalances(detail.transactions);
+      expect(chain.valid).toBe(true);
+      expect(chain.finalBalance).toBe(item.currentQuantity);
+
+      const summary = computePeriodLedgerSummary(detail.transactions);
+      expect(summary.closingQuantity).toBe(item.currentQuantity);
+    }
+  });
+
+  it('strictly isolates Demo data from Production records and preserves Production on Demo reset', () => {
+    const store = new InventorySqliteStore(':memory:');
+
+    // Production starts completely empty
+    expect(store.listCatalogueItems('production', true)).toHaveLength(0);
+    expect(store.listCategories('production', true)).toHaveLength(0);
+
+    // Create real Production hierarchy & variant
+    const prodCat = store.createCategory(
+      { name: 'Production Cards' },
+      'production',
+      'administrator'
+    );
+    const prodType = store.createProductType(
+      { categoryId: prodCat.id, name: 'NFC Production' },
+      'production',
+      'administrator'
+    );
+    const prodVariant = store.createVariant(
+      {
+        productTypeId: prodType.id,
+        name: 'Eggshell',
+        sku: 'PROD-NFC-EGG',
+        unitCode: 'pieces',
+        minStockThreshold: 20,
+        reorderQuantity: 500,
+        openingQuantity: 250,
+      },
+      'production',
+      'administrator'
+    );
+
+    expect(store.listCatalogueItems('production', true)).toHaveLength(1);
+    const demoCountBefore = store.listCatalogueItems('demo', true).length;
+
+    // Reset Demo Sandbox must NEVER affect Production records
+    store.resetDemoSandbox();
+    expect(store.listCatalogueItems('demo', true)).toHaveLength(demoCountBefore);
+
+    const prodDetail = store.getVariantDetail(prodVariant.id, 'production');
+    expect(prodDetail?.currentQuantity).toBe(250);
+  });
+
+  it('enforces negative stock guard, whole-unit validation, and FEFO batch allocation', () => {
+    const store = new InventorySqliteStore(':memory:');
+
+    const cat = store.createCategory({ name: 'Special Inks' }, 'production', 'administrator');
+    const pt = store.createProductType(
+      { categoryId: cat.id, name: 'UV Batch Inks' },
+      'production',
+      'administrator'
+    );
+    const inkVar = store.createVariant(
+      {
+        productTypeId: pt.id,
+        name: 'Magenta 1L',
+        sku: 'INK-MAG-1L',
+        unitCode: 'bottles',
+        minStockThreshold: 20,
+        reorderQuantity: 10,
+        trackBatches: true,
+        trackExpiry: true,
+        allocationStrategy: 'FEFO',
+      },
+      'production',
+      'inventory_manager'
+    );
+
+    // Missing batch fails on batch-tracked variant
+    expect(() =>
+      store.recordStockIn(
+        {
+          variantId: inkVar.id,
+          quantity: 5,
+          receivedDate: '2026-11-01',
+          performedBy: 'staff-mgr-1',
+        },
+        'production',
+        'inventory_manager'
+      )
+    ).toThrowError(LedgerOperationError);
+
+    // Receive Batch B (later expiry) then Batch A (earlier expiry)
+    store.recordStockIn(
+      {
+        variantId: inkVar.id,
+        quantity: 6,
+        receivedDate: '2026-11-01',
+        batchNumber: 'LOT-LATER',
+        expiryDate: '2027-08-01',
+        performedBy: 'staff-mgr-1',
+      },
+      'production',
+      'inventory_manager'
+    );
+
+    store.recordStockIn(
+      {
+        variantId: inkVar.id,
+        quantity: 4,
+        receivedDate: '2026-11-10',
+        batchNumber: 'LOT-SOONER',
+        expiryDate: '2027-02-01',
+        performedBy: 'staff-mgr-1',
+      },
+      'production',
+      'inventory_manager'
+    );
+
+    // Fractional quantity rejected for bottles
+    expect(() =>
+      store.recordStockOut(
+        {
+          variantId: inkVar.id,
+          quantity: 1.5,
+          reason: 'Production / Printing',
+          issuedDate: '2026-11-15',
+          performedBy: 'staff-off-1',
+        },
+        'production',
+        'store_officer'
+      )
+    ).toThrowError(/whole number/i);
+
+    // Negative stock guard blocks issuing 15 when 10 available
+    expect(() =>
+      store.recordStockOut(
+        {
+          variantId: inkVar.id,
+          quantity: 15,
+          reason: 'Production / Printing',
+          issuedDate: '2026-11-15',
+          performedBy: 'staff-off-1',
+        },
+        'production',
+        'store_officer'
+      )
+    ).toThrowError(/negative stock is disabled/i);
+
+    // Issue 6 bottles -> FEFO consumes all 4 of LOT-SOONER first, then 2 of LOT-LATER
+    const txs = store.recordStockOut(
+      {
+        variantId: inkVar.id,
+        quantity: 6,
+        reason: 'Production / Printing',
+        departmentOrProject: 'UV Line 1',
+        recipientName: 'Operator B',
+        issuedDate: '2026-11-15',
+        performedBy: 'staff-off-1',
+      },
+      'production',
+      'store_officer'
+    );
+
+    expect(txs).toHaveLength(2);
+    const detail = store.getVariantDetail(inkVar.id, 'production');
+    expect(detail?.currentQuantity).toBe(4);
+    expect(detail?.batches.find((b) => b.batchNumber === 'LOT-SOONER')?.remainingQuantity).toBe(0);
+    expect(detail?.batches.find((b) => b.batchNumber === 'LOT-LATER')?.remainingQuantity).toBe(4);
+    expect(verifyRunningBalances(detail?.transactions ?? []).valid).toBe(true);
+  });
+
+  it('blocks unauthorized roles at data layer', () => {
+    const store = new InventorySqliteStore(':memory:');
+    const demoItem = store.listCatalogueItems('demo', false)[0];
+
+    expect(() =>
+      store.recordStockIn(
+        {
+          variantId: demoItem.variant.id,
+          quantity: 10,
+          receivedDate: '2026-12-01',
+          performedBy: 'staff-mgmt-1',
+        },
+        'demo',
+        'management'
+      )
+    ).toThrowError(/not authorized/i);
+
+    expect(() =>
+      store.createCategory({ name: 'Unauthorized Cat' }, 'demo', 'store_officer')
+    ).toThrowError(/Administrator|Inventory Manager/i);
+  });
+
+  it('prevents adjustments or reversals by non-administrators and validates ledger math', () => {
+    const store = new InventorySqliteStore(':memory:');
+    const target = store.listCatalogueItems('demo', false)[0];
+
+    expect(() =>
+      store.recordAdjustment(
+        {
+          variantId: target.variant.id,
+          direction: 'increase',
+          quantity: 10,
+          reason: 'Test',
+          performedBy: 'staff-mgr-1',
+        },
+        'demo',
+        'inventory_manager'
+      )
+    ).toThrowError(/Administrators/i);
+
+    const adj = store.recordAdjustment(
+      {
+        variantId: target.variant.id,
+        direction: 'increase',
+        quantity: 25,
+        reason: 'Physical audit count',
+        performedBy: 'staff-admin-1',
+      },
+      'demo',
+      'administrator'
+    );
+    expect(adj.balanceAfter).toBe(target.currentQuantity + 25);
+
+    const detail = store.getVariantDetail(target.variant.id, 'demo');
+    expect(verifyRunningBalances(detail?.transactions ?? []).valid).toBe(true);
+    expect(detail?.ledgerSummary.closingQuantity).toBe(target.currentQuantity + 25);
+  });
+
+  it('triggers low_stock and critical status at percentage thresholds and rejects invalid >100% inputs', () => {
+    const store = new InventorySqliteStore(':memory:');
+    const { variant } = store.createQuickItem(
+      {
+        newCategoryName: 'Threshold Test',
+        productTypeName: 'PVC Blank',
+        isStandalone: true,
+        unitCode: 'pieces',
+        minStockThreshold: 20,
+        openingQuantity: 500,
+        performedBy: 'staff-admin-1',
+      },
+      'production',
+      'administrator'
+    );
+
+    const startItem = store.getVariantDetail(variant.id, 'production');
+    expect(startItem?.effectiveMinQuantity).toBe(100);
+    expect(startItem?.remainingPercent).toBe(100);
+    expect(startItem?.stockStatus).toBe('healthy');
+
+    // Issue 400 => 100 left (20% of 500) -> low_stock
+    store.recordStockOut(
+      {
+        variantId: variant.id,
+        quantity: 400,
+        reason: 'Production / Printing',
+        issuedDate: '2026-12-09',
+        performedBy: 'staff-off-1',
+      },
+      'production',
+      'store_officer'
+    );
+    const lowItem = store.getVariantDetail(variant.id, 'production');
+    expect(lowItem?.remainingPercent).toBe(20);
+    expect(lowItem?.stockStatus).toBe('low_stock');
+
+    // Issue 75 => 25 left (5% of 500) -> critical
+    store.recordStockOut(
+      {
+        variantId: variant.id,
+        quantity: 75,
+        reason: 'Production / Printing',
+        issuedDate: '2026-12-09',
+        performedBy: 'staff-off-1',
+      },
+      'production',
+      'store_officer'
+    );
+    const critItem = store.getVariantDetail(variant.id, 'production');
+    expect(critItem?.remainingPercent).toBe(5);
+    expect(critItem?.stockStatus).toBe('critical');
+
+    expect(() =>
+      store.updateVariant(variant.id, { minStockThreshold: 120 }, 'production', 'administrator')
+    ).toThrowError(/0 and 100/i);
+  });
+});
