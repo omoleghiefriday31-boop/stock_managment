@@ -181,8 +181,8 @@ export function SettingsView({
           <span className="text-[var(--text-secondary)]">Supabase Cloud PostgreSQL</span>
           <span className="font-medium text-[var(--text-primary)]">
             {supabaseConfigured
-              ? 'Connected via NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY'
-              : 'Not connected (add SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY env vars)'}
+              ? 'Connected via Vercel / Supabase environment variables'
+              : 'Not connected (link Supabase integration or add env vars)'}
           </span>
         </div>
       </section>

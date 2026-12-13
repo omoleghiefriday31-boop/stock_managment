@@ -93,14 +93,29 @@ const FALLBACK_STAFF_SEEDS: Array<{
   },
 ];
 
+export function resolveSupabaseServerConfig(): {
+  url: string;
+  serviceRoleKey: string;
+} | null {
+  const url = (
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    ''
+  ).trim();
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ''
+  ).trim();
+  if (!url || !serviceRoleKey) return null;
+  return { url, serviceRoleKey };
+}
+
 export function isSupabaseStoreConfigured(): boolean {
   if (process.env.VITEST) {
     return false;
   }
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
-  );
+  return Boolean(resolveSupabaseServerConfig());
 }
 
 function mapRpcError(error: { message: string; code?: string }): LedgerOperationError {
@@ -143,14 +158,13 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
   private demoCheckPromise: Promise<void> | null = null;
 
   constructor() {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-    if (!url || !serviceKey) {
+    const cfg = resolveSupabaseServerConfig();
+    if (!cfg) {
       throw new Error(
-        'Supabase persistence requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.'
+        'Supabase persistence requires NEXT_PUBLIC_SUPABASE_URL (or SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY.'
       );
     }
-    this.client = createClient(url, serviceKey, {
+    this.client = createClient(cfg.url, cfg.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }

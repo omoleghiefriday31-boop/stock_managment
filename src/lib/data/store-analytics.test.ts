@@ -7,6 +7,7 @@ import {
   generateUniqueSkuFromSet,
 } from '@/lib/data/store-analytics';
 import { getStorageBackendMode } from '@/lib/data/store';
+import { resolveSupabaseServerConfig } from '@/lib/data/supabase-store';
 import type { Category, ProductType, StaffMember, StockTransaction, Variant } from '@/lib/types/inventory';
 
 describe('Shared Store Analytics & Supabase Bridge Helpers', () => {
@@ -188,5 +189,32 @@ describe('Shared Store Analytics & Supabase Bridge Helpers', () => {
     expect(report.totals.used).toBe(150);
     expect(report.totals.closingStock).toBe(850);
     expect(getStorageBackendMode()).toBe('sqlite');
+  });
+
+  it('resolves both NEXT_PUBLIC_SUPABASE_URL and Vercel Marketplace SUPABASE_URL env vars', () => {
+    const prevPub = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevUrl = process.env.SUPABASE_URL;
+    const prevSvc = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const prevSec = process.env.SUPABASE_SECRET_KEY;
+
+    try {
+      delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      process.env.SUPABASE_URL = 'https://example.supabase.co';
+      process.env.SUPABASE_SECRET_KEY = 'sb_secret_test';
+      expect(resolveSupabaseServerConfig()).toEqual({
+        url: 'https://example.supabase.co',
+        serviceRoleKey: 'sb_secret_test',
+      });
+    } finally {
+      if (prevPub === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = prevPub;
+      if (prevUrl === undefined) delete process.env.SUPABASE_URL;
+      else process.env.SUPABASE_URL = prevUrl;
+      if (prevSvc === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      else process.env.SUPABASE_SERVICE_ROLE_KEY = prevSvc;
+      if (prevSec === undefined) delete process.env.SUPABASE_SECRET_KEY;
+      else process.env.SUPABASE_SECRET_KEY = prevSec;
+    }
   });
 });
