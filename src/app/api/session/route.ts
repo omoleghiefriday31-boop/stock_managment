@@ -5,16 +5,17 @@ import {
   PORTAL_COOKIE,
   STAFF_COOKIE,
 } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 
 export async function GET() {
   try {
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
+    const units = await store.listUnits();
     return NextResponse.json({
       ...session,
-      units: store.listUnits(),
+      units,
     });
   } catch (err) {
     return handleApiError(err);
@@ -29,10 +30,10 @@ export async function POST(req: NextRequest) {
       action?: 'reset_demo' | 'sign_out';
       portalEntered?: boolean;
     };
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
 
     if (body.action === 'reset_demo') {
-      store.resetDemoSandbox();
+      await store.resetDemoSandbox();
     }
 
     const res = NextResponse.json({ ok: true });
@@ -55,7 +56,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.staffId) {
-      const staff = store.listStaff().find((s) => s.id === body.staffId);
+      const staffList = await store.listStaff();
+      const staff = staffList.find((s) => s.id === body.staffId);
       if (!staff) {
         return NextResponse.json({ error: 'Staff profile not found.' }, { status: 404 });
       }

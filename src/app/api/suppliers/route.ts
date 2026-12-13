@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const body = (await req.json()) as {
       name: string;
       contactName?: string;
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
       phone?: string;
     };
 
-    const created = store.createSupplier(
+    const created = await store.createSupplier(
       body,
       session.environment,
       session.activeStaff.role

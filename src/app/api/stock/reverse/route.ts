@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const body = (await req.json()) as {
       transactionId: string;
       reason: string;
     };
 
-    const transaction = store.reverseTransaction(
+    const transaction = await store.reverseTransaction(
       {
         ...body,
         performedBy: session.activeStaff.id,

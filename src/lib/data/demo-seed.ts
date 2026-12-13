@@ -112,55 +112,86 @@ function makeStandardFour(
       movements:
         idx === 0
           ? [
-              {
-                type: 'stock_out',
-                qty: 120,
-                daysAgo: 18,
-                reason: 'Production / Printing',
-                dept: 'UV Line 1',
-                staffId: 'staff-off-1',
-              },
-              {
-                type: 'stock_in',
-                qty: 250,
-                daysAgo: 6,
-                supplierId: 'sup-demo-1',
-                staffId: 'staff-mgr-1',
-                notes: 'Restock shipment',
-              },
-              {
-                type: 'stock_out',
-                qty: 80,
-                daysAgo: 1,
-                reason: 'Client Order Fulfillment',
-                dept: 'Express Desk',
-                staffId: 'staff-off-2',
-              },
-            ]
+            {
+              type: 'stock_out',
+              qty: 120,
+              daysAgo: 18,
+              reason: 'Production / Printing',
+              dept: 'UV Line 1',
+              staffId: 'staff-off-1',
+            },
+            {
+              type: 'stock_in',
+              qty: 250,
+              daysAgo: 6,
+              supplierId: 'sup-demo-1',
+              staffId: 'staff-mgr-1',
+              notes: 'Restock shipment',
+            },
+            {
+              type: 'stock_out',
+              qty: 80,
+              daysAgo: 1,
+              reason: 'Client Order Fulfillment',
+              dept: 'Express Desk',
+              staffId: 'staff-off-2',
+            },
+          ]
           : idx === 1
             ? [
-                {
-                  type: 'stock_out',
-                  qty: 90,
-                  daysAgo: 5,
-                  reason: 'Client Order Fulfillment',
-                  dept: 'Card Floor',
-                  staffId: 'staff-off-1',
-                },
-              ]
+              {
+                type: 'stock_out',
+                qty: 90,
+                daysAgo: 5,
+                reason: 'Client Order Fulfillment',
+                dept: 'Card Floor',
+                staffId: 'staff-off-1',
+              },
+            ]
             : [],
     };
   });
 }
 
-export function seedDemoData(db: DatabaseSync): void {
+export interface DemoDataset {
+  nowIso: string;
+  units: Array<[string, string, number]>;
+  staff: Array<[string, string, string, string, string]>;
+  suppliers: Array<[string, string, string, string, string, string]>;
+  categories: Array<[string, string, string, string, number]>;
+  productTypes: Array<[string, string, string, string, string, number]>;
+  variants: SeedVariantSpec[];
+  resolvedTransactions: Array<{
+    id: string;
+    referenceNumber: string;
+    variantId: string;
+    transactionType: 'opening' | 'stock_in' | 'stock_out';
+    quantity: number;
+    signedQuantity: number;
+    balanceBefore: number;
+    balanceAfter: number;
+    transactionDate: string;
+    supplierId: string | null;
+    reason: string;
+    departmentOrProject: string | null;
+    recipientName: string | null;
+    notes: string | null;
+    performedBy: string;
+    createdAt: string;
+  }>;
+  resolvedBalances: Array<{
+    variantId: string;
+    currentQuantity: number;
+    totalReceived: number;
+    totalIssued: number;
+    lastTransactionAt: string | null;
+    updatedAt: string;
+  }>;
+}
+
+export function buildDemoDataset(): DemoDataset {
   const nowIso = new Date().toISOString();
 
-  // Units of measure
-  const insertUnit = db.prepare(`
-    INSERT OR IGNORE INTO units_of_measure (code, label, allows_decimal, is_active)
-    VALUES (?, ?, ?, 1)
-  `);
   const units: Array<[string, string, number]> = [
     ['pieces', 'Pieces', 0],
     ['bottles', 'Bottles', 0],
@@ -169,13 +200,7 @@ export function seedDemoData(db: DatabaseSync): void {
     ['sheets', 'Sheets', 0],
     ['litres', 'Litres', 1],
   ];
-  for (const u of units) insertUnit.run(...u);
 
-  // Staff team
-  const insertStaff = db.prepare(`
-    INSERT OR IGNORE INTO staff_members (id, full_name, email, role, department, is_active)
-    VALUES (?, ?, ?, ?, ?, 1)
-  `);
   const staff: Array<[string, string, string, string, string]> = [
     ['staff-admin-1', 'Adaeze Okafor', 'adaeze.okafor@xtremecardz.internal', 'administrator', 'Operations & Governance'],
     ['staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@xtremecardz.internal', 'inventory_manager', 'Inventory Control'],
@@ -183,43 +208,21 @@ export function seedDemoData(db: DatabaseSync): void {
     ['staff-off-2', 'Ibrahim Musa', 'ibrahim.musa@xtremecardz.internal', 'store_officer', 'Print & Fulfillment Floor'],
     ['staff-mgmt-1', 'Ngozi Adeyemi', 'ngozi.adeyemi@xtremecardz.internal', 'management', 'Executive Leadership'],
   ];
-  for (const s of staff) insertStaff.run(...s);
 
-  // Suppliers
-  const insertSupplier = db.prepare(`
-    INSERT OR IGNORE INTO suppliers (id, name, contact_name, email, phone, notes, is_active, is_demo)
-    VALUES (?, ?, ?, ?, ?, ?, 1, 1)
-  `);
   const suppliers: Array<[string, string, string, string, string, string]> = [
     ['sup-demo-1', 'Apex SmartCard Tech Ltd', 'Kelvin Zhou', 'orders@apexsmartcard.example', '+234-800-110-2200', 'RFID, NFC, Mifare & Metal card stock'],
     ['sup-demo-2', 'Heritage Craft & Print Co.', 'Daniel Kalu', 'sales@heritagepaper.example', '+234-800-550-6600', 'Vintage notepads, crafts & holders'],
     ['sup-demo-3', 'Studio Trim & Holders Ltd', 'Amaka Nwosu', 'dispatch@studiotrim.example', '+234-800-770-8800', 'Card holders and specialty sleeves'],
   ];
-  for (const sup of suppliers) insertSupplier.run(...sup);
 
-  // Core 4 Categories from Section 1
-  const insertCat = db.prepare(`
-    INSERT OR IGNORE INTO categories (id, name, slug, description, custom_field_schema, sort_order, is_active, is_demo, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
-  `);
   const categories: Array<[string, string, string, string, number]> = [
     ['cat-cards', 'Cards', 'cards', 'RFID, NFC, Mifare, Metal, Acrylic, Gold, Dual Chip, and Normal card blanks.', 1],
     ['cat-holders', 'Card Holders', 'card-holders', 'Plastic, Metal, Big Metal, Silicon, and Leather card holders.', 2],
     ['cat-crafts', 'Crafts', 'crafts', 'Iron statues, iron cars, display pieces, and craft items.', 3],
     ['cat-vintage-pads', 'Vintage Notepads', 'vintage-notepads', 'Timeless, Generic, and Small Size vintage notepads.', 4],
   ];
-  for (const [id, name, slug, desc, sort] of categories) {
-    insertCat.run(id, name, slug, desc, '[]', sort, nowIso, nowIso);
-  }
-
-  // Product Types (including is_standalone = 1 for standalone products)
-  const insertPt = db.prepare(`
-    INSERT OR IGNORE INTO product_types (id, category_id, name, slug, description, is_standalone, is_active, is_demo, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
-  `);
 
   const productTypes: Array<[string, string, string, string, string, number]> = [
-    // CARDS
     ['pt-rfid', 'cat-cards', 'RFID', 'rfid', 'Standard RFID contactless cards across 4 finishes', 0],
     ['pt-nfc-cards', 'cat-cards', 'NFC Cards', 'nfc-cards', 'Programmable NFC cards across 4 finishes', 0],
     ['pt-mifare-cards', 'cat-cards', 'Mifare Cards', 'mifare-cards', 'Mifare smart cards across 4 finishes', 0],
@@ -229,36 +232,25 @@ export function seedDemoData(db: DatabaseSync): void {
     ['pt-normal-cards', 'cat-cards', 'Normal Cards', 'normal-cards', 'Standard printable PVC cards', 0],
     ['pt-rfid-dual-chip', 'cat-cards', 'RFID Dual Chip', 'rfid-dual-chip', 'Dual-frequency standalone RFID card stock', 1],
     ['pt-mifara', 'cat-cards', 'Mifara', 'mifara', 'Mifara card line across 4 finishes', 0],
-
-    // CARD HOLDERS (standalone items)
     ['pt-hld-plastic', 'cat-holders', 'Plastic', 'plastic', 'Durable plastic card holder', 1],
     ['pt-hld-metal', 'cat-holders', 'Metal', 'metal', 'Slim brushed metal card holder', 1],
     ['pt-hld-big-metal', 'cat-holders', 'Big Metal', 'big-metal', 'Heavy-duty oversized metal holder', 1],
     ['pt-hld-silicon', 'cat-holders', 'Silicon', 'silicon', 'Flexible silicone protective sleeve', 1],
     ['pt-hld-leather', 'cat-holders', 'Leather', 'leather', 'Executive stitched leather card holder', 1],
-
-    // CRAFTS (standalone items)
     ['pt-crf-iron-black', 'cat-crafts', 'Iron Black', 'iron-black', 'Matte black iron craft sculpture', 1],
     ['pt-crf-iron-statue', 'cat-crafts', 'Iron Statue', 'iron-statue', 'Handcrafted iron statue piece', 1],
     ['pt-crf-iron-car', 'cat-crafts', 'Iron Car', 'iron-car', 'Desktop iron model car craft', 1],
     ['pt-crf-iron-big-statue', 'cat-crafts', 'Iron Big Statue', 'iron-big-statue', 'Large decorative iron statue', 1],
     ['pt-crf-cart-horse', 'cat-crafts', 'Cart Horse', 'cart-horse', 'Decorative iron cart horse craft', 1],
-
-    // VINTAGE NOTEPADS (standalone items)
     ['pt-vnp-timeless', 'cat-vintage-pads', 'Timeless', 'timeless', 'Signature Timeless vintage hardcover notepad', 1],
     ['pt-vnp-generic', 'cat-vintage-pads', 'Generic', 'generic', 'Classic Generic vintage kraft notepad', 1],
     ['pt-vnp-small', 'cat-vintage-pads', 'Small Size', 'small-size', 'Compact pocket vintage notepad', 1],
   ];
-  for (const [id, catId, name, slug, desc, standalone] of productTypes) {
-    insertPt.run(id, catId, name, slug, desc, standalone, nowIso, nowIso);
-  }
 
-  // Build Exact Variants List
   const variants: SeedVariantSpec[] = [
     ...makeStandardFour('var-rfid', 'pt-rfid', 'CRD-RFD', 700, 'Translux'),
     ...makeStandardFour('var-nfc', 'pt-nfc-cards', 'CRD-NFC', 900, 'Egg Shell'),
     ...makeStandardFour('var-mfr', 'pt-mifare-cards', 'CRD-MFR', 550),
-    // Metal Cards (9 variants)
     ...[
       { code: 'PLK', name: 'Polka', qty: 320, low: false },
       { code: 'KIA', name: 'Kiaudio Base', qty: 280, low: false },
@@ -281,10 +273,9 @@ export function seedDemoData(db: DatabaseSync): void {
       movements: m.out
         ? [{ type: 'stock_out', qty: 120, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'Laser Engraving', staffId: 'staff-off-2' }]
         : m.low
-          ? [{ type: 'stock_out', qty: 185, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Laser Engraving', staffId: 'staff-off-1' }] // 35 / 220 = 15.9% (Running Low <= 20%)
+          ? [{ type: 'stock_out', qty: 185, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Laser Engraving', staffId: 'staff-off-1' }]
           : [],
     })),
-    // Acrylic Cards (4 variants)
     ...[
       { code: 'BIG', name: 'Big Size', qty: 400 },
       { code: 'SML', name: 'Small Size', qty: 350 },
@@ -303,7 +294,6 @@ export function seedDemoData(db: DatabaseSync): void {
     })),
     ...makeStandardFour('var-gld', 'pt-gold-cards', 'CRD-GLD', 420, undefined, 'Nubis'),
     ...makeStandardFour('var-nrm', 'pt-normal-cards', 'CRD-NRM', 1200),
-    // RFID Dual Chip (Standalone)
     {
       id: 'var-rfid-dual',
       productTypeId: 'pt-rfid-dual-chip',
@@ -318,8 +308,6 @@ export function seedDemoData(db: DatabaseSync): void {
       ],
     },
     ...makeStandardFour('var-mfa', 'pt-mifara', 'CRD-MFA', 480),
-
-    // Card Holders (Standalone)
     {
       id: 'var-hld-plastic',
       productTypeId: 'pt-hld-plastic',
@@ -351,7 +339,7 @@ export function seedDemoData(db: DatabaseSync): void {
       critical: 5,
       reorder: 150,
       openingQty: 140,
-      movements: [{ type: 'stock_out', qty: 115, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Dispatch Bay', staffId: 'staff-off-2' }], // 25 / 140 = 17.9% (Running Low <= 20%)
+      movements: [{ type: 'stock_out', qty: 115, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Dispatch Bay', staffId: 'staff-off-2' }],
     },
     {
       id: 'var-hld-silicon',
@@ -375,8 +363,6 @@ export function seedDemoData(db: DatabaseSync): void {
       openingQty: 210,
       movements: [],
     },
-
-    // Crafts (Standalone)
     {
       id: 'var-crf-iron-black',
       productTypeId: 'pt-crf-iron-black',
@@ -419,7 +405,7 @@ export function seedDemoData(db: DatabaseSync): void {
       critical: 5,
       reorder: 25,
       openingQty: 18,
-      movements: [{ type: 'stock_out', qty: 15, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'VIP Gifts', staffId: 'staff-off-2' }], // 3 / 18 = 16.7% (Running Low <= 20%)
+      movements: [{ type: 'stock_out', qty: 15, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'VIP Gifts', staffId: 'staff-off-2' }],
     },
     {
       id: 'var-crf-cart-horse',
@@ -432,8 +418,6 @@ export function seedDemoData(db: DatabaseSync): void {
       openingQty: 30,
       movements: [],
     },
-
-    // Vintage Notepads (Standalone)
     {
       id: 'var-vnp-timeless',
       productTypeId: 'pt-vnp-timeless',
@@ -469,6 +453,158 @@ export function seedDemoData(db: DatabaseSync): void {
     },
   ];
 
+  let seq = 2000;
+  const nextRef = (prefix: string, daysAgo: number) => {
+    seq += 1;
+    const dStr = daysAgoDate(daysAgo).replaceAll('-', '');
+    return `${prefix}-${dStr}-${seq}`;
+  };
+
+  const resolvedTransactions: DemoDataset['resolvedTransactions'] = [];
+  const resolvedBalances: DemoDataset['resolvedBalances'] = [];
+
+  for (const spec of variants) {
+    let running = 0;
+    let totalIn = 0;
+    let totalOut = 0;
+    let lastTxIso: string | null = null;
+
+    if (spec.openingQty > 0) {
+      const txIso = daysAgoIso(45, 9);
+      resolvedTransactions.push({
+        id: `tx-demo-${seq + 1}`,
+        referenceNumber: nextRef('TX-OPN', 45),
+        variantId: spec.id,
+        transactionType: 'opening',
+        quantity: spec.openingQty,
+        signedQuantity: spec.openingQty,
+        balanceBefore: 0,
+        balanceAfter: spec.openingQty,
+        transactionDate: txIso,
+        supplierId: null,
+        reason: 'Opening Stock Balance',
+        departmentOrProject: null,
+        recipientName: null,
+        notes: 'Initial store opening balance',
+        performedBy: 'staff-admin-1',
+        createdAt: txIso,
+      });
+      running = spec.openingQty;
+      totalIn += spec.openingQty;
+      lastTxIso = txIso;
+    }
+
+    const sortedMovements = [...spec.movements].sort((a, b) => b.daysAgo - a.daysAgo);
+    for (const mv of sortedMovements) {
+      const txIso = daysAgoIso(mv.daysAgo, mv.type === 'stock_in' ? 10 : 14);
+      const before = running;
+      if (mv.type === 'stock_in') {
+        running = Math.round((before + mv.qty) * 1000) / 1000;
+        totalIn = Math.round((totalIn + mv.qty) * 1000) / 1000;
+        resolvedTransactions.push({
+          id: `tx-demo-${seq + 1}`,
+          referenceNumber: nextRef('TX-IN', mv.daysAgo),
+          variantId: spec.id,
+          transactionType: 'stock_in',
+          quantity: mv.qty,
+          signedQuantity: mv.qty,
+          balanceBefore: before,
+          balanceAfter: running,
+          transactionDate: txIso,
+          supplierId: mv.supplierId ?? null,
+          reason: 'Stock Receipt',
+          departmentOrProject: null,
+          recipientName: null,
+          notes: mv.notes ?? null,
+          performedBy: mv.staffId,
+          createdAt: txIso,
+        });
+      } else {
+        running = Math.round((before - mv.qty) * 1000) / 1000;
+        totalOut = Math.round((totalOut + mv.qty) * 1000) / 1000;
+        resolvedTransactions.push({
+          id: `tx-demo-${seq + 1}`,
+          referenceNumber: nextRef('TX-OUT', mv.daysAgo),
+          variantId: spec.id,
+          transactionType: 'stock_out',
+          quantity: mv.qty,
+          signedQuantity: -mv.qty,
+          balanceBefore: before,
+          balanceAfter: running,
+          transactionDate: txIso,
+          supplierId: null,
+          reason: mv.reason ?? 'Production / Printing',
+          departmentOrProject: mv.dept ?? null,
+          recipientName: mv.recipient ?? null,
+          notes: mv.notes ?? null,
+          performedBy: mv.staffId,
+          createdAt: txIso,
+        });
+      }
+      lastTxIso = txIso;
+    }
+
+    resolvedBalances.push({
+      variantId: spec.id,
+      currentQuantity: running,
+      totalReceived: totalIn,
+      totalIssued: totalOut,
+      lastTransactionAt: lastTxIso,
+      updatedAt: nowIso,
+    });
+  }
+
+  return {
+    nowIso,
+    units,
+    staff,
+    suppliers,
+    categories,
+    productTypes,
+    variants,
+    resolvedTransactions,
+    resolvedBalances,
+  };
+}
+
+export function seedDemoData(db: DatabaseSync): void {
+  const dataset = buildDemoDataset();
+  const { nowIso } = dataset;
+
+  const insertUnit = db.prepare(`
+    INSERT OR IGNORE INTO units_of_measure (code, label, allows_decimal, is_active)
+    VALUES (?, ?, ?, 1)
+  `);
+  for (const u of dataset.units) insertUnit.run(...u);
+
+  const insertStaff = db.prepare(`
+    INSERT OR IGNORE INTO staff_members (id, full_name, email, role, department, is_active)
+    VALUES (?, ?, ?, ?, ?, 1)
+  `);
+  for (const s of dataset.staff) insertStaff.run(...s);
+
+  const insertSupplier = db.prepare(`
+    INSERT OR IGNORE INTO suppliers (id, name, contact_name, email, phone, notes, is_active, is_demo)
+    VALUES (?, ?, ?, ?, ?, ?, 1, 1)
+  `);
+  for (const sup of dataset.suppliers) insertSupplier.run(...sup);
+
+  const insertCat = db.prepare(`
+    INSERT OR IGNORE INTO categories (id, name, slug, description, custom_field_schema, sort_order, is_active, is_demo, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
+  `);
+  for (const [id, name, slug, desc, sort] of dataset.categories) {
+    insertCat.run(id, name, slug, desc, '[]', sort, nowIso, nowIso);
+  }
+
+  const insertPt = db.prepare(`
+    INSERT OR IGNORE INTO product_types (id, category_id, name, slug, description, is_standalone, is_active, is_demo, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
+  `);
+  for (const [id, catId, name, slug, desc, standalone] of dataset.productTypes) {
+    insertPt.run(id, catId, name, slug, desc, standalone, nowIso, nowIso);
+  }
+
   const insertVar = db.prepare(`
     INSERT INTO variants (
       id, product_type_id, name, sku, unit_code,
@@ -477,29 +613,7 @@ export function seedDemoData(db: DatabaseSync): void {
       is_active, is_demo, created_at, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 'NONE', '{}', 1, 1, ?, ?)
   `);
-
-  const insertBal = db.prepare(`
-    INSERT INTO stock_balances (variant_id, current_quantity, total_received, total_issued, net_adjustments, last_transaction_at, is_demo, updated_at)
-    VALUES (?, ?, ?, ?, 0, ?, 1, ?)
-  `);
-
-  const insertTx = db.prepare(`
-    INSERT INTO stock_transactions (
-      id, reference_number, variant_id, batch_id, transaction_type,
-      quantity, signed_quantity, balance_before, balance_after,
-      transaction_date, supplier_id, reason, department_or_project, recipient_name,
-      notes, performed_by, approved_by, reversed_transaction_id, is_demo, created_at
-    ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 1, ?)
-  `);
-
-  let seq = 2000;
-  const nextRef = (prefix: string, daysAgo: number) => {
-    seq += 1;
-    const dStr = daysAgoDate(daysAgo).replaceAll('-', '');
-    return `${prefix}-${dStr}-${seq}`;
-  };
-
-  for (const spec of variants) {
+  for (const spec of dataset.variants) {
     const createdAt = daysAgoIso(60, 8);
     insertVar.run(
       spec.id,
@@ -513,87 +627,49 @@ export function seedDemoData(db: DatabaseSync): void {
       createdAt,
       nowIso
     );
+  }
 
-    let running = 0;
-    let totalIn = 0;
-    let totalOut = 0;
-    let lastTxIso: string | null = null;
+  const insertBal = db.prepare(`
+    INSERT INTO stock_balances (variant_id, current_quantity, total_received, total_issued, net_adjustments, last_transaction_at, is_demo, updated_at)
+    VALUES (?, ?, ?, ?, 0, ?, 1, ?)
+  `);
+  for (const bal of dataset.resolvedBalances) {
+    insertBal.run(
+      bal.variantId,
+      bal.currentQuantity,
+      bal.totalReceived,
+      bal.totalIssued,
+      bal.lastTransactionAt,
+      bal.updatedAt
+    );
+  }
 
-    if (spec.openingQty > 0) {
-      const txIso = daysAgoIso(45, 9);
-      insertTx.run(
-        `tx-demo-${seq + 1}`,
-        nextRef('TX-OPN', 45),
-        spec.id,
-        'opening',
-        spec.openingQty,
-        spec.openingQty,
-        0,
-        spec.openingQty,
-        txIso,
-        null,
-        'Opening Stock Balance',
-        null,
-        null,
-        'Initial store opening balance',
-        'staff-admin-1',
-        txIso
-      );
-      running = spec.openingQty;
-      totalIn += spec.openingQty;
-      lastTxIso = txIso;
-    }
-
-    const sortedMovements = [...spec.movements].sort((a, b) => b.daysAgo - a.daysAgo);
-    for (const mv of sortedMovements) {
-      const txIso = daysAgoIso(mv.daysAgo, mv.type === 'stock_in' ? 10 : 14);
-      const before = running;
-      if (mv.type === 'stock_in') {
-        running = Math.round((before + mv.qty) * 1000) / 1000;
-        totalIn = Math.round((totalIn + mv.qty) * 1000) / 1000;
-        insertTx.run(
-          `tx-demo-${seq + 1}`,
-          nextRef('TX-IN', mv.daysAgo),
-          spec.id,
-          'stock_in',
-          mv.qty,
-          mv.qty,
-          before,
-          running,
-          txIso,
-          mv.supplierId ?? null,
-          'Stock Receipt',
-          null,
-          null,
-          mv.notes ?? null,
-          mv.staffId,
-          txIso
-        );
-      } else {
-        running = Math.round((before - mv.qty) * 1000) / 1000;
-        totalOut = Math.round((totalOut + mv.qty) * 1000) / 1000;
-        insertTx.run(
-          `tx-demo-${seq + 1}`,
-          nextRef('TX-OUT', mv.daysAgo),
-          spec.id,
-          'stock_out',
-          mv.qty,
-          -mv.qty,
-          before,
-          running,
-          txIso,
-          null,
-          mv.reason ?? 'Production / Printing',
-          mv.dept ?? null,
-          mv.recipient ?? null,
-          mv.notes ?? null,
-          mv.staffId,
-          txIso
-        );
-      }
-      lastTxIso = txIso;
-    }
-
-    insertBal.run(spec.id, running, totalIn, totalOut, lastTxIso, nowIso);
+  const insertTx = db.prepare(`
+    INSERT INTO stock_transactions (
+      id, reference_number, variant_id, batch_id, transaction_type,
+      quantity, signed_quantity, balance_before, balance_after,
+      transaction_date, supplier_id, reason, department_or_project, recipient_name,
+      notes, performed_by, approved_by, reversed_transaction_id, is_demo, created_at
+    ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 1, ?)
+  `);
+  for (const tx of dataset.resolvedTransactions) {
+    insertTx.run(
+      tx.id,
+      tx.referenceNumber,
+      tx.variantId,
+      tx.transactionType,
+      tx.quantity,
+      tx.signedQuantity,
+      tx.balanceBefore,
+      tx.balanceAfter,
+      tx.transactionDate,
+      tx.supplierId,
+      tx.reason,
+      tx.departmentOrProject,
+      tx.recipientName,
+      tx.notes,
+      tx.performedBy,
+      tx.createdAt
+    );
   }
 }

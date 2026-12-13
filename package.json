@@ -12,7 +12,8 @@
     "start:local": "next start -H 0.0.0.0 -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "sync:supabase": "node scripts/sync-local-to-supabase.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

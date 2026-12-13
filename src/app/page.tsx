@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { DashboardView } from '@/components/dashboard/dashboard-view';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,11 +11,13 @@ export default async function OverviewPage() {
   if (!session.portalEntered) {
     redirect('/welcome');
   }
-  const store = getInventoryStore();
-  const initialData = store.getDashboardOverview(session.environment, 'this_month');
-  const catalogueItems = store.listCatalogueItems(session.environment, false);
-  const suppliers = store.listSuppliers(session.environment);
-  const units = store.listUnits();
+  const store = getPersistentInventoryStore();
+  const [initialData, catalogueItems, suppliers, units] = await Promise.all([
+    Promise.resolve(store.getDashboardOverview(session.environment, 'this_month')),
+    Promise.resolve(store.listCatalogueItems(session.environment, false)),
+    Promise.resolve(store.listSuppliers(session.environment)),
+    Promise.resolve(store.listUnits()),
+  ]);
 
   return (
     <AppShell

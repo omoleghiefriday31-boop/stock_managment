@@ -1,26 +1,30 @@
 import { AppShell } from '@/components/layout/app-shell';
 import { ReportsView } from '@/components/reports/reports-view';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ReportsPage() {
   const session = await getWorkspaceSession();
-  const store = getInventoryStore();
+  const store = getPersistentInventoryStore();
 
-  const initialReport = store.getReportSummary(
-    session.environment,
-    'this_month',
-    null,
-    null,
-    undefined,
-    'stock_usage'
-  );
-  const initialLogs = store.listReportLogs(session.environment, 15);
-  const categories = store.listCategories(session.environment, true);
-  const productTypes = store.listProductTypes(session.environment, undefined, true);
-  const items = store.listCatalogueItems(session.environment, true);
+  const [initialReport, initialLogs, categories, productTypes, items] = await Promise.all([
+    Promise.resolve(
+      store.getReportSummary(
+        session.environment,
+        'this_month',
+        null,
+        null,
+        undefined,
+        'stock_usage'
+      )
+    ),
+    Promise.resolve(store.listReportLogs(session.environment, 15)),
+    Promise.resolve(store.listCategories(session.environment, true)),
+    Promise.resolve(store.listProductTypes(session.environment, undefined, true)),
+    Promise.resolve(store.listCatalogueItems(session.environment, true)),
+  ]);
 
   return (
     <AppShell

@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
+import { isSupabaseStoreConfigured } from '@/lib/data/supabase-store';
 import type {
   DataEnvironment,
   NotificationItem,
@@ -20,12 +21,16 @@ export interface WorkspaceSession {
 }
 
 export async function getWorkspaceSession(): Promise<WorkspaceSession> {
-  const store = getInventoryStore();
-  const staffList = store.listStaff();
+  const store = getPersistentInventoryStore();
   const cookieStore = await cookies();
 
   const rawEnv = cookieStore.get(ENV_COOKIE)?.value;
   const environment: DataEnvironment = rawEnv === 'production' ? 'production' : 'demo';
+
+  const [staffList, notifications] = await Promise.all([
+    Promise.resolve(store.listStaff()),
+    Promise.resolve(store.listNotifications(environment)),
+  ]);
 
   const rawStaffId = cookieStore.get(STAFF_COOKIE)?.value;
   const activeStaff =
@@ -39,11 +44,7 @@ export async function getWorkspaceSession(): Promise<WorkspaceSession> {
       isActive: true,
     };
 
-  const supabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-
-  const notifications = store.listNotifications(environment);
+  const supabaseConfigured = isSupabaseStoreConfigured();
   const portalEntered = cookieStore.get(PORTAL_COOKIE)?.value === '1';
 
   return {

@@ -170,17 +170,19 @@ export function SettingsView({
           Storage & Integration Status
         </div>
         <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
-          <span className="text-[var(--text-secondary)]">Local Transactional Ledger</span>
+          <span className="text-[var(--text-secondary)]">Active Storage Engine</span>
           <span className="font-mono font-medium text-[var(--status-green)]">
-            SQLite Active (.local-data/inventory.db)
+            {supabaseConfigured
+              ? 'Supabase Cloud PostgreSQL (Persistent)'
+              : 'SQLite Local Store (.local-data / tmpdir)'}
           </span>
         </div>
         <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
           <span className="text-[var(--text-secondary)]">Supabase Cloud PostgreSQL</span>
           <span className="font-medium text-[var(--text-primary)]">
             {supabaseConfigured
-              ? 'Configured via environment variables'
-              : 'Local mode (optional .env.local setup)'}
+              ? 'Connected via NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY'
+              : 'Not connected (add SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY env vars)'}
           </span>
         </div>
       </section>

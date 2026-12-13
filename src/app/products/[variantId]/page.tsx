@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { VariantDetailClient } from '@/components/products/variant-detail-view';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,15 +13,17 @@ export default async function VariantDetailPage({
 }) {
   const { variantId } = await params;
   const session = await getWorkspaceSession();
-  const store = getInventoryStore();
-  const detail = store.getVariantDetail(variantId, session.environment);
+  const store = getPersistentInventoryStore();
+  const detail = await store.getVariantDetail(variantId, session.environment);
 
   if (!detail) {
     notFound();
   }
 
-  const suppliers = store.listSuppliers(session.environment);
-  const units = store.listUnits();
+  const [suppliers, units] = await Promise.all([
+    Promise.resolve(store.listSuppliers(session.environment)),
+    Promise.resolve(store.listUnits()),
+  ]);
 
   return (
     <AppShell

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 
 export async function PATCH(
@@ -10,14 +10,14 @@ export async function PATCH(
   try {
     const { id } = await params;
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const body = (await req.json()) as {
       name?: string;
       description?: string | null;
       isActive?: boolean;
     };
 
-    const updated = store.updateProductType(
+    const updated = await store.updateProductType(
       id,
       body,
       session.environment,

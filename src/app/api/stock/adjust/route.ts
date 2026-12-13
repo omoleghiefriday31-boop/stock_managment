@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const body = (await req.json()) as {
       variantId: string;
       direction: 'increase' | 'decrease';
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
       notes?: string | null;
     };
 
-    const transaction = store.recordAdjustment(
+    const transaction = await store.recordAdjustment(
       {
         ...body,
         performedBy: session.activeStaff.id,

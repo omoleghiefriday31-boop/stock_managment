@@ -1,20 +1,28 @@
 import { NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 
 export async function GET() {
   try {
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
+
+    const [categories, productTypes, items, suppliers, units] = await Promise.all([
+      Promise.resolve(store.listCategories(session.environment, true)),
+      Promise.resolve(store.listProductTypes(session.environment, undefined, true)),
+      Promise.resolve(store.listCatalogueItems(session.environment, true)),
+      Promise.resolve(store.listSuppliers(session.environment)),
+      Promise.resolve(store.listUnits()),
+    ]);
 
     return NextResponse.json({
       environment: session.environment,
-      categories: store.listCategories(session.environment, true),
-      productTypes: store.listProductTypes(session.environment, undefined, true),
-      items: store.listCatalogueItems(session.environment, true),
-      suppliers: store.listSuppliers(session.environment),
-      units: store.listUnits(),
+      categories,
+      productTypes,
+      items,
+      suppliers,
+      units,
     });
   } catch (err) {
     return handleApiError(err);

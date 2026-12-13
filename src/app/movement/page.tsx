@@ -1,7 +1,7 @@
 import { AppShell } from '@/components/layout/app-shell';
 import { StockMovementView } from '@/components/stock/stock-movement-view';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,12 +12,14 @@ export default async function StockMovementPage({
 }) {
   const sp = await searchParams;
   const session = await getWorkspaceSession();
-  const store = getInventoryStore();
+  const store = getPersistentInventoryStore();
 
-  const items = store.listCatalogueItems(session.environment, false);
-  const suppliers = store.listSuppliers(session.environment);
-  const units = store.listUnits();
-  const recentTransactions = store.listRecentTransactions(session.environment, 25);
+  const [items, suppliers, units, recentTransactions] = await Promise.all([
+    Promise.resolve(store.listCatalogueItems(session.environment, false)),
+    Promise.resolve(store.listSuppliers(session.environment)),
+    Promise.resolve(store.listUnits()),
+    Promise.resolve(store.listRecentTransactions(session.environment, 25)),
+  ]);
 
   return (
     <AppShell

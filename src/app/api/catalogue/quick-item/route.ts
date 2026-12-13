@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 import type { QuickItemPayload } from '@/lib/types/inventory';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getWorkspaceSession();
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const body = (await req.json()) as QuickItemPayload;
 
-    const created = store.createQuickItem(
+    const created = await store.createQuickItem(
       {
         ...body,
         performedBy: session.activeStaff.id,

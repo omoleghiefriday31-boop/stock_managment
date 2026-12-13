@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 import { canRolePerform } from '@/lib/ledger/permissions';
 import { describeReportFilters } from '@/lib/reports/export-helpers';
@@ -16,12 +16,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const { searchParams } = new URL(req.url);
     const { reportType, preset, start, end, filters, recordLog } =
       parseReportSearchParams(searchParams);
 
-    const report = store.getReportSummary(
+    const report = await store.getReportSummary(
       session.environment,
       preset,
       start,
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
     );
 
     if (recordLog) {
-      store.recordReportLog(
+      await store.recordReportLog(
         {
           generatedBy: session.activeStaff.id,
           reportType,
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const logs = store.listReportLogs(session.environment, 15);
+    const logs = await store.listReportLogs(session.environment, 15);
     return NextResponse.json({ ...report, logs });
   } catch (err) {
     return handleApiError(err);

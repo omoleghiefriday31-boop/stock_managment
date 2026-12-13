@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
 import { canRolePerform } from '@/lib/ledger/permissions';
 import {
@@ -20,12 +20,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const store = getInventoryStore();
+    const store = getPersistentInventoryStore();
     const { searchParams } = new URL(req.url);
     const { reportType, preset, start, end, filters } =
       parseReportSearchParams(searchParams);
 
-    const report = store.getReportSummary(
+    const report = await store.getReportSummary(
       session.environment,
       preset,
       start,
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
     );
     const filtersSummary = describeReportFilters(filters);
 
-    store.recordReportLog(
+    await store.recordReportLog(
       {
         generatedBy: session.activeStaff.id,
         reportType,

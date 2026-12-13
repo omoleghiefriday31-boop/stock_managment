@@ -1,7 +1,7 @@
 import { AppShell } from '@/components/layout/app-shell';
 import { CatalogueView } from '@/components/products/catalogue-view';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getInventoryStore } from '@/lib/data/sqlite-store';
+import { getPersistentInventoryStore } from '@/lib/data/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,13 +12,15 @@ export default async function InventoryPage({
 }) {
   const sp = await searchParams;
   const session = await getWorkspaceSession();
-  const store = getInventoryStore();
+  const store = getPersistentInventoryStore();
 
-  const categories = store.listCategories(session.environment, true);
-  const productTypes = store.listProductTypes(session.environment, undefined, true);
-  const items = store.listCatalogueItems(session.environment, true);
-  const suppliers = store.listSuppliers(session.environment);
-  const units = store.listUnits();
+  const [categories, productTypes, items, suppliers, units] = await Promise.all([
+    Promise.resolve(store.listCategories(session.environment, true)),
+    Promise.resolve(store.listProductTypes(session.environment, undefined, true)),
+    Promise.resolve(store.listCatalogueItems(session.environment, true)),
+    Promise.resolve(store.listSuppliers(session.environment)),
+    Promise.resolve(store.listUnits()),
+  ]);
 
   return (
     <AppShell
