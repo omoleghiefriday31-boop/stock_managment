@@ -45,6 +45,7 @@ import { GET as getTransactions } from '@/app/api/transactions/route';
 import { POST as postQuickItem } from '@/app/api/catalogue/quick-item/route';
 import { POST as postAdjust } from '@/app/api/stock/adjust/route';
 import { POST as postReverse } from '@/app/api/stock/reverse/route';
+import { POST as postSession } from '@/app/api/session/route';
 
 describe('API Route Handlers E2E Verification', () => {
   it('returns dashboard overview and supports all date range presets', async () => {
@@ -488,5 +489,39 @@ describe('API Route Handlers E2E Verification', () => {
     const pdfBytes = new Uint8Array(await pdfRes.arrayBuffer());
     const pdfHeader = String.fromCharCode(...pdfBytes.slice(0, 4));
     expect(pdfHeader).toBe('%PDF');
+  });
+
+  it('manages welcome portal session entry and sign-out cookies', async () => {
+    const enterReq = new NextRequest('http://localhost:3000/api/session', {
+      method: 'POST',
+      body: JSON.stringify({
+        staffId: 'staff-off-1',
+        environment: 'production',
+        portalEntered: true,
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const enterRes = await postSession(enterReq);
+    expect(enterRes.status).toBe(200);
+    expect(enterRes.cookies.get('inv_staff_id')?.value).toBe('staff-off-1');
+    expect(enterRes.cookies.get('inv_environment')?.value).toBe('production');
+    expect(enterRes.cookies.get('inv_portal_entered')?.value).toBe('1');
+
+    const badStaffReq = new NextRequest('http://localhost:3000/api/session', {
+      method: 'POST',
+      body: JSON.stringify({ staffId: 'non-existent-staff' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const badRes = await postSession(badStaffReq);
+    expect(badRes.status).toBe(404);
+
+    const signOutReq = new NextRequest('http://localhost:3000/api/session', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'sign_out' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const signOutRes = await postSession(signOutReq);
+    expect(signOutRes.status).toBe(200);
+    expect(signOutRes.cookies.get('inv_portal_entered')?.value).toBe('');
   });
 });

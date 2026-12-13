@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { DashboardView } from '@/components/dashboard/dashboard-view';
 import { getWorkspaceSession } from '@/lib/data/session';
@@ -7,6 +8,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function OverviewPage() {
   const session = await getWorkspaceSession();
+  if (!session.portalEntered) {
+    redirect('/welcome');
+  }
   const store = getInventoryStore();
   const initialData = store.getDashboardOverview(session.environment, 'this_month');
   const catalogueItems = store.listCatalogueItems(session.environment, false);

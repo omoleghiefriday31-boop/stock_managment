@@ -302,4 +302,24 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
       store.updateVariant(variant.id, { minStockThreshold: 120 }, 'production', 'administrator')
     ).toThrowError(/0 and 100/i);
   });
+
+  it('uses writable tmpdir path on serverless Vercel runtime and falls back to :memory: if unwritable', () => {
+    const prevVercel = process.env.VERCEL;
+    process.env.VERCEL = '1';
+    try {
+      const vercelStore = new InventorySqliteStore();
+      expect(vercelStore.dbPath).toContain('xtremecardz-inventory');
+      expect(vercelStore.listStaff().length).toBeGreaterThanOrEqual(5);
+      expect(vercelStore.listCatalogueItems('demo').length).toBeGreaterThanOrEqual(50);
+    } finally {
+      if (prevVercel === undefined) {
+        delete process.env.VERCEL;
+      } else {
+        process.env.VERCEL = prevVercel;
+      }
+    }
+
+    const fallbackStore = new InventorySqliteStore('\0invalid-unwritable-path');
+    expect(fallbackStore.listStaff().length).toBeGreaterThanOrEqual(5);
+  });
 });

@@ -8,6 +8,7 @@ import type {
 
 export const ENV_COOKIE = 'inv_environment';
 export const STAFF_COOKIE = 'inv_staff_id';
+export const PORTAL_COOKIE = 'inv_portal_entered';
 
 export interface WorkspaceSession {
   environment: DataEnvironment;
@@ -15,6 +16,7 @@ export interface WorkspaceSession {
   staffList: StaffMember[];
   supabaseConfigured: boolean;
   notifications: NotificationItem[];
+  portalEntered: boolean;
 }
 
 export async function getWorkspaceSession(): Promise<WorkspaceSession> {
@@ -42,6 +44,7 @@ export async function getWorkspaceSession(): Promise<WorkspaceSession> {
   );
 
   const notifications = store.listNotifications(environment);
+  const portalEntered = cookieStore.get(PORTAL_COOKIE)?.value === '1';
 
   return {
     environment,
@@ -49,5 +52,6 @@ export async function getWorkspaceSession(): Promise<WorkspaceSession> {
     staffList,
     supabaseConfigured,
     notifications,
+    portalEntered,
   };
 }

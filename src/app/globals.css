@@ -231,3 +231,23 @@ html.theme-animating *::after {
 .animate-fade-up {
   animation: gentleFadeUp 180ms ease-out;
 }
+
+@keyframes welcomeKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: scale(1.07) translate3d(0, -1%, 0);
+  }
+}
+
+.animate-welcome-pan {
+  animation: welcomeKenBurns 14s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-welcome-pan {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   ENV_COOKIE,
   getWorkspaceSession,
+  PORTAL_COOKIE,
   STAFF_COOKIE,
 } from '@/lib/data/session';
 import { getInventoryStore } from '@/lib/data/sqlite-store';
@@ -25,7 +26,8 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       environment?: 'demo' | 'production';
       staffId?: string;
-      action?: 'reset_demo';
+      action?: 'reset_demo' | 'sign_out';
+      portalEntered?: boolean;
     };
     const store = getInventoryStore();
 
@@ -34,6 +36,15 @@ export async function POST(req: NextRequest) {
     }
 
     const res = NextResponse.json({ ok: true });
+
+    if (body.action === 'sign_out') {
+      res.cookies.set(PORTAL_COOKIE, '', {
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 0,
+      });
+      return res;
+    }
 
     if (body.environment === 'demo' || body.environment === 'production') {
       res.cookies.set(ENV_COOKIE, body.environment, {
@@ -52,6 +63,20 @@ export async function POST(req: NextRequest) {
         path: '/',
         sameSite: 'lax',
         maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+
+    if (body.portalEntered === true) {
+      res.cookies.set(PORTAL_COOKIE, '1', {
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    } else if (body.portalEntered === false) {
+      res.cookies.set(PORTAL_COOKIE, '', {
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 0,
       });
     }
 

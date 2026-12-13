@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -81,19 +82,69 @@ function makeReferenceNumber(prefix: string, dateIso: string): string {
   return `${prefix}-${datePart}-${rand}`;
 }
 
+function resolveDefaultDbPath(): string {
+  if (process.env.INVENTORY_DB_PATH?.trim()) {
+    return process.env.INVENTORY_DB_PATH.trim();
+  }
+  const isReadOnlyServerless = Boolean(
+    process.env.VERCEL ||
+      process.env.NOW_REGION ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
+  if (isReadOnlyServerless) {
+    return path.join(os.tmpdir(), 'xtremecardz-inventory', 'inventory.db');
+  }
+  return path.join(process.cwd(), '.local-data', 'inventory.db');
+}
+
 export class InventorySqliteStore {
   private db: DatabaseSync;
+  readonly dbPath: string;
 
   constructor(dbPath?: string) {
-    const resolvedPath =
-      dbPath ?? path.join(process.cwd(), '.local-data', 'inventory.db');
-    if (resolvedPath !== ':memory:') {
-      fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
+    const targetPath = dbPath ?? resolveDefaultDbPath();
+    const { db, activePath } = this.openDatabase(targetPath);
+    this.db = db;
+    this.dbPath = activePath;
+    if (this.dbPath !== ':memory:') {
+      this.db.exec('PRAGMA journal_mode = WAL;');
     }
-    this.db = new DatabaseSync(resolvedPath);
-    this.db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    this.db.exec('PRAGMA foreign_keys = ON;');
     this.initSchema();
     this.ensureDemoSeeded();
+  }
+
+  private openDatabase(targetPath: string): {
+    db: DatabaseSync;
+    activePath: string;
+  } {
+    if (targetPath === ':memory:') {
+      return { db: new DatabaseSync(':memory:'), activePath: ':memory:' };
+    }
+
+    const candidates = Array.from(
+      new Set([
+        targetPath,
+        path.join(os.tmpdir(), 'xtremecardz-inventory', 'inventory.db'),
+      ])
+    );
+
+    for (const candidate of candidates) {
+      try {
+        fs.mkdirSync(path.dirname(candidate), { recursive: true });
+        return { db: new DatabaseSync(candidate), activePath: candidate };
+      } catch (err) {
+        console.warn(
+          `[InventorySqliteStore] Unable to open SQLite at "${candidate}":`,
+          err instanceof Error ? err.message : err
+        );
+      }
+    }
+
+    console.warn(
+      '[InventorySqliteStore] Falling back to in-memory SQLite store.'
+    );
+    return { db: new DatabaseSync(':memory:'), activePath: ':memory:' };
   }
 
   private initSchema(): void {
