@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/theme-provider';
 import { ROLE_LABELS } from '@/lib/ledger/permissions';
-import type { DataEnvironment, StaffMember } from '@/lib/types/inventory';
+import type { StaffMember } from '@/lib/types/inventory';
 import { cn } from '@/lib/utils';
 
 type LoginPortalType = 'admin' | 'staff';
@@ -26,7 +26,6 @@ type PortalStep = 'role' | 'profile' | 'entering';
 interface WelcomePortalProps {
   staffList: StaffMember[];
   initialStaffId: string;
-  initialEnvironment: DataEnvironment;
 }
 
 interface BackgroundSlide {
@@ -66,7 +65,6 @@ const ADMIN_PORTAL_ROLES = new Set([
 export function WelcomePortal({
   staffList,
   initialStaffId,
-  initialEnvironment,
 }: WelcomePortalProps) {
   const router = useRouter();
   const { theme, mounted, toggleTheme, syncStaffPreference } = useTheme();
@@ -79,8 +77,6 @@ export function WelcomePortal({
   const [step, setStep] = useState<PortalStep>('role');
   const [portalType, setPortalType] = useState<LoginPortalType>('admin');
   const [selectedStaffId, setSelectedStaffId] = useState<string>(initialStaffId);
-  const [environment, setEnvironment] =
-    useState<DataEnvironment>(initialEnvironment);
   const [activeSlide, setActiveSlide] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -139,7 +135,7 @@ export function WelcomePortal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           staffId: selectedMember.id,
-          environment,
+          environment: 'production',
           portalEntered: true,
         }),
       });
@@ -396,44 +392,6 @@ export function WelcomePortal({
                 })}
               </div>
 
-              {/* Store Environment Switch */}
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
-                <div className="mb-1.5 flex items-center justify-between px-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Store Workspace
-                  </span>
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    {environment === 'production' ? 'Production SQLite' : 'Sample Sandbox'}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setEnvironment('production')}
-                    className={cn(
-                      'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
-                      environment === 'production'
-                        ? 'border border-[var(--status-green-border)] bg-[var(--bg-card)] text-[var(--status-green)] shadow-2xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    )}
-                  >
-                    Live Store
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEnvironment('demo')}
-                    className={cn(
-                      'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
-                      environment === 'demo'
-                        ? 'border border-[var(--status-orange-border)] bg-[var(--bg-card)] text-[var(--status-orange)] shadow-2xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    )}
-                  >
-                    Demo Store
-                  </button>
-                </div>
-              </div>
-
               {errorMsg && (
                 <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--status-danger-text-strong)]">
                   {errorMsg}
@@ -480,8 +438,7 @@ export function WelcomePortal({
               </p>
               <div className="mt-1 inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--status-green)]" />
-                {ROLE_LABELS[selectedMember.role]} ·{' '}
-                {environment === 'production' ? 'Live Store' : 'Demo Store'}
+                {ROLE_LABELS[selectedMember.role]} · Live Store
               </div>
             </div>
           )}

@@ -166,7 +166,7 @@ export function DashboardView({
             Your Live Store is ready
           </h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
-            Add your first category and product in My Inventory, or switch to Demo Store in the top bar to explore the pre-loaded catalog.
+            Add your first category and product in My Inventory to start tracking your live store inventory.
           </p>
           <div className="mt-6 flex justify-center">
             <Link

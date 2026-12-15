@@ -1,60 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { CheckCircle2, Database, RefreshCw, Ruler } from 'lucide-react';
-import type { DataEnvironment, UnitOfMeasure } from '@/lib/types/inventory';
-import { cn } from '@/lib/utils';
+import React from 'react';
+import { CheckCircle2, Database, Ruler } from 'lucide-react';
+import type { UnitOfMeasure } from '@/lib/types/inventory';
 
 export function SettingsView({
-  environment,
   units,
   supabaseConfigured,
 }: {
-  environment: DataEnvironment;
   units: UnitOfMeasure[];
   supabaseConfigured: boolean;
 }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  async function switchEnv(next: DataEnvironment) {
-    setBusy(true);
-    setNotice(null);
-    try {
-      await fetch('/api/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ environment: next }),
-      });
-      setNotice(
-        next === 'demo'
-          ? 'Switched to Demo Store sample workspace.'
-          : 'Switched to Live Store production records.'
-      );
-      router.refresh();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resetDemo() {
-    setBusy(true);
-    setNotice(null);
-    try {
-      await fetch('/api/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reset_demo' }),
-      });
-      setNotice('Demo Store sample data has been restored cleanly.');
-      router.refresh();
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="max-w-4xl space-y-6">
       <div>
@@ -62,72 +18,29 @@ export function SettingsView({
           Settings
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Manage your active store workspace, supported measurement units, and database storage.
+          Manage your active live store workspace, supported measurement units, and database storage.
         </p>
       </div>
 
-      {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-4 py-3 text-xs font-medium text-[var(--status-green)]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{notice}</span>
-        </div>
-      )}
-
-      {/* Workspace Isolation */}
+      {/* Live Workspace */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-soft-bg)] text-[var(--accent-primary)]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--status-green-bg)] text-[var(--status-green)]">
             <Database className="h-5 w-5" />
           </span>
           <div>
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Store Environment
+              Store Workspace
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Demo Store sample items are completely isolated from your Live Store inventory records.
+              Connected directly to your production store inventory ledger and audit history.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => switchEnv('demo')}
-            className={cn(
-              'rounded-xl border px-4 py-2 text-xs font-semibold transition-all',
-              environment === 'demo'
-                ? 'border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] text-[var(--status-orange)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            Demo Store (Sample Data)
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => switchEnv('production')}
-            className={cn(
-              'rounded-xl border px-4 py-2 text-xs font-semibold transition-all',
-              environment === 'production'
-                ? 'border-[var(--status-green-border)] bg-[var(--status-green-bg)] text-[var(--status-green)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            Live Store (Production Records)
-          </button>
-
-          {environment === 'demo' && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={resetDemo}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              <RefreshCw className={cn('h-3.5 w-3.5', busy && 'animate-spin')} />
-              Reset Sample Data
-            </button>
-          )}
+        <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-4 py-2 text-xs font-semibold text-[var(--status-green)]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          Live Store (Production Records Active)
         </div>
       </section>
 
@@ -151,7 +64,7 @@ export function SettingsView({
           {units.map((u) => (
             <div
               key={u.code}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5"
             >
               <div className="text-sm font-semibold text-[var(--text-primary)]">
                 {u.label}
@@ -167,7 +80,7 @@ export function SettingsView({
       {/* Local & Cloud Storage Status */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-3 text-xs">
         <div className="text-base font-semibold text-[var(--text-primary)]">
-          Storage & Integration Status
+          Storage &amp; Integration Status
         </div>
         <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
           <span className="text-[var(--text-secondary)]">Active Storage Engine</span>

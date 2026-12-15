@@ -23,9 +23,7 @@ export interface WorkspaceSession {
 export async function getWorkspaceSession(): Promise<WorkspaceSession> {
   const store = getPersistentInventoryStore();
   const cookieStore = await cookies();
-
-  const rawEnv = cookieStore.get(ENV_COOKIE)?.value;
-  const environment: DataEnvironment = rawEnv === 'production' ? 'production' : 'demo';
+  const environment: DataEnvironment = 'production';
 
   const [staffList, notifications] = await Promise.all([
     Promise.resolve(store.listStaff()),

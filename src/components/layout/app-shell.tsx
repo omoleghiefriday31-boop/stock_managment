@@ -13,7 +13,6 @@ import {
   LogOut,
   Menu,
   Moon,
-  RefreshCw,
   Settings,
   Sun,
   Users,
@@ -97,9 +96,8 @@ export function AppShell({
     theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
 
   async function updateSession(payload: {
-    environment?: DataEnvironment;
     staffId?: string;
-    action?: 'reset_demo' | 'sign_out';
+    action?: 'sign_out';
   }) {
     setSwitching(true);
     try {
@@ -279,47 +277,10 @@ export function AppShell({
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1">
-              <button
-                type="button"
-                disabled={switching}
-                onClick={() => updateSession({ environment: 'demo' })}
-                className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-medium transition-all',
-                  environment === 'demo'
-                    ? 'bg-[var(--bg-card)] text-[var(--status-orange)] shadow-2xs border border-[var(--status-orange-border)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                Demo Store
-              </button>
-              <button
-                type="button"
-                disabled={switching}
-                onClick={() => updateSession({ environment: 'production' })}
-                className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-medium transition-all',
-                  environment === 'production'
-                    ? 'bg-[var(--bg-card)] text-[var(--status-green)] shadow-2xs border border-[var(--status-green-border)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                Live Store
-              </button>
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-green)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-green)]" />
+              Live Store
             </div>
-
-            {environment === 'demo' && (
-              <button
-                type="button"
-                disabled={switching}
-                onClick={() => updateSession({ action: 'reset_demo' })}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
-                title="Restore sample inventory"
-              >
-                <RefreshCw className={cn('h-3 w-3', switching && 'animate-spin')} />
-                Reset Sample
-              </button>
-            )}
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -480,14 +441,6 @@ export function AppShell({
             </div>
           </div>
         </header>
-
-        {environment === 'demo' && (
-          <div className="border-b border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] px-4 sm:px-7 py-1.5 text-xs text-[var(--status-orange-banner-text)] flex items-center justify-between">
-            <span>
-              <strong>Demo Store Mode:</strong> Browsing sample materials. Switch to <strong>Live Store</strong> anytime for real production inventory.
-            </span>
-          </div>
-        )}
 
         <main className="flex-1 p-4 sm:p-7 max-w-[1280px] w-full mx-auto">
           {children}

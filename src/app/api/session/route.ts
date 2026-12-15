@@ -25,16 +25,12 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
-      environment?: 'demo' | 'production';
+      environment?: 'production';
       staffId?: string;
-      action?: 'reset_demo' | 'sign_out';
+      action?: 'sign_out';
       portalEntered?: boolean;
     };
     const store = getPersistentInventoryStore();
-
-    if (body.action === 'reset_demo') {
-      await store.resetDemoSandbox();
-    }
 
     const res = NextResponse.json({ ok: true });
 
@@ -47,13 +43,11 @@ export async function POST(req: NextRequest) {
       return res;
     }
 
-    if (body.environment === 'demo' || body.environment === 'production') {
-      res.cookies.set(ENV_COOKIE, body.environment, {
-        path: '/',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 30,
-      });
-    }
+    res.cookies.set(ENV_COOKIE, 'production', {
+      path: '/',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 30,
+    });
 
     if (body.staffId) {
       const staffList = await store.listStaff();

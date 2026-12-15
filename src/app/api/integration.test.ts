@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { InventorySqliteStore } from '@/lib/data/sqlite-store';
 
@@ -48,8 +48,82 @@ import { POST as postReverse } from '@/app/api/stock/reverse/route';
 import { POST as postSession } from '@/app/api/session/route';
 
 describe('API Route Handlers E2E Verification', () => {
+  beforeAll(async () => {
+    mockState.env = 'production';
+    mockState.staffId = 'staff-admin-1';
+
+    const today = new Date().toISOString().slice(0, 10);
+    const cat = memStore.createCategory({ name: 'Cards' }, 'production', 'administrator');
+    const nfcPt = memStore.createProductType(
+      { categoryId: cat.id, name: 'NFC Cards' },
+      'production',
+      'administrator'
+    );
+    const dualPt = memStore.createProductType(
+      { categoryId: cat.id, name: 'RFID Dual Chip', isStandalone: true },
+      'production',
+      'administrator'
+    );
+
+    const nfcEgg = memStore.createVariant(
+      {
+        productTypeId: nfcPt.id,
+        name: 'Egg Shell',
+        sku: 'CRD-NFC-EGG',
+        unitCode: 'pieces',
+        minStockThreshold: 20,
+        criticalStockThreshold: 5,
+        reorderQuantity: 500,
+        openingQuantity: 420,
+        performedBy: 'staff-admin-1',
+      },
+      'production',
+      'administrator'
+    );
+    memStore.recordStockOut(
+      {
+        variantId: nfcEgg.id,
+        quantity: 350,
+        reason: 'Client Order Fulfillment',
+        issuedDate: today,
+        performedBy: 'staff-admin-1',
+      },
+      'production',
+      'administrator'
+    );
+
+    memStore.createVariant(
+      {
+        productTypeId: nfcPt.id,
+        name: 'Classic Lustre',
+        sku: 'CRD-NFC-CLS',
+        unitCode: 'pieces',
+        minStockThreshold: 20,
+        reorderQuantity: 500,
+        openingQuantity: 600,
+        performedBy: 'staff-admin-1',
+      },
+      'production',
+      'administrator'
+    );
+    memStore.createVariant(
+      {
+        productTypeId: dualPt.id,
+        name: 'RFID Dual Chip',
+        sku: 'CRD-RFD-DUAL',
+        unitCode: 'pieces',
+        minStockThreshold: 20,
+        reorderQuantity: 400,
+        openingQuantity: 540,
+        performedBy: 'staff-admin-1',
+      },
+      'production',
+      'administrator'
+    );
+  });
+
   it('returns dashboard overview and supports all date range presets', async () => {
-    mockState.env = 'demo';
+    mockState.env = 'production';
     mockState.staffId = 'staff-admin-1';
 
     for (const preset of ['today', 'this_week', 'this_month', 'this_quarter', 'this_year']) {
@@ -57,18 +131,19 @@ describe('API Route Handlers E2E Verification', () => {
       const res = await getDashboard(req);
       expect(res.status).toBe(200);
       const data = await res.json();
-      expect(data.kpis.totalStockItems).toBeGreaterThanOrEqual(20);
+      expect(data.environment).toBe('production');
+      expect(data.kpis.totalStockItems).toBeGreaterThanOrEqual(3);
       expect(data.dateRange.preset).toBe(preset);
     }
   });
 
   it('returns catalogue hierarchy and variant detail history', async () => {
-    mockState.env = 'demo';
+    mockState.env = 'production';
     const res = await getCatalogue();
     expect(res.status).toBe(200);
     const json = await res.json();
-    expect(json.categories.length).toBe(4);
-    expect(json.items.length).toBeGreaterThanOrEqual(50);
+    expect(json.categories.length).toBeGreaterThanOrEqual(1);
+    expect(json.items.length).toBeGreaterThanOrEqual(3);
 
     const nfcEgg = json.items.find((i: { variant: { sku: string } }) => i.variant.sku === 'CRD-NFC-EGG');
     expect(nfcEgg).toBeDefined();
@@ -193,7 +268,7 @@ describe('API Route Handlers E2E Verification', () => {
   });
 
   it('serves transaction-based reports, notifications, and recent movements', async () => {
-    mockState.env = 'demo';
+    mockState.env = 'production';
     mockState.staffId = 'staff-admin-1';
 
     for (const preset of ['this_month', 'last_month', 'this_year']) {
@@ -523,5 +598,14 @@ describe('API Route Handlers E2E Verification', () => {
     const signOutRes = await postSession(signOutReq);
     expect(signOutRes.status).toBe(200);
     expect(signOutRes.cookies.get('inv_portal_entered')?.value).toBe('');
+
+    const forceDemoReq = new NextRequest('http://localhost:3000/api/session', {
+      method: 'POST',
+      body: JSON.stringify({ environment: 'demo' }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const forceDemoRes = await postSession(forceDemoReq);
+    expect(forceDemoRes.status).toBe(200);
+    expect(forceDemoRes.cookies.get('inv_environment')?.value).toBe('production');
   });
 });

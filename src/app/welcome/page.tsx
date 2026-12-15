@@ -10,7 +10,6 @@ export default async function WelcomePage() {
     <WelcomePortal
       staffList={session.staffList}
       initialStaffId={session.activeStaff.id}
-      initialEnvironment={session.environment}
     />
   );
 }

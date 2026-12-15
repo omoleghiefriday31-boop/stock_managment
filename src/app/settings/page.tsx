@@ -18,7 +18,6 @@ export default async function SettingsPage() {
       initialNotifications={session.notifications}
     >
       <SettingsView
-        environment={session.environment}
         units={units}
         supabaseConfigured={session.supabaseConfigured}
       />
