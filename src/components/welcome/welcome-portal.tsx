@@ -11,7 +11,6 @@ import {
   ChevronRight,
   Cloud,
   HardDrive,
-  Layers,
   Loader2,
   Moon,
   ShieldCheck,
@@ -27,9 +26,6 @@ type LoginPortalType = 'admin' | 'staff';
 type PortalStep = 'role' | 'profile' | 'entering';
 
 export interface WelcomeStoreMetrics {
-  activeSkus: number;
-  categoriesCount: number;
-  lowOrOutCount: number;
   stockDisplayValue: string;
   stockDisplayLabel: string;
   storageMode: 'cloud' | 'local';
@@ -571,79 +567,9 @@ export function WelcomePortal({
               </p>
             </div>
 
-            {/* Live Store Pulse Bento Strip */}
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-medium text-[var(--text-secondary)]">
-                  <Layers className="h-3 w-3 text-[var(--accent-primary)]" />
-                  SKUs
-                </div>
-                <div className="mt-1 text-base font-bold tabular-nums text-[var(--text-primary)]">
-                  {metrics.activeSkus}
-                </div>
-                <div className="truncate text-[10px] text-[var(--text-muted)]">
-                  {metrics.categoriesCount}{' '}
-                  {metrics.categoriesCount === 1 ? 'category' : 'categories'}
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-medium text-[var(--text-secondary)]">
-                  <Boxes className="h-3 w-3 text-[var(--status-purple)]" />
-                  Stock
-                </div>
-                <div className="mt-1 text-base font-bold tabular-nums text-[var(--text-primary)]">
-                  {metrics.stockDisplayValue}
-                </div>
-                <div className="truncate text-[10px] text-[var(--text-muted)]">
-                  {metrics.stockDisplayLabel}
-                </div>
-              </div>
-
-              <div
-                className={cn(
-                  'rounded-xl border px-3 py-2.5',
-                  metrics.lowOrOutCount > 0
-                    ? 'border-[var(--status-orange-border)] bg-[var(--status-orange-bg)]'
-                    : 'border-[var(--status-green-border)] bg-[var(--status-green-bg)]'
-                )}
-              >
-                <div
-                  className={cn(
-                    'text-[10px] font-medium',
-                    metrics.lowOrOutCount > 0
-                      ? 'text-[var(--status-orange-text-strong)]'
-                      : 'text-[var(--status-green)]'
-                  )}
-                >
-                  Alerts
-                </div>
-                <div
-                  className={cn(
-                    'mt-1 text-base font-bold tabular-nums',
-                    metrics.lowOrOutCount > 0
-                      ? 'text-[var(--status-orange)]'
-                      : 'text-[var(--status-green)]'
-                  )}
-                >
-                  {metrics.lowOrOutCount}
-                </div>
-                <div
-                  className={cn(
-                    'truncate text-[10px]',
-                    metrics.lowOrOutCount > 0
-                      ? 'text-[var(--status-orange-text-strong)]'
-                      : 'text-[var(--status-green)]'
-                  )}
-                >
-                  {metrics.lowOrOutCount > 0 ? 'Low stock' : 'Healthy'}
-                </div>
-              </div>
-            </div>
-
             {/* Step 1: Role Portal Cards */}
             {step === 'role' && (
-              <div className="mt-5 space-y-3">
+              <div className="mt-6 space-y-3">
                 <button
                   type="button"
                   data-testid="welcome-admin-login"

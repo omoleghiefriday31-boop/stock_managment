@@ -10,31 +10,19 @@ export default async function WelcomePage() {
   const store = getPersistentInventoryStore();
 
   let metrics: WelcomeStoreMetrics = {
-    activeSkus: 0,
-    categoriesCount: 0,
-    lowOrOutCount: 0,
     stockDisplayValue: '0',
     stockDisplayLabel: 'Store Stock',
     storageMode: session.supabaseConfigured ? 'cloud' : 'local',
   };
 
   try {
-    const [items, categories] = await Promise.all([
-      Promise.resolve(store.listCatalogueItems(session.environment, false)),
-      Promise.resolve(store.listCategories(session.environment, false)),
-    ]);
+    const items = await Promise.resolve(
+      store.listCatalogueItems(session.environment, false)
+    );
 
-    let lowOrOutCount = 0;
     const unitTotals = new Map<string, number>();
 
     for (const item of items) {
-      if (
-        item.stockStatus === 'low_stock' ||
-        item.stockStatus === 'critical' ||
-        item.stockStatus === 'out_of_stock'
-      ) {
-        lowOrOutCount += 1;
-      }
       unitTotals.set(
         item.variant.unitCode,
         roundQty((unitTotals.get(item.variant.unitCode) ?? 0) + item.currentQuantity)
@@ -53,9 +41,6 @@ export default async function WelcomePage() {
     }
 
     metrics = {
-      activeSkus: items.length,
-      categoriesCount: categories.length,
-      lowOrOutCount,
       stockDisplayValue,
       stockDisplayLabel,
       storageMode: session.supabaseConfigured ? 'cloud' : 'local',
