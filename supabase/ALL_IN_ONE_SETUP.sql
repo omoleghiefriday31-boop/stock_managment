@@ -1,6 +1,6 @@
 -- ALL_IN_ONE_SETUP.sql
 -- For a BRAND-NEW empty Supabase project: copy ALL of this file, paste into Supabase SQL Editor, and click Run once.
--- Generated strictly from supabase/migrations/001 through 009.
+-- Generated strictly from supabase/migrations/001 through 010.
 
 -- >>> supabase/migrations/001_core_schema.sql
 -- 001_core_schema.sql
@@ -956,7 +956,6 @@ INSERT INTO public.profiles (id, legacy_id, full_name, email, role, department, 
   ('e3c8b11d-c890-4dc2-82aa-3a165b3dadb9', 'staff-admin-1', 'FRIDAY', 'friday@xtremecardz.internal', 'administrator', 'Operations & Governance', true),
   ('7630e6ff-bcdc-46c0-8212-3273a47442a7', 'staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@atelierstock.internal', 'inventory_manager', 'Inventory Control', true),
   ('a9191d74-69f0-4ca4-8997-7dcb5cc19a31', 'staff-off-1', 'Chisom Eze', 'chisom.eze@atelierstock.internal', 'store_officer', 'Main Store Room', true),
-  ('84eb8d84-ca56-456a-84e8-3e3a2ace7915', 'staff-off-2', 'Ibrahim Musa', 'ibrahim.musa@atelierstock.internal', 'store_officer', 'Print & Fulfillment Floor', true),
   ('20460559-78c6-4d1d-8a5c-7da96f653de1', 'staff-mgmt-1', 'Ngozi Adeyemi', 'ngozi.adeyemi@atelierstock.internal', 'management', 'Executive Leadership', true)
 ON CONFLICT (email) DO UPDATE SET
   legacy_id = EXCLUDED.legacy_id,
@@ -1644,3 +1643,19 @@ SET
   updated_at = now()
 WHERE (legacy_id = 'staff-admin-1' OR id = 'e3c8b11d-c890-4dc2-82aa-3a165b3dadb9')
   AND full_name = 'Adaeze Okafor';
+
+-- >>> supabase/migrations/010_remove_ibrahim_musa.sql
+-- 010_remove_ibrahim_musa.sql
+-- Deactivates sample Store Officer Ibrahim Musa (staff-off-2) from active staff directories
+-- while preserving historical ledger foreign-key integrity if previously referenced.
+
+UPDATE public.profiles
+SET
+  is_active = false,
+  updated_at = now()
+WHERE (
+    legacy_id = 'staff-off-2'
+    OR id = '84eb8d84-ca56-456a-84e8-3e3a2ace7915'
+    OR email IN ('ibrahim.musa@atelierstock.internal', 'ibrahim.musa@xtremecardz.internal')
+  )
+  AND is_active = true;

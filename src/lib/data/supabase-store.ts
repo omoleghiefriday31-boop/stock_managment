@@ -76,14 +76,6 @@ const FALLBACK_STAFF_SEEDS: Array<{
     department: 'Main Store Room',
   },
   {
-    id: deterministicUuid('staff', 'staff-off-2'),
-    legacyId: 'staff-off-2',
-    fullName: 'Ibrahim Musa',
-    email: 'ibrahim.musa@atelierstock.internal',
-    role: 'store_officer',
-    department: 'Print & Fulfillment Floor',
-  },
-  {
     id: deterministicUuid('staff', 'staff-mgmt-1'),
     legacyId: 'staff-mgmt-1',
     fullName: 'Ngozi Adeyemi',
@@ -198,14 +190,12 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     let { data, error } = await this.client
       .from('profiles')
       .select('id, legacy_id, full_name, email, role, department, is_active')
-      .eq('is_active', true)
       .order('full_name');
 
     if (error && error.message.includes('legacy_id')) {
       const retry = await this.client
         .from('profiles')
         .select('id, full_name, email, role, department, is_active')
-        .eq('is_active', true)
         .order('full_name');
       data = (retry.data ?? []).map((r) => ({ ...r, legacy_id: null }));
       error = retry.error;
@@ -249,13 +239,30 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
             .eq('id', uuid);
         }
       }
+
+      const isRemovedSampleOfficer =
+        r.legacy_id === 'staff-off-2' ||
+        uuid === deterministicUuid('staff', 'staff-off-2') ||
+        r.email === 'ibrahim.musa@atelierstock.internal' ||
+        r.email === 'ibrahim.musa@xtremecardz.internal';
+      if (isRemovedSampleOfficer && Boolean(r.is_active)) {
+        r.is_active = false;
+        await this.client
+          .from('profiles')
+          .update({
+            is_active: false,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', uuid);
+      }
     }
 
     const aliasToUuid = new Map<string, string>();
     const uuidToAlias = new Map<string, string>();
     const uuidToName = new Map<string, string>();
 
-    const list: StaffMember[] = rows.map((r) => {
+    const list: StaffMember[] = [];
+    for (const r of rows) {
       const uuid = String(r.id);
       const fallbackSeed = FALLBACK_STAFF_SEEDS.find(
         (s) =>
@@ -271,15 +278,18 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       aliasToUuid.set(publicId, uuid);
       uuidToAlias.set(uuid, publicId);
       uuidToName.set(uuid, String(r.full_name));
-      return {
-        id: publicId,
-        fullName: String(r.full_name),
-        email: String(r.email),
-        role: String(r.role) as StaffRole,
-        department: r.department ? String(r.department) : null,
-        isActive: Boolean(r.is_active),
-      };
-    });
+
+      if (Boolean(r.is_active)) {
+        list.push({
+          id: publicId,
+          fullName: String(r.full_name),
+          email: String(r.email),
+          role: String(r.role) as StaffRole,
+          department: r.department ? String(r.department) : null,
+          isActive: true,
+        });
+      }
+    }
 
     if (list.length === 0) {
       for (const s of FALLBACK_STAFF_SEEDS) {

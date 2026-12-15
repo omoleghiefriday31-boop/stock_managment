@@ -372,6 +372,15 @@ export class InventorySqliteStore {
          WHERE id = 'staff-admin-1' AND full_name = 'Adaeze Okafor'`
       )
       .run();
+
+    // Remove retired sample store officer from active staff directory
+    this.db
+      .prepare(
+        `UPDATE staff_members
+         SET is_active = 0
+         WHERE id = 'staff-off-2' AND is_active = 1`
+      )
+      .run();
   }
 
   private ensureDemoSeeded(): void {

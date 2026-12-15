@@ -94,7 +94,7 @@ function makeStandardFour(
             reason: 'Client Order Fulfillment',
             dept: 'UV Print Floor',
             recipient: 'Print Desk',
-            staffId: 'staff-off-2',
+            staffId: 'staff-off-1',
           },
         ], // remaining: 70 / 420 = 16.7% (Running Low <= 20%)
       };
@@ -134,7 +134,7 @@ function makeStandardFour(
               daysAgo: 1,
               reason: 'Client Order Fulfillment',
               dept: 'Express Desk',
-              staffId: 'staff-off-2',
+              staffId: 'staff-off-1',
             },
           ]
           : idx === 1
@@ -205,7 +205,6 @@ export function buildDemoDataset(): DemoDataset {
     ['staff-admin-1', 'FRIDAY', 'friday@xtremecardz.internal', 'administrator', 'Operations & Governance'],
     ['staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@xtremecardz.internal', 'inventory_manager', 'Inventory Control'],
     ['staff-off-1', 'Chisom Eze', 'chisom.eze@xtremecardz.internal', 'store_officer', 'Main Store Room'],
-    ['staff-off-2', 'Ibrahim Musa', 'ibrahim.musa@xtremecardz.internal', 'store_officer', 'Print & Fulfillment Floor'],
     ['staff-mgmt-1', 'Ngozi Adeyemi', 'ngozi.adeyemi@xtremecardz.internal', 'management', 'Executive Leadership'],
   ];
 
@@ -271,7 +270,7 @@ export function buildDemoDataset(): DemoDataset {
       reorder: 250,
       openingQty: m.out ? 120 : m.low ? 220 : m.qty,
       movements: m.out
-        ? [{ type: 'stock_out', qty: 120, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'Laser Engraving', staffId: 'staff-off-2' }]
+        ? [{ type: 'stock_out', qty: 120, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'Laser Engraving', staffId: 'staff-off-1' }]
         : m.low
           ? [{ type: 'stock_out', qty: 185, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Laser Engraving', staffId: 'staff-off-1' }]
           : [],
@@ -290,7 +289,7 @@ export function buildDemoDataset(): DemoDataset {
       critical: 5,
       reorder: 300,
       openingQty: a.qty,
-      movements: idx === 0 ? [{ type: 'stock_out', qty: 65, daysAgo: 3, reason: 'Production / Printing', dept: 'UV Line 2', staffId: 'staff-off-2' }] : [],
+      movements: idx === 0 ? [{ type: 'stock_out', qty: 65, daysAgo: 3, reason: 'Production / Printing', dept: 'UV Line 2', staffId: 'staff-off-1' }] : [],
     })),
     ...makeStandardFour('var-gld', 'pt-gold-cards', 'CRD-GLD', 420, undefined, 'Nubis'),
     ...makeStandardFour('var-nrm', 'pt-normal-cards', 'CRD-NRM', 1200),
@@ -339,7 +338,7 @@ export function buildDemoDataset(): DemoDataset {
       critical: 5,
       reorder: 150,
       openingQty: 140,
-      movements: [{ type: 'stock_out', qty: 115, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Dispatch Bay', staffId: 'staff-off-2' }],
+      movements: [{ type: 'stock_out', qty: 115, daysAgo: 1, reason: 'Client Order Fulfillment', dept: 'Dispatch Bay', staffId: 'staff-off-1' }],
     },
     {
       id: 'var-hld-silicon',
@@ -405,7 +404,7 @@ export function buildDemoDataset(): DemoDataset {
       critical: 5,
       reorder: 25,
       openingQty: 18,
-      movements: [{ type: 'stock_out', qty: 15, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'VIP Gifts', staffId: 'staff-off-2' }],
+      movements: [{ type: 'stock_out', qty: 15, daysAgo: 2, reason: 'Client Order Fulfillment', dept: 'VIP Gifts', staffId: 'staff-off-1' }],
     },
     {
       id: 'var-crf-cart-horse',

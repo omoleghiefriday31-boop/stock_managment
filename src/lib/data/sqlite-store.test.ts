@@ -309,7 +309,7 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     try {
       const vercelStore = new InventorySqliteStore();
       expect(vercelStore.dbPath).toContain('xtremecardz-inventory');
-      expect(vercelStore.listStaff().length).toBeGreaterThanOrEqual(5);
+      expect(vercelStore.listStaff().length).toBeGreaterThanOrEqual(4);
       expect(vercelStore.listCatalogueItems('demo').length).toBeGreaterThanOrEqual(50);
     } finally {
       if (prevVercel === undefined) {
@@ -320,8 +320,9 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     }
 
     const fallbackStore = new InventorySqliteStore('\0invalid-unwritable-path');
-    expect(fallbackStore.listStaff().length).toBeGreaterThanOrEqual(5);
+    expect(fallbackStore.listStaff().length).toBeGreaterThanOrEqual(4);
     const admin = fallbackStore.listStaff().find((m) => m.id === 'staff-admin-1');
     expect(admin?.fullName).toBe('FRIDAY');
+    expect(fallbackStore.listStaff().some((m) => m.id === 'staff-off-2')).toBe(false);
   });
 });
