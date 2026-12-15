@@ -401,6 +401,21 @@ export class InventorySqliteStore {
            AND (full_name = 'Tunde Balogun' OR phone IS NULL OR email LIKE 'tunde.balogun@%')`
       )
       .run();
+
+    // Rename Management profile to Mr Paul on existing local SQLite databases
+    this.db
+      .prepare(
+        `UPDATE staff_members
+         SET full_name = 'Mr Paul',
+             email = CASE
+               WHEN email IN ('ngozi.adeyemi@atelierstock.internal', 'ngozi.adeyemi@xtremecardz.internal')
+                 THEN 'mr.paul@xtremecardz.internal'
+               ELSE email
+             END
+         WHERE id = 'staff-mgmt-1'
+           AND (full_name = 'Ngozi Adeyemi' OR email LIKE 'ngozi.adeyemi@%')`
+      )
+      .run();
   }
 
   private ensureDemoSeeded(): void {

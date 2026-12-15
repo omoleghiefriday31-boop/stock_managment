@@ -83,7 +83,6 @@ const SLIDE_INTERVAL_MS = 6500;
 const ADMIN_PORTAL_ROLES = new Set([
   'administrator',
   'inventory_manager',
-  'management',
 ]);
 
 function getInitials(fullName: string): string {
@@ -534,8 +533,8 @@ export function WelcomePortal({
                   'Select your portal below to manage stock receipts, usage, and live store balances.'}
                 {step === 'profile' &&
                   (portalType === 'admin'
-                    ? 'Choose an administrator or management profile to open the dashboard.'
-                    : 'Choose your store officer profile to enter the operations portal.')}
+                    ? 'Choose an administrator or inventory manager profile to open the dashboard.'
+                    : 'Choose your store officer or management profile to enter the operations portal.')}
                 {step === 'entering' &&
                   'Establishing your live inventory session...'}
               </p>
@@ -602,7 +601,7 @@ export function WelcomePortal({
                       </span>
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
-                      Store portal · Stock receipts, usage &amp; live levels
+                      Store &amp; management · Stock receipts, usage &amp; reports
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--status-green)]" />

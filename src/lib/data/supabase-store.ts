@@ -80,8 +80,8 @@ const FALLBACK_STAFF_SEEDS: Array<{
   {
     id: deterministicUuid('staff', 'staff-mgmt-1'),
     legacyId: 'staff-mgmt-1',
-    fullName: 'Ngozi Adeyemi',
-    email: 'ngozi.adeyemi@atelierstock.internal',
+    fullName: 'Mr Paul',
+    email: 'mr.paul@xtremecardz.internal',
     role: 'management',
     department: 'Executive Leadership',
   },
@@ -295,6 +295,40 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         if (mgrErr?.code === '23505') {
           delete mgrUpdate.email;
           await this.client.from('profiles').update(mgrUpdate).eq('id', uuid);
+        }
+      }
+
+      const isManagementProfile =
+        r.legacy_id === 'staff-mgmt-1' ||
+        uuid === deterministicUuid('staff', 'staff-mgmt-1') ||
+        r.email === 'ngozi.adeyemi@atelierstock.internal' ||
+        r.email === 'ngozi.adeyemi@xtremecardz.internal';
+      if (
+        isManagementProfile &&
+        (String(r.full_name) === 'Ngozi Adeyemi' ||
+          String(r.email).startsWith('ngozi.adeyemi@'))
+      ) {
+        const nextEmail = String(r.email).startsWith('ngozi.adeyemi@')
+          ? 'mr.paul@xtremecardz.internal'
+          : String(r.email);
+        r.full_name = 'Mr Paul';
+        r.email = nextEmail;
+        const { error: mgmtErr } = await this.client
+          .from('profiles')
+          .update({
+            full_name: 'Mr Paul',
+            email: nextEmail,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', uuid);
+        if (mgmtErr?.code === '23505') {
+          await this.client
+            .from('profiles')
+            .update({
+              full_name: 'Mr Paul',
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', uuid);
         }
       }
 
