@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Activity,
   ArrowLeft,
   ArrowRight,
   Boxes,
@@ -25,16 +24,10 @@ import { cn } from '@/lib/utils';
 type LoginPortalType = 'admin' | 'staff';
 type PortalStep = 'role' | 'profile' | 'entering';
 
-export interface WelcomeStoreMetrics {
-  stockDisplayValue: string;
-  stockDisplayLabel: string;
-  storageMode: 'cloud' | 'local';
-}
-
 interface WelcomePortalProps {
   staffList: StaffMember[];
   initialStaffId: string;
-  metrics: WelcomeStoreMetrics;
+  storageMode: 'cloud' | 'local';
 }
 
 interface ShowcaseSlide {
@@ -112,7 +105,7 @@ function getTimeGreeting(): string {
 export function WelcomePortal({
   staffList,
   initialStaffId,
-  metrics,
+  storageMode,
 }: WelcomePortalProps) {
   const router = useRouter();
   const { theme, mounted, toggleTheme, syncStaffPreference } = useTheme();
@@ -255,14 +248,14 @@ export function WelcomePortal({
           <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-md">
             <span className="flex h-2 w-2 rounded-full bg-[#34D399] shadow-[0_0_10px_#34D399]" />
             <span className="text-[11px] font-medium tracking-wide text-white/90">
-              {metrics.storageMode === 'cloud'
+              {storageMode === 'cloud'
                 ? 'Supabase Cloud PostgreSQL'
                 : 'Local SQLite Ledger'}
             </span>
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/75 backdrop-blur-sm">
-            {metrics.storageMode === 'cloud' ? (
+            {storageMode === 'cloud' ? (
               <Cloud className="h-3.5 w-3.5 text-[#8298FF]" />
             ) : (
               <HardDrive className="h-3.5 w-3.5 text-[#8298FF]" />
@@ -271,7 +264,7 @@ export function WelcomePortal({
           </div>
         </div>
 
-        {/* Centerpiece: 3D Specular Showcase Frame + Floating Glass Telemetry HUD */}
+        {/* Centerpiece: 3D Specular Showcase Frame + Floating Story HUD */}
         <div
           className="relative z-10 my-auto flex items-center justify-center py-4"
           onMouseMove={handleStagePointerMove}
@@ -329,22 +322,6 @@ export function WelcomePortal({
                   <Sparkles className="h-3 w-3 text-[#FBBF24]" />
                   Xtreme Cardz
                 </div>
-              </div>
-            </div>
-
-            {/* Floating Top-Right Live Stock Telemetry Pill */}
-            <div className="pointer-events-none absolute -right-6 top-6 hidden rounded-2xl border border-white/15 bg-[#0D1320]/88 px-4 py-2.5 shadow-[0_18px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl xl:block">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
-                <Activity className="h-3 w-3 text-[#42C98A]" />
-                Live Stock Balance
-              </div>
-              <div className="mt-0.5 flex items-baseline gap-1.5">
-                <span className="text-lg font-bold tabular-nums text-white">
-                  {metrics.stockDisplayValue}
-                </span>
-                <span className="text-[11px] font-medium text-white/75">
-                  {metrics.stockDisplayLabel}
-                </span>
               </div>
             </div>
 
@@ -474,9 +451,6 @@ export function WelcomePortal({
               <div className="flex items-center justify-between">
                 <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8298FF] backdrop-blur-sm">
                   {currentSlide.eyebrow}
-                </span>
-                <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-white backdrop-blur-sm">
-                  {metrics.stockDisplayValue} {metrics.stockDisplayLabel}
                 </span>
               </div>
               <div className="flex items-end justify-between gap-3">
