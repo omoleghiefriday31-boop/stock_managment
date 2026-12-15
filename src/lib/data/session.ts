@@ -9,7 +9,7 @@ import type {
 
 export const ENV_COOKIE = 'inv_environment';
 export const STAFF_COOKIE = 'inv_staff_id';
-export const PORTAL_COOKIE = 'inv_portal_entered';
+export const PORTAL_COOKIE = 'inv_portal_session';
 
 export interface WorkspaceSession {
   environment: DataEnvironment;

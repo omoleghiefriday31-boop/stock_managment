@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
         sameSite: 'lax',
         maxAge: 0,
       });
+      res.cookies.set('inv_portal_entered', '', {
+        path: '/',
+        sameSite: 'lax',
+        maxAge: 0,
+      });
       return res;
     }
 
@@ -63,10 +68,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.portalEntered === true) {
+      // Session-scoped cookie: stays signed in while navigating, returns to Welcome Page on new browser session
       res.cookies.set(PORTAL_COOKIE, '1', {
         path: '/',
         sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 30,
       });
     } else if (body.portalEntered === false) {
       res.cookies.set(PORTAL_COOKIE, '', {

@@ -580,7 +580,7 @@ describe('API Route Handlers E2E Verification', () => {
     expect(enterRes.status).toBe(200);
     expect(enterRes.cookies.get('inv_staff_id')?.value).toBe('staff-off-1');
     expect(enterRes.cookies.get('inv_environment')?.value).toBe('production');
-    expect(enterRes.cookies.get('inv_portal_entered')?.value).toBe('1');
+    expect(enterRes.cookies.get('inv_portal_session')?.value).toBe('1');
 
     const badStaffReq = new NextRequest('http://localhost:3000/api/session', {
       method: 'POST',
@@ -597,7 +597,7 @@ describe('API Route Handlers E2E Verification', () => {
     });
     const signOutRes = await postSession(signOutReq);
     expect(signOutRes.status).toBe(200);
-    expect(signOutRes.cookies.get('inv_portal_entered')?.value).toBe('');
+    expect(signOutRes.cookies.get('inv_portal_session')?.value).toBe('');
 
     const forceDemoReq = new NextRequest('http://localhost:3000/api/session', {
       method: 'POST',
