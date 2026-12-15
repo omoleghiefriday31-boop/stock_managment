@@ -3,14 +3,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  Activity,
   ArrowLeft,
   ArrowRight,
   Boxes,
   Check,
   ChevronRight,
+  Cloud,
+  HardDrive,
+  Layers,
   Loader2,
   Moon,
   ShieldCheck,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/theme-provider';
@@ -21,16 +26,28 @@ import { cn } from '@/lib/utils';
 type LoginPortalType = 'admin' | 'staff';
 type PortalStep = 'role' | 'profile' | 'entering';
 
+export interface WelcomeStoreMetrics {
+  activeSkus: number;
+  categoriesCount: number;
+  lowOrOutCount: number;
+  stockDisplayValue: string;
+  stockDisplayLabel: string;
+  storageMode: 'cloud' | 'local';
+}
+
 interface WelcomePortalProps {
   staffList: StaffMember[];
   initialStaffId: string;
+  metrics: WelcomeStoreMetrics;
 }
 
 interface ShowcaseSlide {
   src: string;
   alt: string;
   eyebrow: string;
+  title: string;
   caption: string;
+  auraGradient: string;
   objectPosition: string;
   trimSocialChrome?: boolean;
 }
@@ -38,23 +55,35 @@ interface ShowcaseSlide {
 const SHOWCASE_SLIDES: ShowcaseSlide[] = [
   {
     src: '/welcome-slide-1.jpg',
-    alt: 'Xtreme Cardz signature custom business cards',
+    alt: 'Xtreme Cardz custom business cards showcase',
     eyebrow: '01 · Craft & Precision',
-    caption: 'Smart finishes and bespoke corporate cards, tracked down to every unit.',
+    title: 'Signature Card Finishes',
+    caption:
+      'Every RFID, NFC, and custom corporate variant tracked with exact SKU ledger accuracy.',
+    auraGradient:
+      'radial-gradient(circle at 30% 25%, rgba(217, 119, 6, 0.28), rgba(66, 99, 235, 0.16) 50%, transparent 76%)',
     objectPosition: 'center center',
   },
   {
     src: '/welcome-slide-2.jpg',
-    alt: 'Xtreme Cardz executive loyalty and membership cards',
+    alt: 'Xtreme Cardz luxury loyalty and membership cards',
     eyebrow: '02 · Executive Editions',
-    caption: 'Monitor metal, NFC, RFID, and custom loyalty stock with live low-level alerts.',
+    title: 'Luxury Loyalty & Metal',
+    caption:
+      'Real-time percentage thresholds surface low-stock risks before client fulfillment slows.',
+    auraGradient:
+      'radial-gradient(circle at 65% 30%, rgba(234, 88, 12, 0.28), rgba(168, 85, 247, 0.15) 50%, transparent 76%)',
     objectPosition: 'center center',
   },
   {
     src: '/welcome-slide-3.jpg',
-    alt: 'Xtreme Cardz printed PVC and smart NFC cards',
-    eyebrow: '03 · Audit-Ready Operations',
-    caption: 'Every receipt, issue, and balance movement attributed in real time.',
+    alt: 'Xtreme Cardz printed PVC and smart NFC stock',
+    eyebrow: '03 · Immutable Ledger',
+    title: 'Every Card Accounted For',
+    caption:
+      'Staff-attributed stock receipts, material issues, and audit-ready Excel & PDF statements.',
+    auraGradient:
+      'radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.30), rgba(22, 134, 83, 0.16) 52%, transparent 78%)',
     objectPosition: 'center 28%',
     trimSocialChrome: true,
   },
@@ -68,9 +97,26 @@ const ADMIN_PORTAL_ROLES = new Set([
   'management',
 ]);
 
+function getInitials(fullName: string): string {
+  return fullName
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export function WelcomePortal({
   staffList,
   initialStaffId,
+  metrics,
 }: WelcomePortalProps) {
   const router = useRouter();
   const { theme, mounted, toggleTheme, syncStaffPreference } = useTheme();
@@ -86,6 +132,10 @@ export function WelcomePortal({
   const [activeSlide, setActiveSlide] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({
+    rx: 0,
+    ry: 0,
+  });
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -162,116 +212,217 @@ export function WelcomePortal({
     }
   }
 
+  function handleStagePointerMove(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: Number((-py * 4).toFixed(2)),
+      ry: Number((px * 4).toFixed(2)),
+    });
+  }
+
   const themeTooltip =
     theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
   const currentSlide = SHOWCASE_SLIDES[activeSlide] ?? SHOWCASE_SLIDES[0];
+  const greeting = mounted ? getTimeGreeting() : 'Welcome back';
 
   return (
     <div className="min-h-screen w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:grid lg:grid-cols-12">
-      {/* LEFT STAGE (Desktop 50% Split): Full-bleed 4:5 editorial showcase stage */}
-      <aside className="relative hidden overflow-hidden bg-[#0B0E14] lg:col-span-6 lg:flex lg:flex-col lg:justify-between">
-        {/* Slowly crossfading showcase photography matching the vertical stage */}
+      {/* LEFT STAGE (Desktop): Museum-grade 3D Perspective Studio & Interactive Telemetry */}
+      <aside className="relative hidden overflow-hidden bg-[#070A10] px-8 py-7 text-white lg:col-span-6 lg:flex lg:flex-col lg:justify-between xl:col-span-7 xl:px-12 xl:py-9">
+        {/* Precision architectural dot grid + animated ambient aura */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+            opacity: 0.25,
+          }}
+        />
+        {SHOWCASE_SLIDES.map((slide, idx) => (
+          <div
+            key={slide.src}
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0 transition-opacity duration-[1800ms] ease-in-out',
+              idx === activeSlide ? 'opacity-100' : 'opacity-0'
+            )}
+            style={{ background: slide.auraGradient }}
+          />
+        ))}
+
+        {/* Top Studio Bar */}
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-md">
+            <span className="flex h-2 w-2 rounded-full bg-[#34D399] shadow-[0_0_10px_#34D399]" />
+            <span className="text-[11px] font-medium tracking-wide text-white/90">
+              {metrics.storageMode === 'cloud'
+                ? 'Supabase Cloud PostgreSQL'
+                : 'Local SQLite Ledger'}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/75 backdrop-blur-sm">
+            {metrics.storageMode === 'cloud' ? (
+              <Cloud className="h-3.5 w-3.5 text-[#8298FF]" />
+            ) : (
+              <HardDrive className="h-3.5 w-3.5 text-[#8298FF]" />
+            )}
+            Production Environment
+          </div>
+        </div>
+
+        {/* Centerpiece: 3D Specular Showcase Frame + Floating Glass Telemetry HUD */}
+        <div
+          className="relative z-10 my-auto flex items-center justify-center py-4"
+          onMouseMove={handleStagePointerMove}
+          onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
         >
+          <div
+            className="relative w-full max-w-[400px] xl:max-w-[430px] transition-transform duration-300 ease-out"
+            style={{
+              transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            }}
+          >
+            {/* Outer specular border frame */}
+            <div className="rounded-[30px] bg-gradient-to-b from-white/25 via-white/10 to-white/[0.04] p-[1px] shadow-[0_32px_80px_rgba(0,0,0,0.65)]">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[29px] bg-[#0B0F18]">
+                {SHOWCASE_SLIDES.map((slide, idx) => {
+                  const isCurrent = idx === activeSlide;
+                  return (
+                    <div
+                      key={slide.src}
+                      className={cn(
+                        'absolute inset-0 overflow-hidden transition-opacity duration-[1800ms] ease-in-out',
+                        isCurrent ? 'opacity-100' : 'opacity-0'
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          'absolute inset-0 animate-welcome-pan',
+                          slide.trimSocialChrome &&
+                            '-top-[2%] -left-[4%] h-[112%] w-[108%]'
+                        )}
+                      >
+                        <img
+                          src={slide.src}
+                          alt={slide.alt}
+                          style={{ objectPosition: slide.objectPosition }}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Top & bottom subtle optical vignette */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(7,10,16,0.22) 0%, transparent 26%, transparent 62%, rgba(7,10,16,0.78) 100%)',
+                  }}
+                />
+
+                {/* Top-left subtle gallery index badge inside frame */}
+                <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
+                  <Sparkles className="h-3 w-3 text-[#FBBF24]" />
+                  Xtreme Cardz
+                </div>
+              </div>
+            </div>
+
+            {/* Floating Top-Right Live Stock Telemetry Pill */}
+            <div className="pointer-events-none absolute -right-6 top-6 hidden rounded-2xl border border-white/15 bg-[#0D1320]/88 px-4 py-2.5 shadow-[0_18px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl xl:block">
+              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
+                <Activity className="h-3 w-3 text-[#42C98A]" />
+                Live Stock Balance
+              </div>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="text-lg font-bold tabular-nums text-white">
+                  {metrics.stockDisplayValue}
+                </span>
+                <span className="text-[11px] font-medium text-white/75">
+                  {metrics.stockDisplayLabel}
+                </span>
+              </div>
+            </div>
+
+            {/* Floating Bottom-Left Story Card */}
+            <div className="pointer-events-none absolute -bottom-4 -left-6 max-w-[300px] rounded-2xl border border-white/15 bg-[#0D1320]/90 p-3.5 shadow-[0_20px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl xl:-left-8">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8298FF]">
+                {currentSlide.eyebrow}
+              </div>
+              <div className="mt-0.5 text-sm font-semibold text-white">
+                {currentSlide.title}
+              </div>
+              <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-white/70">
+                {currentSlide.caption}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Interactive Thumbnail Switcher Rail */}
+        <div className="relative z-10 grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
           {SHOWCASE_SLIDES.map((slide, idx) => {
             const isCurrent = idx === activeSlide;
             return (
-              <div
+              <button
                 key={slide.src}
+                type="button"
+                onClick={() => setActiveSlide(idx)}
                 className={cn(
-                  'absolute inset-0 overflow-hidden transition-opacity duration-[1800ms] ease-in-out',
-                  isCurrent ? 'opacity-100' : 'opacity-0'
+                  'group relative overflow-hidden rounded-xl border p-2.5 text-left transition-all',
+                  isCurrent
+                    ? 'border-white/30 bg-white/[0.09]'
+                    : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]'
                 )}
               >
-                <div
-                  className={cn(
-                    'absolute inset-0 animate-welcome-pan',
-                    slide.trimSocialChrome &&
-                      '-top-[2%] -left-[4%] h-[112%] w-[108%]'
-                  )}
-                >
+                <div className="flex items-center gap-2.5">
                   <img
                     src={slide.src}
-                    alt={slide.alt}
-                    style={{ objectPosition: slide.objectPosition }}
-                    className="h-full w-full object-cover"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
                   />
+                  <div className="min-w-0">
+                    <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                      0{idx + 1}
+                    </div>
+                    <div className="truncate text-xs font-medium text-white/95">
+                      {slide.title}
+                    </div>
+                  </div>
                 </div>
-              </div>
+                <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-white/15">
+                  {isCurrent && (
+                    <div
+                      key={`progress-${activeSlide}`}
+                      className="animate-welcome-progress h-full w-full rounded-full bg-[#8298FF]"
+                    />
+                  )}
+                </div>
+              </button>
             );
           })}
-
-          {/* Editorial gradient scrims: clear center art, legible top & bottom bars */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(8,10,16,0.52) 0%, rgba(8,10,16,0.08) 32%, rgba(8,10,16,0.14) 64%, rgba(8,10,16,0.88) 100%)',
-            }}
-          />
-        </div>
-
-        {/* Top showcase chrome */}
-        <div className="relative z-10 flex items-center justify-between px-8 pt-8 xl:px-10">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-1.5 backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-[#34D399] shadow-[0_0_8px_#34D399]" />
-            <span className="text-[11px] font-medium tracking-wide text-white/90">
-              Live Store Ledger
-            </span>
-          </div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/65">
-            Xtreme Cardz
-          </span>
-        </div>
-
-        {/* Bottom editorial caption & crisp interactive slide selector */}
-        <div className="relative z-10 px-8 pb-8 xl:px-10 xl:pb-10">
-          <div className="max-w-md space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93C5FD]">
-              {currentSlide.eyebrow}
-            </div>
-            <p className="text-base font-medium leading-relaxed text-white/92 xl:text-lg">
-              {currentSlide.caption}
-            </p>
-          </div>
-
-          <div className="mt-6 flex items-center gap-2 border-t border-white/15 pt-5">
-            {SHOWCASE_SLIDES.map((slide, idx) => {
-              const isCurrent = idx === activeSlide;
-              return (
-                <button
-                  key={slide.src}
-                  type="button"
-                  aria-label={`Show showcase slide ${idx + 1}`}
-                  onClick={() => setActiveSlide(idx)}
-                  className={cn(
-                    'group relative h-1 flex-1 overflow-hidden rounded-full transition-colors',
-                    isCurrent ? 'bg-white/95' : 'bg-white/25 hover:bg-white/45'
-                  )}
-                />
-              );
-            })}
-            <span className="ml-2 font-mono text-[11px] tabular-nums text-white/70">
-              0{activeSlide + 1} / 0{SHOWCASE_SLIDES.length}
-            </span>
-          </div>
         </div>
       </aside>
 
-      {/* RIGHT STAGE (50% Desktop / Full Mobile): Crisp architectural sign-in surface */}
-      <div className="relative flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] lg:col-span-6">
-        {/* Top utility bar */}
+      {/* RIGHT STAGE: Crisp Flagship Portal Console */}
+      <div className="relative flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] lg:col-span-6 xl:col-span-5">
+        {/* Top Utility Header */}
         <header className="flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
-          <div className="flex items-center gap-2.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--status-green)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-green)]" />
-              Live Store
-            </div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-3 py-1 text-[11px] font-semibold text-[var(--status-green)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-green)]" />
+            Live Store Active
           </div>
 
-          {/* Theme Toggle with accessible tooltip */}
+          {/* Theme Toggle */}
           <div className="relative group">
             <button
               type="button"
@@ -289,7 +440,7 @@ export function WelcomePortal({
                 <Moon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               )}
               <span className="hidden sm:inline">
-                {!mounted ? 'Theme' : theme === 'dark' ? 'Light' : 'Dark'}
+                {!mounted ? 'Theme' : theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
               </span>
             </button>
             <span
@@ -301,9 +452,9 @@ export function WelcomePortal({
           </div>
         </header>
 
-        {/* Mobile/Tablet compact showcase banner (< lg) */}
+        {/* Compact Mobile / Tablet Interactive Showcase Banner (< lg) */}
         <div className="px-5 pt-4 sm:px-8 lg:hidden">
-          <div className="relative mx-auto h-36 max-w-[440px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0B0E14] shadow-sm">
+          <div className="relative mx-auto h-40 max-w-[460px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#070A10] shadow-sm">
             {SHOWCASE_SLIDES.map((slide, idx) => (
               <img
                 key={slide.src}
@@ -320,27 +471,53 @@ export function WelcomePortal({
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(9,11,16,0.78) 0%, rgba(9,11,16,0.28) 65%, rgba(9,11,16,0.45) 100%)',
+                  'linear-gradient(90deg, rgba(7,10,16,0.85) 0%, rgba(7,10,16,0.35) 60%, rgba(7,10,16,0.55) 100%)',
               }}
             />
-            <div className="relative z-10 flex h-full flex-col justify-end p-4">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#93C5FD]">
-                {currentSlide.eyebrow}
-              </span>
-              <p className="mt-0.5 line-clamp-2 text-xs font-medium text-white/95">
-                {currentSlide.caption}
-              </p>
+            <div className="relative z-10 flex h-full flex-col justify-between p-4">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8298FF] backdrop-blur-sm">
+                  {currentSlide.eyebrow}
+                </span>
+                <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-white backdrop-blur-sm">
+                  {metrics.stockDisplayValue} {metrics.stockDisplayLabel}
+                </span>
+              </div>
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-white">
+                    {currentSlide.title}
+                  </div>
+                  <p className="line-clamp-1 text-[11px] text-white/75">
+                    {currentSlide.caption}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {SHOWCASE_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      aria-label={`Slide ${idx + 1}`}
+                      onClick={() => setActiveSlide(idx)}
+                      className={cn(
+                        'h-1.5 rounded-full transition-all',
+                        idx === activeSlide ? 'w-4 bg-white' : 'w-1.5 bg-white/45'
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Center Sign-In Form Region */}
-        <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-5 py-8 sm:px-6">
+        {/* Center Sign-In Console */}
+        <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-5 py-6 sm:px-6">
           <section
             aria-label="Xtreme Cardz Login Portal"
-            className="w-full rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-[0_12px_40px_rgba(15,23,42,0.06)] dark:shadow-[0_18px_48px_rgba(0,0,0,0.42)] sm:p-8"
+            className="w-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-[0_16px_48px_rgba(15,23,42,0.06)] dark:shadow-[0_22px_56px_rgba(0,0,0,0.48)] sm:p-8"
           >
-            {/* Brand mark + precise heading hierarchy */}
+            {/* Brand Header & Step Progress */}
             <div className="flex items-center justify-between gap-4">
               <div className="inline-flex items-center rounded-xl border border-[var(--brand-logo-border)] bg-[var(--brand-logo-bg)] px-2.5 py-1.5">
                 <img
@@ -350,71 +527,150 @@ export function WelcomePortal({
                 />
               </div>
 
-              {/* Clean segmented step bars */}
               <div
                 aria-label="Login step indicator"
                 className="flex items-center gap-1.5"
               >
-                {(['role', 'profile', 'entering'] as PortalStep[]).map((s, idx) => {
-                  const activeIdx =
-                    step === 'role' ? 0 : step === 'profile' ? 1 : 2;
-                  return (
-                    <span
-                      key={s}
-                      className={cn(
-                        'h-1.5 rounded-full transition-all duration-200',
-                        idx <= activeIdx
-                          ? 'w-5 bg-[var(--accent-primary)]'
-                          : 'w-2 bg-[var(--border-subtle)]'
-                      )}
-                    />
-                  );
-                })}
+                {(['role', 'profile', 'entering'] as PortalStep[]).map(
+                  (s, idx) => {
+                    const activeIdx =
+                      step === 'role' ? 0 : step === 'profile' ? 1 : 2;
+                    return (
+                      <span
+                        key={s}
+                        className={cn(
+                          'h-1.5 rounded-full transition-all duration-200',
+                          idx <= activeIdx
+                            ? 'w-5 bg-[var(--accent-primary)]'
+                            : 'w-2 bg-[var(--border-subtle)]'
+                        )}
+                      />
+                    );
+                  }
+                )}
               </div>
             </div>
 
-            <div className="mt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-                Inventory Workspace
+            {/* Greeting & Heading */}
+            <div className="mt-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                {greeting}
               </p>
-              <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-[26px]">
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-[27px]">
                 Welcome to Xtreme Cardz
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {step === 'role' &&
-                  'Choose how you would like to enter the live store.'}
+                  'Select your portal below to manage stock receipts, usage, and live store balances.'}
                 {step === 'profile' &&
                   (portalType === 'admin'
-                    ? 'Select an administrator or manager profile below.'
-                    : 'Select your store officer profile to record receipts and usage.')}
+                    ? 'Choose an administrator or management profile to open the dashboard.'
+                    : 'Choose your store officer profile to enter the operations portal.')}
                 {step === 'entering' &&
-                  'Opening your live inventory workspace...'}
+                  'Establishing your live inventory session...'}
               </p>
             </div>
 
-            {/* Step 1: Tactile Portal Selector Cards */}
+            {/* Live Store Pulse Bento Strip */}
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5">
+                <div className="flex items-center gap-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                  <Layers className="h-3 w-3 text-[var(--accent-primary)]" />
+                  SKUs
+                </div>
+                <div className="mt-1 text-base font-bold tabular-nums text-[var(--text-primary)]">
+                  {metrics.activeSkus}
+                </div>
+                <div className="truncate text-[10px] text-[var(--text-muted)]">
+                  {metrics.categoriesCount}{' '}
+                  {metrics.categoriesCount === 1 ? 'category' : 'categories'}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5">
+                <div className="flex items-center gap-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                  <Boxes className="h-3 w-3 text-[var(--status-purple)]" />
+                  Stock
+                </div>
+                <div className="mt-1 text-base font-bold tabular-nums text-[var(--text-primary)]">
+                  {metrics.stockDisplayValue}
+                </div>
+                <div className="truncate text-[10px] text-[var(--text-muted)]">
+                  {metrics.stockDisplayLabel}
+                </div>
+              </div>
+
+              <div
+                className={cn(
+                  'rounded-xl border px-3 py-2.5',
+                  metrics.lowOrOutCount > 0
+                    ? 'border-[var(--status-orange-border)] bg-[var(--status-orange-bg)]'
+                    : 'border-[var(--status-green-border)] bg-[var(--status-green-bg)]'
+                )}
+              >
+                <div
+                  className={cn(
+                    'text-[10px] font-medium',
+                    metrics.lowOrOutCount > 0
+                      ? 'text-[var(--status-orange-text-strong)]'
+                      : 'text-[var(--status-green)]'
+                  )}
+                >
+                  Alerts
+                </div>
+                <div
+                  className={cn(
+                    'mt-1 text-base font-bold tabular-nums',
+                    metrics.lowOrOutCount > 0
+                      ? 'text-[var(--status-orange)]'
+                      : 'text-[var(--status-green)]'
+                  )}
+                >
+                  {metrics.lowOrOutCount}
+                </div>
+                <div
+                  className={cn(
+                    'truncate text-[10px]',
+                    metrics.lowOrOutCount > 0
+                      ? 'text-[var(--status-orange-text-strong)]'
+                      : 'text-[var(--status-green)]'
+                  )}
+                >
+                  {metrics.lowOrOutCount > 0 ? 'Low stock' : 'Healthy'}
+                </div>
+              </div>
+            </div>
+
+            {/* Step 1: Role Portal Cards */}
             {step === 'role' && (
-              <div className="mt-6 space-y-3">
+              <div className="mt-5 space-y-3">
                 <button
                   type="button"
                   data-testid="welcome-admin-login"
                   onClick={() => choosePortalType('admin')}
-                  className="group flex w-full items-center gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-left transition-all duration-150 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-card)] hover:shadow-[0_8px_24px_rgba(66,99,235,0.10)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                  className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-card)] hover:shadow-[0_12px_28px_rgba(66,99,235,0.12)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft-bg)] text-[var(--accent-primary)] transition-colors group-hover:bg-[var(--accent-solid-bg)] group-hover:text-white">
                     <ShieldCheck className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-[var(--text-primary)]">
                         Admin Login
                       </span>
-                      <span className="rounded-md bg-[var(--accent-soft-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
-                        Full Access
+                      <span className="flex -space-x-1.5">
+                        {adminStaff.slice(0, 3).map((m) => (
+                          <span
+                            key={m.id}
+                            className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bg-card)] bg-[var(--accent-soft-bg)] text-[9px] font-bold text-[var(--accent-primary)]"
+                          >
+                            {getInitials(m.fullName)}
+                          </span>
+                        ))}
                       </span>
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
-                      Catalogue, stock approvals, staff &amp; reports
+                      Full dashboard · Catalogue, approvals &amp; reports
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)]" />
@@ -424,22 +680,29 @@ export function WelcomePortal({
                   type="button"
                   data-testid="welcome-staff-login"
                   onClick={() => choosePortalType('staff')}
-                  className="group flex w-full items-center gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-left transition-all duration-150 hover:border-[var(--status-green)] hover:bg-[var(--bg-card)] hover:shadow-[0_8px_24px_rgba(22,134,83,0.10)] focus:outline-none focus:ring-2 focus:ring-[var(--status-green)]/40"
+                  className="group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--status-green)] hover:bg-[var(--bg-card)] hover:shadow-[0_12px_28px_rgba(22,134,83,0.12)] focus:outline-none focus:ring-2 focus:ring-[var(--status-green)]/40"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--status-green-bg)] text-[var(--status-green)] transition-colors group-hover:bg-[var(--status-green-solid)] group-hover:text-white">
                     <Boxes className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-[var(--text-primary)]">
                         Staff Login
                       </span>
-                      <span className="rounded-md bg-[var(--status-green-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-green)]">
-                        Store Floor
+                      <span className="flex -space-x-1.5">
+                        {storeStaff.slice(0, 3).map((m) => (
+                          <span
+                            key={m.id}
+                            className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bg-card)] bg-[var(--status-green-bg)] text-[9px] font-bold text-[var(--status-green)]"
+                          >
+                            {getInitials(m.fullName)}
+                          </span>
+                        ))}
                       </span>
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
-                      Stock receipts, material usage &amp; live balances
+                      Store portal · Stock receipts, usage &amp; live levels
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--status-green)]" />
@@ -449,7 +712,7 @@ export function WelcomePortal({
 
             {/* Step 2: Profile Selection */}
             {step === 'profile' && (
-              <div className="mt-6 space-y-4 animate-fade-up">
+              <div className="mt-5 space-y-3.5 animate-fade-up">
                 <div className="flex items-center justify-between">
                   <button
                     type="button"
@@ -474,14 +737,9 @@ export function WelcomePortal({
                   </span>
                 </div>
 
-                <div className="max-h-[240px] space-y-2 overflow-y-auto pr-0.5">
+                <div className="max-h-[220px] space-y-2 overflow-y-auto pr-0.5">
                   {visibleProfiles.map((member) => {
                     const isSelected = selectedMember?.id === member.id;
-                    const initials = member.fullName
-                      .split(' ')
-                      .map((n) => n[0])
-                      .slice(0, 2)
-                      .join('');
                     return (
                       <button
                         key={member.id}
@@ -507,7 +765,7 @@ export function WelcomePortal({
                               : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]'
                           )}
                         >
-                          {initials}
+                          {getInitials(member.fullName)}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">
@@ -565,7 +823,7 @@ export function WelcomePortal({
 
             {/* Step 3: Entering State */}
             {step === 'entering' && selectedMember && (
-              <div className="mt-6 flex flex-col items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-7 text-center animate-fade-up">
+              <div className="mt-5 flex flex-col items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-7 text-center animate-fade-up">
                 <div
                   className={cn(
                     'flex h-11 w-11 items-center justify-center rounded-xl',
@@ -585,13 +843,13 @@ export function WelcomePortal({
               </div>
             )}
 
-            <div className="mt-6 border-t border-[var(--border-row)] pt-4 text-center text-[11px] text-[var(--text-muted)]">
-              Role-scoped permissions · Immutable transaction ledger
+            <div className="mt-5 border-t border-[var(--border-row)] pt-3.5 text-center text-[11px] text-[var(--text-muted)]">
+              Role-scoped access · Atomic ledger · Excel &amp; PDF reporting
             </div>
           </section>
         </main>
 
-        <footer className="px-5 pb-5 text-center text-[11px] text-[var(--text-muted)] sm:px-8">
+        <footer className="px-5 pb-4 text-center text-[11px] text-[var(--text-muted)] sm:px-8">
           Xtreme Cardz Inventory Studio
         </footer>
       </div>

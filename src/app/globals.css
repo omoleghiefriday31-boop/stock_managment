@@ -246,8 +246,24 @@ html.theme-animating *::after {
   animation: welcomeKenBurns 14s ease-in-out infinite alternate;
 }
 
+@keyframes welcomeProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-welcome-progress {
+  transform-origin: left center;
+  animation: welcomeProgressFill 6.5s linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-welcome-pan {
+  .animate-welcome-pan,
+  .animate-welcome-progress {
     animation: none;
   }
 }
