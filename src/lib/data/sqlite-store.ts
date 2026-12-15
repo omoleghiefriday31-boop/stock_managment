@@ -358,6 +358,20 @@ export class InventorySqliteStore {
         throw err;
       }
     }
+
+    // Rename legacy default admin display name on existing local SQLite databases
+    this.db
+      .prepare(
+        `UPDATE staff_members
+         SET full_name = 'FRIDAY',
+             email = CASE
+               WHEN email IN ('adaeze.okafor@atelierstock.internal', 'adaeze.okafor@xtremecardz.internal')
+                 THEN 'friday@xtremecardz.internal'
+               ELSE email
+             END
+         WHERE id = 'staff-admin-1' AND full_name = 'Adaeze Okafor'`
+      )
+      .run();
   }
 
   private ensureDemoSeeded(): void {

@@ -44,7 +44,7 @@ function makeTx(
     recipientName: null,
     notes: null,
     performedBy: 'user-1',
-    performedByName: 'Adaeze Okafor',
+    performedByName: 'FRIDAY',
     approvedBy: null,
     reversedTransactionId: null,
     isDemo: true,

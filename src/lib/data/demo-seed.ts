@@ -202,7 +202,7 @@ export function buildDemoDataset(): DemoDataset {
   ];
 
   const staff: Array<[string, string, string, string, string]> = [
-    ['staff-admin-1', 'Adaeze Okafor', 'adaeze.okafor@xtremecardz.internal', 'administrator', 'Operations & Governance'],
+    ['staff-admin-1', 'FRIDAY', 'friday@xtremecardz.internal', 'administrator', 'Operations & Governance'],
     ['staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@xtremecardz.internal', 'inventory_manager', 'Inventory Control'],
     ['staff-off-1', 'Chisom Eze', 'chisom.eze@xtremecardz.internal', 'store_officer', 'Main Store Room'],
     ['staff-off-2', 'Ibrahim Musa', 'ibrahim.musa@xtremecardz.internal', 'store_officer', 'Print & Fulfillment Floor'],

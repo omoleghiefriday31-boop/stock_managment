@@ -54,8 +54,8 @@ const FALLBACK_STAFF_SEEDS: Array<{
   {
     id: deterministicUuid('staff', 'staff-admin-1'),
     legacyId: 'staff-admin-1',
-    fullName: 'Adaeze Okafor',
-    email: 'adaeze.okafor@atelierstock.internal',
+    fullName: 'FRIDAY',
+    email: 'friday@xtremecardz.internal',
     role: 'administrator',
     department: 'Operations & Governance',
   },
@@ -216,13 +216,53 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     }
 
     const rows = data ?? [];
+    for (const r of rows) {
+      const uuid = String(r.id);
+      const isDefaultAdmin =
+        r.legacy_id === 'staff-admin-1' ||
+        uuid === deterministicUuid('staff', 'staff-admin-1') ||
+        r.email === 'adaeze.okafor@atelierstock.internal' ||
+        r.email === 'adaeze.okafor@xtremecardz.internal';
+      if (isDefaultAdmin && String(r.full_name) === 'Adaeze Okafor') {
+        const nextEmail =
+          r.email === 'adaeze.okafor@atelierstock.internal' ||
+          r.email === 'adaeze.okafor@xtremecardz.internal'
+            ? 'friday@xtremecardz.internal'
+            : String(r.email);
+        r.full_name = 'FRIDAY';
+        r.email = nextEmail;
+        const { error: syncErr } = await this.client
+          .from('profiles')
+          .update({
+            full_name: 'FRIDAY',
+            email: nextEmail,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', uuid);
+        if (syncErr?.code === '23505') {
+          await this.client
+            .from('profiles')
+            .update({
+              full_name: 'FRIDAY',
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', uuid);
+        }
+      }
+    }
+
     const aliasToUuid = new Map<string, string>();
     const uuidToAlias = new Map<string, string>();
     const uuidToName = new Map<string, string>();
 
     const list: StaffMember[] = rows.map((r) => {
       const uuid = String(r.id);
-      const fallbackSeed = FALLBACK_STAFF_SEEDS.find((s) => s.email === r.email);
+      const fallbackSeed = FALLBACK_STAFF_SEEDS.find(
+        (s) =>
+          s.email === r.email ||
+          (r.legacy_id ? s.legacyId === r.legacy_id : false) ||
+          s.id === uuid
+      );
       const publicId =
         (r.legacy_id ? String(r.legacy_id) : null) ??
         fallbackSeed?.legacyId ??

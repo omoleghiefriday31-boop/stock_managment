@@ -12,7 +12,7 @@ ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS legacy_id TEXT UNIQUE;
 
 INSERT INTO public.profiles (id, legacy_id, full_name, email, role, department, is_active) VALUES
-  ('e3c8b11d-c890-4dc2-82aa-3a165b3dadb9', 'staff-admin-1', 'Adaeze Okafor', 'adaeze.okafor@atelierstock.internal', 'administrator', 'Operations & Governance', true),
+  ('e3c8b11d-c890-4dc2-82aa-3a165b3dadb9', 'staff-admin-1', 'FRIDAY', 'friday@xtremecardz.internal', 'administrator', 'Operations & Governance', true),
   ('7630e6ff-bcdc-46c0-8212-3273a47442a7', 'staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@atelierstock.internal', 'inventory_manager', 'Inventory Control', true),
   ('a9191d74-69f0-4ca4-8997-7dcb5cc19a31', 'staff-off-1', 'Chisom Eze', 'chisom.eze@atelierstock.internal', 'store_officer', 'Main Store Room', true),
   ('84eb8d84-ca56-456a-84e8-3e3a2ace7915', 'staff-off-2', 'Ibrahim Musa', 'ibrahim.musa@atelierstock.internal', 'store_officer', 'Print & Fulfillment Floor', true),

@@ -35,8 +35,8 @@ export async function getWorkspaceSession(): Promise<WorkspaceSession> {
     staffList.find((s) => s.id === rawStaffId) ??
     staffList[0] ?? {
       id: 'staff-admin-1',
-      fullName: 'Adaeze Okafor',
-      email: 'adaeze.okafor@atelierstock.internal',
+      fullName: 'FRIDAY',
+      email: 'friday@xtremecardz.internal',
       role: 'administrator',
       department: 'Operations & Governance',
       isActive: true,

@@ -89,7 +89,7 @@ describe('Shared Store Analytics & Supabase Bridge Helpers', () => {
       recipientName: null,
       notes: null,
       performedBy: 'staff-admin-1',
-      performedByName: 'Adaeze Okafor',
+      performedByName: 'FRIDAY',
       approvedBy: null,
       reversedTransactionId: null,
       isReversed: false,
@@ -134,8 +134,8 @@ describe('Shared Store Analytics & Supabase Bridge Helpers', () => {
     const staff: StaffMember[] = [
       {
         id: 'staff-admin-1',
-        fullName: 'Adaeze Okafor',
-        email: 'adaeze@test.internal',
+        fullName: 'FRIDAY',
+        email: 'friday@test.internal',
         role: 'administrator',
         department: 'Ops',
         isActive: true,

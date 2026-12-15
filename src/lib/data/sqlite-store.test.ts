@@ -321,5 +321,7 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
 
     const fallbackStore = new InventorySqliteStore('\0invalid-unwritable-path');
     expect(fallbackStore.listStaff().length).toBeGreaterThanOrEqual(5);
+    const admin = fallbackStore.listStaff().find((m) => m.id === 'staff-admin-1');
+    expect(admin?.fullName).toBe('FRIDAY');
   });
 });
