@@ -1,6 +1,6 @@
 -- ALL_IN_ONE_SETUP.sql
 -- For a BRAND-NEW empty Supabase project: copy ALL of this file, paste into Supabase SQL Editor, and click Run once.
--- Generated strictly from supabase/migrations/001 through 010.
+-- Generated strictly from supabase/migrations/001 through 011.
 
 -- >>> supabase/migrations/001_core_schema.sql
 -- 001_core_schema.sql
@@ -954,7 +954,7 @@ ALTER TABLE public.profiles
 
 INSERT INTO public.profiles (id, legacy_id, full_name, email, role, department, is_active) VALUES
   ('e3c8b11d-c890-4dc2-82aa-3a165b3dadb9', 'staff-admin-1', 'FRIDAY', 'friday@xtremecardz.internal', 'administrator', 'Operations & Governance', true),
-  ('7630e6ff-bcdc-46c0-8212-3273a47442a7', 'staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@atelierstock.internal', 'inventory_manager', 'Inventory Control', true),
+  ('7630e6ff-bcdc-46c0-8212-3273a47442a7', 'staff-mgr-1', 'Favour', 'ifeoluwamichael448@gmail.com', 'inventory_manager', 'Inventory Control', true),
   ('a9191d74-69f0-4ca4-8997-7dcb5cc19a31', 'staff-off-1', 'Chisom Eze', 'chisom.eze@atelierstock.internal', 'store_officer', 'Main Store Room', true),
   ('20460559-78c6-4d1d-8a5c-7da96f653de1', 'staff-mgmt-1', 'Ngozi Adeyemi', 'ngozi.adeyemi@atelierstock.internal', 'management', 'Executive Leadership', true)
 ON CONFLICT (email) DO UPDATE SET
@@ -1659,3 +1659,26 @@ WHERE (
     OR email IN ('ibrahim.musa@atelierstock.internal', 'ibrahim.musa@xtremecardz.internal')
   )
   AND is_active = true;
+
+-- >>> supabase/migrations/011_update_inventory_manager_favour.sql
+-- 011_update_inventory_manager_favour.sql
+-- Adds optional phone column on profiles and updates Inventory Manager to Favour.
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS phone TEXT;
+
+UPDATE public.profiles
+SET
+  full_name = 'Favour',
+  email = 'ifeoluwamichael448@gmail.com',
+  phone = '09064373491',
+  updated_at = now()
+WHERE (
+    legacy_id = 'staff-mgr-1'
+    OR id = '7630e6ff-bcdc-46c0-8212-3273a47442a7'
+    OR email IN ('tunde.balogun@atelierstock.internal', 'tunde.balogun@xtremecardz.internal')
+  )
+  AND (
+    full_name = 'Tunde Balogun'
+    OR phone IS DISTINCT FROM '09064373491'
+  );

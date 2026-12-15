@@ -156,7 +156,7 @@ function makeStandardFour(
 export interface DemoDataset {
   nowIso: string;
   units: Array<[string, string, number]>;
-  staff: Array<[string, string, string, string, string]>;
+  staff: Array<[string, string, string, string, string, string?]>;
   suppliers: Array<[string, string, string, string, string, string]>;
   categories: Array<[string, string, string, string, number]>;
   productTypes: Array<[string, string, string, string, string, number]>;
@@ -201,9 +201,9 @@ export function buildDemoDataset(): DemoDataset {
     ['litres', 'Litres', 1],
   ];
 
-  const staff: Array<[string, string, string, string, string]> = [
+  const staff: Array<[string, string, string, string, string, string?]> = [
     ['staff-admin-1', 'FRIDAY', 'friday@xtremecardz.internal', 'administrator', 'Operations & Governance'],
-    ['staff-mgr-1', 'Tunde Balogun', 'tunde.balogun@xtremecardz.internal', 'inventory_manager', 'Inventory Control'],
+    ['staff-mgr-1', 'Favour', 'ifeoluwamichael448@gmail.com', 'inventory_manager', 'Inventory Control', '09064373491'],
     ['staff-off-1', 'Chisom Eze', 'chisom.eze@xtremecardz.internal', 'store_officer', 'Main Store Room'],
     ['staff-mgmt-1', 'Ngozi Adeyemi', 'ngozi.adeyemi@xtremecardz.internal', 'management', 'Executive Leadership'],
   ];
@@ -577,10 +577,12 @@ export function seedDemoData(db: DatabaseSync): void {
   for (const u of dataset.units) insertUnit.run(...u);
 
   const insertStaff = db.prepare(`
-    INSERT OR IGNORE INTO staff_members (id, full_name, email, role, department, is_active)
-    VALUES (?, ?, ?, ?, ?, 1)
+    INSERT OR IGNORE INTO staff_members (id, full_name, email, phone, role, department, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, 1)
   `);
-  for (const s of dataset.staff) insertStaff.run(...s);
+  for (const [id, fullName, email, role, department, phone] of dataset.staff) {
+    insertStaff.run(id, fullName, email, phone ?? null, role, department);
+  }
 
   const insertSupplier = db.prepare(`
     INSERT OR IGNORE INTO suppliers (id, name, contact_name, email, phone, notes, is_active, is_demo)

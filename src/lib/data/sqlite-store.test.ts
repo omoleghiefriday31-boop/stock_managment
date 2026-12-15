@@ -324,5 +324,9 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     const admin = fallbackStore.listStaff().find((m) => m.id === 'staff-admin-1');
     expect(admin?.fullName).toBe('FRIDAY');
     expect(fallbackStore.listStaff().some((m) => m.id === 'staff-off-2')).toBe(false);
+    const mgr = fallbackStore.listStaff().find((m) => m.id === 'staff-mgr-1');
+    expect(mgr?.fullName).toBe('Favour');
+    expect(mgr?.email).toBe('ifeoluwamichael448@gmail.com');
+    expect(mgr?.phone).toBe('09064373491');
   });
 });

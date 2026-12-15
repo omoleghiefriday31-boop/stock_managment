@@ -122,6 +122,7 @@ export interface StaffMember {
   id: string;
   fullName: string;
   email: string;
+  phone?: string | null;
   role: StaffRole;
   department: string | null;
   isActive: boolean;

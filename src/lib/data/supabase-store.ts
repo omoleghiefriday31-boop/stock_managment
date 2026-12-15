@@ -48,6 +48,7 @@ const FALLBACK_STAFF_SEEDS: Array<{
   legacyId: string;
   fullName: string;
   email: string;
+  phone?: string | null;
   role: StaffRole;
   department: string;
 }> = [
@@ -62,8 +63,9 @@ const FALLBACK_STAFF_SEEDS: Array<{
   {
     id: deterministicUuid('staff', 'staff-mgr-1'),
     legacyId: 'staff-mgr-1',
-    fullName: 'Tunde Balogun',
-    email: 'tunde.balogun@atelierstock.internal',
+    fullName: 'Favour',
+    email: 'ifeoluwamichael448@gmail.com',
+    phone: '09064373491',
     role: 'inventory_manager',
     department: 'Inventory Control',
   },
@@ -187,17 +189,41 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     uuidToAlias: Map<string, string>;
     uuidToName: Map<string, string>;
   }> {
+    let hasPhoneColumn = true;
     let { data, error } = await this.client
       .from('profiles')
-      .select('id, legacy_id, full_name, email, role, department, is_active')
+      .select('id, legacy_id, full_name, email, phone, role, department, is_active')
       .order('full_name');
+
+    if (error && error.message.includes('phone')) {
+      hasPhoneColumn = false;
+      const retryNoPhone = await this.client
+        .from('profiles')
+        .select('id, legacy_id, full_name, email, role, department, is_active')
+        .order('full_name');
+      data = (retryNoPhone.data ?? []).map((r) => ({ ...r, phone: null }));
+      error = retryNoPhone.error;
+    }
 
     if (error && error.message.includes('legacy_id')) {
       const retry = await this.client
         .from('profiles')
-        .select('id, full_name, email, role, department, is_active')
+        .select(
+          hasPhoneColumn
+            ? 'id, full_name, email, phone, role, department, is_active'
+            : 'id, full_name, email, role, department, is_active'
+        )
         .order('full_name');
-      data = (retry.data ?? []).map((r) => ({ ...r, legacy_id: null }));
+      data = ((retry.data ?? []) as unknown as Array<Record<string, unknown>>).map((r) => ({
+        id: r.id,
+        legacy_id: null,
+        full_name: r.full_name,
+        email: r.email,
+        phone: hasPhoneColumn ? r.phone ?? null : null,
+        role: r.role,
+        department: r.department,
+        is_active: r.is_active,
+      })) as unknown as typeof data;
       error = retry.error;
     }
 
@@ -237,6 +263,38 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
               updated_at: new Date().toISOString(),
             })
             .eq('id', uuid);
+        }
+      }
+
+      const isInventoryManager =
+        r.legacy_id === 'staff-mgr-1' ||
+        uuid === deterministicUuid('staff', 'staff-mgr-1') ||
+        r.email === 'tunde.balogun@atelierstock.internal' ||
+        r.email === 'tunde.balogun@xtremecardz.internal';
+      if (
+        isInventoryManager &&
+        (String(r.full_name) === 'Tunde Balogun' ||
+          String(r.email).startsWith('tunde.balogun@') ||
+          (hasPhoneColumn && r.phone !== '09064373491'))
+      ) {
+        r.full_name = 'Favour';
+        r.email = 'ifeoluwamichael448@gmail.com';
+        r.phone = '09064373491';
+        const mgrUpdate: Record<string, unknown> = {
+          full_name: 'Favour',
+          email: 'ifeoluwamichael448@gmail.com',
+          updated_at: new Date().toISOString(),
+        };
+        if (hasPhoneColumn) {
+          mgrUpdate.phone = '09064373491';
+        }
+        const { error: mgrErr } = await this.client
+          .from('profiles')
+          .update(mgrUpdate)
+          .eq('id', uuid);
+        if (mgrErr?.code === '23505') {
+          delete mgrUpdate.email;
+          await this.client.from('profiles').update(mgrUpdate).eq('id', uuid);
         }
       }
 
@@ -284,6 +342,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
           id: publicId,
           fullName: String(r.full_name),
           email: String(r.email),
+          phone: (r.phone ? String(r.phone) : null) ?? fallbackSeed?.phone ?? null,
           role: String(r.role) as StaffRole,
           department: r.department ? String(r.department) : null,
           isActive: true,
@@ -301,6 +360,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
           id: s.legacyId,
           fullName: s.fullName,
           email: s.email,
+          phone: s.phone ?? null,
           role: s.role,
           department: s.department,
           isActive: true,

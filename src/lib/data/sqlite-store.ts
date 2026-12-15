@@ -153,6 +153,7 @@ export class InventorySqliteStore {
         id TEXT PRIMARY KEY,
         full_name TEXT NOT NULL,
         email TEXT NOT NULL UNIQUE,
+        phone TEXT,
         role TEXT NOT NULL,
         department TEXT,
         is_active INTEGER NOT NULL DEFAULT 1
@@ -304,6 +305,13 @@ export class InventorySqliteStore {
     `);
 
     // Non-destructive column migration for existing SQLite databases
+    const staffCols = this.db
+      .prepare('PRAGMA table_info(staff_members)')
+      .all() as Array<{ name: string }>;
+    if (!staffCols.some((c) => c.name === 'phone')) {
+      this.db.exec('ALTER TABLE staff_members ADD COLUMN phone TEXT');
+    }
+
     const ptCols = this.db
       .prepare('PRAGMA table_info(product_types)')
       .all() as Array<{ name: string }>;
@@ -381,6 +389,18 @@ export class InventorySqliteStore {
          WHERE id = 'staff-off-2' AND is_active = 1`
       )
       .run();
+
+    // Update Inventory Manager details to Favour on existing local SQLite databases
+    this.db
+      .prepare(
+        `UPDATE staff_members
+         SET full_name = 'Favour',
+             email = 'ifeoluwamichael448@gmail.com',
+             phone = '09064373491'
+         WHERE id = 'staff-mgr-1'
+           AND (full_name = 'Tunde Balogun' OR phone IS NULL OR email LIKE 'tunde.balogun@%')`
+      )
+      .run();
   }
 
   private ensureDemoSeeded(): void {
@@ -444,11 +464,12 @@ export class InventorySqliteStore {
 
   listStaff(): StaffMember[] {
     const rows = this.db
-      .prepare('SELECT id, full_name, email, role, department, is_active FROM staff_members WHERE is_active = 1 ORDER BY full_name')
+      .prepare('SELECT id, full_name, email, phone, role, department, is_active FROM staff_members WHERE is_active = 1 ORDER BY full_name')
       .all() as Array<{
       id: string;
       full_name: string;
       email: string;
+      phone: string | null;
       role: StaffRole;
       department: string | null;
       is_active: number;
@@ -457,6 +478,7 @@ export class InventorySqliteStore {
       id: r.id,
       fullName: r.full_name,
       email: r.email,
+      phone: r.phone ?? null,
       role: r.role,
       department: r.department,
       isActive: r.is_active === 1,

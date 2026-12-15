@@ -1,4 +1,4 @@
-import { Check, Shield } from 'lucide-react';
+import { Check, Mail, Phone, Shield } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { ROLE_LABELS } from '@/lib/ledger/permissions';
 import { getWorkspaceSession } from '@/lib/data/session';
@@ -110,8 +110,17 @@ export default async function StaffPage() {
                   )}
                 </div>
 
-                <div className="text-xs text-[var(--text-secondary)] truncate">
-                  {member.email}
+                <div className="space-y-1 text-xs text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <Mail className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                    <span className="truncate">{member.email}</span>
+                  </div>
+                  {member.phone && (
+                    <div className="flex items-center gap-1.5">
+                      <Phone className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      <span className="tabular-nums">{member.phone}</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-1">
