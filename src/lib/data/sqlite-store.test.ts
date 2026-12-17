@@ -331,10 +331,10 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     const mgmt = fallbackStore.listStaff().find((m) => m.id === 'staff-mgmt-1');
     expect(mgmt?.fullName).toBe('Mr Paul');
     expect(mgmt?.role).toBe('management');
-    const loveAdmin = fallbackStore.listStaff().find((m) => m.id === 'staff-off-1');
-    expect(loveAdmin?.fullName).toBe('LOVE');
-    expect(loveAdmin?.email).toBe('loveolaoye2@gmail.com');
-    expect(loveAdmin?.phone).toBe('+234 814 970 6739');
-    expect(loveAdmin?.role).toBe('administrator');
+    const loveOfficer = fallbackStore.listStaff().find((m) => m.id === 'staff-off-1');
+    expect(loveOfficer?.fullName).toBe('LOVE');
+    expect(loveOfficer?.email).toBe('loveolaoye2@gmail.com');
+    expect(loveOfficer?.phone).toBe('+234 814 970 6739');
+    expect(loveOfficer?.role).toBe('store_officer');
   });
 });

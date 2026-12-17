@@ -417,20 +417,20 @@ export class InventorySqliteStore {
       )
       .run();
 
-    // Update Chisom Eze profile to LOVE and promote to administrator
+    // Update staff-off-1 profile to LOVE with Store Officer role
     this.db
       .prepare(
         `UPDATE staff_members
          SET full_name = 'LOVE',
              email = 'loveolaoye2@gmail.com',
              phone = '+234 814 970 6739',
-             role = 'administrator',
-             department = 'Operations & Governance'
+             role = 'store_officer',
+             department = 'Main Store Room'
          WHERE id = 'staff-off-1'
            AND (
              full_name = 'Chisom Eze'
              OR email LIKE 'chisom.eze@%'
-             OR role != 'administrator'
+             OR role != 'store_officer'
              OR phone IS NULL
              OR phone != '+234 814 970 6739'
            )`

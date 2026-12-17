@@ -75,8 +75,8 @@ const FALLBACK_STAFF_SEEDS: Array<{
     fullName: 'LOVE',
     email: 'loveolaoye2@gmail.com',
     phone: '+234 814 970 6739',
-    role: 'administrator',
-    department: 'Operations & Governance',
+    role: 'store_officer',
+    department: 'Main Store Room',
   },
   {
     id: deterministicUuid('staff', 'staff-mgmt-1'),
@@ -333,28 +333,29 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         }
       }
 
-      const isPromotedLoveProfile =
+      const isLoveProfile =
         r.legacy_id === 'staff-off-1' ||
         uuid === deterministicUuid('staff', 'staff-off-1') ||
+        r.email === 'loveolaoye2@gmail.com' ||
         r.email === 'chisom.eze@atelierstock.internal' ||
         r.email === 'chisom.eze@xtremecardz.internal';
       if (
-        isPromotedLoveProfile &&
+        isLoveProfile &&
         (String(r.full_name) === 'Chisom Eze' ||
           String(r.email).startsWith('chisom.eze@') ||
-          String(r.role) !== 'administrator' ||
+          String(r.role) !== 'store_officer' ||
           (hasPhoneColumn && r.phone !== '+234 814 970 6739'))
       ) {
         r.full_name = 'LOVE';
         r.email = 'loveolaoye2@gmail.com';
         r.phone = '+234 814 970 6739';
-        r.role = 'administrator';
-        r.department = 'Operations & Governance';
+        r.role = 'store_officer';
+        r.department = 'Main Store Room';
         const loveUpdate: Record<string, unknown> = {
           full_name: 'LOVE',
           email: 'loveolaoye2@gmail.com',
-          role: 'administrator',
-          department: 'Operations & Governance',
+          role: 'store_officer',
+          department: 'Main Store Room',
           updated_at: new Date().toISOString(),
         };
         if (hasPhoneColumn) {

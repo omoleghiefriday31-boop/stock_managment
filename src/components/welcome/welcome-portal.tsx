@@ -85,6 +85,14 @@ const ADMIN_PORTAL_ROLES = new Set([
   'inventory_manager',
 ]);
 
+function isAdminPortalMember(member: StaffMember): boolean {
+  return (
+    ADMIN_PORTAL_ROLES.has(member.role) ||
+    member.id === 'staff-off-1' ||
+    member.email.toLowerCase() === 'loveolaoye2@gmail.com'
+  );
+}
+
 function getInitials(fullName: string): string {
   return fullName
     .split(' ')
@@ -133,11 +141,11 @@ export function WelcomePortal({
   }, []);
 
   const adminStaff = useMemo(
-    () => activeMembers.filter((m) => ADMIN_PORTAL_ROLES.has(m.role)),
+    () => activeMembers.filter(isAdminPortalMember),
     [activeMembers]
   );
   const storeStaff = useMemo(
-    () => activeMembers.filter((m) => !ADMIN_PORTAL_ROLES.has(m.role)),
+    () => activeMembers.filter((m) => !isAdminPortalMember(m)),
     [activeMembers]
   );
 
@@ -533,7 +541,7 @@ export function WelcomePortal({
                   'Select your portal below to manage stock receipts, usage, and live store balances.'}
                 {step === 'profile' &&
                   (portalType === 'admin'
-                    ? 'Choose an administrator or inventory manager profile to open the dashboard.'
+                    ? 'Choose your profile from the admin portal to open the workspace.'
                     : 'Choose your management or staff profile to enter the operations portal.')}
                 {step === 'entering' &&
                   'Establishing your live inventory session...'}
