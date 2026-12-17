@@ -152,6 +152,7 @@ function mapRpcError(error: { message: string; code?: string }): LedgerOperation
 export class SupabaseInventoryStore implements AsyncInventoryStore {
   private client: SupabaseClient;
   private demoCheckPromise: Promise<void> | null = null;
+  private fallbackWhatsappSent = new Map<string, string>();
 
   constructor() {
     const cfg = resolveSupabaseServerConfig();
@@ -2052,8 +2053,184 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         title: String(r.title),
         message: String(r.message),
         isRead: Boolean(r.is_read),
+        emailSent: Boolean(r.email_sent),
+        whatsappSent: Boolean((r as Record<string, unknown>).whatsapp_sent),
         createdAt: String(r.created_at),
       }));
+  }
+
+  async getCriticalAlertState(
+    variantId: string,
+    env: DataEnvironment
+  ): Promise<{
+    notificationId: string | null;
+    alertType: string | null;
+    emailSent: boolean;
+    whatsappSent: boolean;
+  }> {
+    const detail = await this.getVariantDetail(variantId, env);
+    if (
+      !detail ||
+      !detail.variant.isActive ||
+      (detail.stockStatus !== 'critical' && detail.stockStatus !== 'out_of_stock')
+    ) {
+      this.fallbackWhatsappSent.delete(`${env}:${variantId}`);
+      return {
+        notificationId: null,
+        alertType: null,
+        emailSent: false,
+        whatsappSent: false,
+      };
+    }
+
+    const expectedAlertType =
+      detail.stockStatus === 'out_of_stock' ? 'out_of_stock' : 'critical_stock';
+    const isDemo = env === 'demo';
+
+    await this.client.rpc('app_sync_variant_stock_alerts', {
+      p_variant_id: variantId,
+    });
+
+    const { data: activeRows } = await this.client
+      .from('notifications')
+      .select('*')
+      .eq('variant_id', variantId)
+      .is('batch_id', null)
+      .eq('is_demo', isDemo)
+      .is('resolved_at', null);
+
+    const matching = (activeRows ?? []).find(
+      (r) => String(r.alert_type) === expectedAlertType
+    );
+
+    if (!matching) {
+      // Handle variants whose critical threshold is auto-derived (25% of min) even if older SQL RPC is still present
+      await this.client
+        .from('notifications')
+        .update({ resolved_at: new Date().toISOString() })
+        .eq('variant_id', variantId)
+        .is('batch_id', null)
+        .eq('is_demo', isDemo)
+        .is('resolved_at', null)
+        .in('alert_type', ['low_stock', 'critical_stock', 'out_of_stock'])
+        .neq('alert_type', expectedAlertType);
+
+      const title = `${detail.productType.name} — ${detail.variant.name} (${detail.variant.sku}) — ${expectedAlertType.replaceAll('_', ' ')}`;
+      const msg = `Current balance is ${detail.currentQuantity} ${detail.variant.unitCode} (${detail.remainingPercent}% remaining; min level: ${detail.variant.minStockThreshold}% / ${detail.effectiveMinQuantity} ${detail.variant.unitCode}).`;
+
+      const { data: inserted } = await this.client
+        .from('notifications')
+        .insert({
+          variant_id: variantId,
+          alert_type: expectedAlertType,
+          severity: 'critical',
+          title,
+          message: msg,
+          is_demo: isDemo,
+        })
+        .select('*')
+        .maybeSingle();
+
+      if (inserted) {
+        const nid = String(inserted.id);
+        return {
+          notificationId: nid,
+          alertType: expectedAlertType,
+          emailSent: Boolean(inserted.email_sent),
+          whatsappSent:
+            Boolean((inserted as Record<string, unknown>).whatsapp_sent) ||
+            this.fallbackWhatsappSent.get(`${env}:${variantId}`) === nid,
+        };
+      }
+
+      const { data: retryRows } = await this.client
+        .from('notifications')
+        .select('*')
+        .eq('variant_id', variantId)
+        .is('batch_id', null)
+        .eq('is_demo', isDemo)
+        .is('resolved_at', null)
+        .eq('alert_type', expectedAlertType)
+        .limit(1);
+      const retryRow = retryRows?.[0];
+      if (!retryRow) {
+        return {
+          notificationId: null,
+          alertType: expectedAlertType,
+          emailSent: false,
+          whatsappSent: false,
+        };
+      }
+      const retryId = String(retryRow.id);
+      return {
+        notificationId: retryId,
+        alertType: expectedAlertType,
+        emailSent: Boolean(retryRow.email_sent),
+        whatsappSent:
+          Boolean((retryRow as Record<string, unknown>).whatsapp_sent) ||
+          this.fallbackWhatsappSent.get(`${env}:${variantId}`) === retryId,
+      };
+    }
+
+    const nid = String(matching.id);
+    return {
+      notificationId: nid,
+      alertType: String(matching.alert_type),
+      emailSent: Boolean(matching.email_sent),
+      whatsappSent:
+        Boolean((matching as Record<string, unknown>).whatsapp_sent) ||
+        this.fallbackWhatsappSent.get(`${env}:${variantId}`) === nid,
+    };
+  }
+
+  async markCriticalAlertSent(
+    variantId: string,
+    env: DataEnvironment,
+    channel: 'email' | 'whatsapp'
+  ): Promise<void> {
+    const isDemo = env === 'demo';
+    if (channel === 'email') {
+      const { error } = await this.client
+        .from('notifications')
+        .update({ email_sent: true })
+        .eq('variant_id', variantId)
+        .is('batch_id', null)
+        .eq('is_demo', isDemo)
+        .is('resolved_at', null)
+        .in('alert_type', ['critical_stock', 'out_of_stock']);
+      if (error) throw mapRpcError(error);
+      return;
+    }
+
+    const { data, error } = await this.client
+      .from('notifications')
+      .update({ whatsapp_sent: true } as Record<string, unknown>)
+      .eq('variant_id', variantId)
+      .is('batch_id', null)
+      .eq('is_demo', isDemo)
+      .is('resolved_at', null)
+      .in('alert_type', ['critical_stock', 'out_of_stock'])
+      .select('id');
+
+    if (error && error.message.includes('whatsapp_sent')) {
+      const { data: active } = await this.client
+        .from('notifications')
+        .select('id')
+        .eq('variant_id', variantId)
+        .is('batch_id', null)
+        .eq('is_demo', isDemo)
+        .is('resolved_at', null)
+        .in('alert_type', ['critical_stock', 'out_of_stock'])
+        .limit(1);
+      if (active?.[0]) {
+        this.fallbackWhatsappSent.set(`${env}:${variantId}`, String(active[0].id));
+      }
+      return;
+    }
+    if (error) throw mapRpcError(error);
+    if (data?.[0]) {
+      this.fallbackWhatsappSent.set(`${env}:${variantId}`, String(data[0].id));
+    }
   }
 
   async markNotificationRead(

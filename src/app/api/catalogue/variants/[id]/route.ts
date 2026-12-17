@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
 import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
+import { dispatchCriticalStockAlertForVariant } from '@/lib/notifications/critical-alerts';
 import type { AllocationStrategy, DateFilterPreset } from '@/lib/types/inventory';
 
 export async function GET(
@@ -61,6 +62,18 @@ export async function PATCH(
       session.environment,
       session.activeStaff.role
     );
+
+    try {
+      await dispatchCriticalStockAlertForVariant(
+        store,
+        session.environment,
+        id,
+        { appBaseUrl: req.nextUrl.origin }
+      );
+    } catch (alertErr) {
+      console.error('[CriticalAlertDispatch] Variant threshold update alert error:', alertErr);
+    }
+
     return NextResponse.json(updated);
   } catch (err) {
     return handleApiError(err);

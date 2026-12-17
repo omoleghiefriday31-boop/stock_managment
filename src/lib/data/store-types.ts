@@ -171,6 +171,20 @@ export interface AsyncInventoryStore {
     limit?: number
   ): Promisable<RecentTransactionView[]>;
   listNotifications(env: DataEnvironment): Promisable<NotificationItem[]>;
+  getCriticalAlertState(
+    variantId: string,
+    env: DataEnvironment
+  ): Promisable<{
+    notificationId: string | null;
+    alertType: string | null;
+    emailSent: boolean;
+    whatsappSent: boolean;
+  }>;
+  markCriticalAlertSent(
+    variantId: string,
+    env: DataEnvironment,
+    channel: 'email' | 'whatsapp'
+  ): Promisable<void>;
   markNotificationRead(
     notificationId: string,
     env: DataEnvironment

@@ -274,7 +274,55 @@ export interface NotificationItem {
   title: string;
   message: string;
   isRead: boolean;
+  emailSent?: boolean;
+  whatsappSent?: boolean;
   createdAt: string;
+}
+
+export interface AlertRecipientTarget {
+  id: string;
+  fullName: string;
+  role: StaffRole;
+  email: string;
+  phone: string | null;
+  whatsappE164: string | null;
+}
+
+export interface AlertChannelOutcome {
+  provider: 'smtp' | 'resend' | 'twilio' | 'meta_cloud' | 'webhook' | 'none';
+  configured: boolean;
+  attempted: boolean;
+  sent: boolean;
+  alreadySent: boolean;
+  deliveredCount: number;
+  failedRecipients: string[];
+  error?: string;
+}
+
+export interface CriticalAlertDispatchSummary {
+  variantId: string;
+  sku: string;
+  productTypeName: string;
+  variantName: string;
+  categoryName: string;
+  stockStatus: StockStatus;
+  currentQuantity: number;
+  unitCode: string;
+  remainingPercent: number;
+  criticalTriggered: boolean;
+  recipients: AlertRecipientTarget[];
+  email: AlertChannelOutcome;
+  whatsapp: AlertChannelOutcome;
+  whatsappShareLinks: Array<{ name: string; phone: string; url: string }>;
+}
+
+export interface AlertTransportConfigStatus {
+  emailProvider: 'smtp' | 'resend' | 'none';
+  emailConfigured: boolean;
+  emailFrom: string | null;
+  whatsappProvider: 'twilio' | 'meta_cloud' | 'webhook' | 'none';
+  whatsappConfigured: boolean;
+  recipients: AlertRecipientTarget[];
 }
 
 export type ReportDatePreset =

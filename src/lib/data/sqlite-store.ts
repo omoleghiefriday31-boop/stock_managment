@@ -284,6 +284,8 @@ export class InventorySqliteStore {
         title TEXT NOT NULL,
         message TEXT NOT NULL,
         is_read INTEGER NOT NULL DEFAULT 0,
+        email_sent INTEGER NOT NULL DEFAULT 0,
+        whatsapp_sent INTEGER NOT NULL DEFAULT 0,
         resolved_at TEXT,
         is_demo INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
@@ -317,6 +319,16 @@ export class InventorySqliteStore {
       .all() as Array<{ name: string }>;
     if (!ptCols.some((c) => c.name === 'is_standalone')) {
       this.db.exec('ALTER TABLE product_types ADD COLUMN is_standalone INTEGER NOT NULL DEFAULT 0');
+    }
+
+    const notifCols = this.db
+      .prepare('PRAGMA table_info(notifications)')
+      .all() as Array<{ name: string }>;
+    if (!notifCols.some((c) => c.name === 'email_sent')) {
+      this.db.exec('ALTER TABLE notifications ADD COLUMN email_sent INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!notifCols.some((c) => c.name === 'whatsapp_sent')) {
+      this.db.exec('ALTER TABLE notifications ADD COLUMN whatsapp_sent INTEGER NOT NULL DEFAULT 0');
     }
 
     const varCols = this.db
@@ -1322,6 +1334,21 @@ export class InventorySqliteStore {
         variantId
       );
 
+    const balRow = this.db
+      .prepare('SELECT current_quantity FROM stock_balances WHERE variant_id = ?')
+      .get(variantId) as { current_quantity: number } | undefined;
+    const updatedVariantRow = this.db
+      .prepare('SELECT * FROM variants WHERE id = ?')
+      .get(variantId) as Record<string, unknown> | undefined;
+    if (balRow && updatedVariantRow) {
+      this.syncVariantAlerts(
+        variantId,
+        roundQty(Number(balRow.current_quantity ?? 0)),
+        updatedVariantRow,
+        isDemo
+      );
+    }
+
     return {
       id: variantId,
       productTypeId: String(row.product_type_id),
@@ -1808,13 +1835,24 @@ export class InventorySqliteStore {
         .get(variantId, targetAlert, isDemo);
 
       if (!exists) {
+        const ptInfo = this.db
+          .prepare(
+            `SELECT pt.name AS product_type_name
+             FROM variants v
+             JOIN product_types pt ON pt.id = v.product_type_id
+             WHERE v.id = ?`
+          )
+          .get(variantId) as { product_type_name: string } | undefined;
+        const displayName = ptInfo?.product_type_name
+          ? `${ptInfo.product_type_name} — ${String(variantRow.name)}`
+          : String(variantRow.name);
         const severity = targetAlert === 'low_stock' ? 'warning' : 'critical';
-        const title = `${String(variantRow.name)} (${String(variantRow.sku)}) — ${targetAlert.replaceAll('_', ' ')}`;
+        const title = `${displayName} (${String(variantRow.sku)}) — ${targetAlert.replaceAll('_', ' ')}`;
         const msg = `Current balance is ${balance} ${String(variantRow.unit_code)} (${remainingPct}% remaining; min level: ${minPct}% / ${resolved.effectiveMinQuantity} ${String(variantRow.unit_code)}).`;
         this.db
           .prepare(
-            `INSERT INTO notifications (id, variant_id, batch_id, alert_type, severity, title, message, is_read, resolved_at, is_demo, created_at)
-             VALUES (?, ?, NULL, ?, ?, ?, ?, 0, NULL, ?, ?)`
+            `INSERT INTO notifications (id, variant_id, batch_id, alert_type, severity, title, message, is_read, email_sent, whatsapp_sent, resolved_at, is_demo, created_at)
+             VALUES (?, ?, NULL, ?, ?, ?, ?, 0, 0, 0, NULL, ?, ?)`
           )
           .run(`notif-${randomUUID().slice(0, 8)}`, variantId, targetAlert, severity, title, msg, isDemo, now);
       }
@@ -2209,8 +2247,88 @@ export class InventorySqliteStore {
       title: String(r.title),
       message: String(r.message),
       isRead: Number(r.is_read) === 1,
+      emailSent: Number(r.email_sent ?? 0) === 1,
+      whatsappSent: Number(r.whatsapp_sent ?? 0) === 1,
       createdAt: String(r.created_at),
     }));
+  }
+
+  getCriticalAlertState(
+    variantId: string,
+    env: DataEnvironment
+  ): {
+    notificationId: string | null;
+    alertType: string | null;
+    emailSent: boolean;
+    whatsappSent: boolean;
+  } {
+    const isDemo = this.envFlag(env);
+    const balRow = this.db
+      .prepare('SELECT current_quantity FROM stock_balances WHERE variant_id = ?')
+      .get(variantId) as { current_quantity: number } | undefined;
+    const varRow = this.db
+      .prepare('SELECT * FROM variants WHERE id = ? AND is_demo = ?')
+      .get(variantId, isDemo) as Record<string, unknown> | undefined;
+
+    if (balRow && varRow) {
+      this.syncVariantAlerts(
+        variantId,
+        roundQty(Number(balRow.current_quantity ?? 0)),
+        varRow,
+        isDemo
+      );
+    }
+
+    const row = this.db
+      .prepare(
+        `SELECT id, alert_type, email_sent, whatsapp_sent
+         FROM notifications
+         WHERE variant_id = ?
+           AND batch_id IS NULL
+           AND is_demo = ?
+           AND resolved_at IS NULL
+           AND alert_type IN ('critical_stock', 'out_of_stock')
+         ORDER BY created_at DESC
+         LIMIT 1`
+      )
+      .get(variantId, isDemo) as
+      | { id: string; alert_type: string; email_sent: number; whatsapp_sent: number }
+      | undefined;
+
+    if (!row) {
+      return {
+        notificationId: null,
+        alertType: null,
+        emailSent: false,
+        whatsappSent: false,
+      };
+    }
+
+    return {
+      notificationId: row.id,
+      alertType: row.alert_type,
+      emailSent: Number(row.email_sent ?? 0) === 1,
+      whatsappSent: Number(row.whatsapp_sent ?? 0) === 1,
+    };
+  }
+
+  markCriticalAlertSent(
+    variantId: string,
+    env: DataEnvironment,
+    channel: 'email' | 'whatsapp'
+  ): void {
+    const col = channel === 'email' ? 'email_sent' : 'whatsapp_sent';
+    this.db
+      .prepare(
+        `UPDATE notifications
+         SET ${col} = 1
+         WHERE variant_id = ?
+           AND batch_id IS NULL
+           AND is_demo = ?
+           AND resolved_at IS NULL
+           AND alert_type IN ('critical_stock', 'out_of_stock')`
+      )
+      .run(variantId, this.envFlag(env));
   }
 
   markNotificationRead(notificationId: string, env: DataEnvironment): void {

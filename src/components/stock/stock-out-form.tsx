@@ -11,11 +11,13 @@ import {
   Search,
   ShieldAlert,
 } from 'lucide-react';
+import { CriticalAlertBanner } from '@/components/notifications/critical-alert-banner';
 import { StockStatusBadge } from '@/components/ui/status-badge';
 import { canRolePerform } from '@/lib/ledger/permissions';
 import type {
   Batch,
   CatalogueItemView,
+  CriticalAlertDispatchSummary,
   StaffMember,
   StockTransaction,
   UnitOfMeasure,
@@ -98,6 +100,8 @@ export function StockOutForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receiptTxs, setReceiptTxs] = useState<StockTransaction[] | null>(null);
+  const [alertDispatch, setAlertDispatch] =
+    useState<CriticalAlertDispatchSummary | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -188,6 +192,7 @@ export function StockOutForm({
       });
       const json = (await res.json()) as {
         transactions?: StockTransaction[];
+        alertDispatch?: CriticalAlertDispatchSummary | null;
         error?: string;
       };
       if (!res.ok || !json.transactions) {
@@ -196,6 +201,7 @@ export function StockOutForm({
         return;
       }
       setReceiptTxs(json.transactions);
+      setAlertDispatch(json.alertDispatch ?? null);
       setConfirming(false);
       router.refresh();
     } finally {
@@ -205,6 +211,7 @@ export function StockOutForm({
 
   function resetFormForAnother() {
     setReceiptTxs(null);
+    setAlertDispatch(null);
     setQuantity('');
     setDepartmentOrProject('');
     setRecipientName('');
@@ -301,6 +308,8 @@ export function StockOutForm({
             </div>
           </div>
         </div>
+
+        {alertDispatch && <CriticalAlertBanner dispatch={alertDispatch} />}
 
         <div className="flex flex-wrap gap-3">
           <button

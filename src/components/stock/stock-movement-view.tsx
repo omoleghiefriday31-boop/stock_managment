@@ -13,6 +13,7 @@ import {
   Plus,
   ShieldAlert,
 } from 'lucide-react';
+import { CriticalAlertBanner } from '@/components/notifications/critical-alert-banner';
 import {
   StockStatusBadge,
   TransactionTypeBadge,
@@ -20,6 +21,7 @@ import {
 import { canRolePerform } from '@/lib/ledger/permissions';
 import type {
   CatalogueItemView,
+  CriticalAlertDispatchSummary,
   RecentTransactionView,
   StaffMember,
   StockTransaction,
@@ -96,6 +98,8 @@ export function StockMovementView({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [alertDispatch, setAlertDispatch] =
+    useState<CriticalAlertDispatchSummary | null>(null);
 
   const canAct =
     mode === 'in'
@@ -277,6 +281,7 @@ export function StockMovementView({
       const json = (await res.json()) as {
         transaction?: StockTransaction;
         transactions?: StockTransaction[];
+        alertDispatch?: CriticalAlertDispatchSummary | null;
         error?: string;
       };
       if (!res.ok) {
@@ -284,6 +289,8 @@ export function StockMovementView({
         setConfirming(false);
         return;
       }
+
+      setAlertDispatch(json.alertDispatch ?? null);
 
       const tx = json.transaction ?? json.transactions?.[json.transactions.length - 1];
       const itemLabel = selectedItem.productType.isStandalone
@@ -411,9 +418,12 @@ export function StockMovementView({
             className="lg:col-span-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xs space-y-5"
           >
             {successMsg && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-4 py-3 text-xs font-medium text-[var(--status-green)] animate-fade-up">
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{successMsg}</span>
+              <div className="space-y-3">
+                <div className="flex items-start gap-2.5 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-4 py-3 text-xs font-medium text-[var(--status-green)] animate-fade-up">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{successMsg}</span>
+                </div>
+                {alertDispatch && <CriticalAlertBanner dispatch={alertDispatch} />}
               </div>
             )}
 

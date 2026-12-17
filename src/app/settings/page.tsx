@@ -2,6 +2,8 @@ import { AppShell } from '@/components/layout/app-shell';
 import { SettingsView } from '@/components/settings/settings-view';
 import { getWorkspaceSession } from '@/lib/data/session';
 import { getPersistentInventoryStore } from '@/lib/data/store';
+import { canRolePerform } from '@/lib/ledger/permissions';
+import { getAlertTransportConfig } from '@/lib/notifications/critical-alerts';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +11,11 @@ export default async function SettingsPage() {
   const session = await getWorkspaceSession();
   const store = getPersistentInventoryStore();
   const units = await store.listUnits();
+  const alertTransportConfig = getAlertTransportConfig(session.staffList);
+  const canManageAlerts = canRolePerform(
+    session.activeStaff.role,
+    'manage_catalogue'
+  );
 
   return (
     <AppShell
@@ -20,6 +27,8 @@ export default async function SettingsPage() {
       <SettingsView
         units={units}
         supabaseConfigured={session.supabaseConfigured}
+        alertTransportConfig={alertTransportConfig}
+        canManageAlerts={canManageAlerts}
       />
     </AppShell>
   );

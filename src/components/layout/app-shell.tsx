@@ -11,7 +11,9 @@ import {
   Check,
   Home,
   LogOut,
+  Mail,
   Menu,
+  MessageCircle,
   Moon,
   Settings,
   Sun,
@@ -20,6 +22,10 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/theme-provider';
 import { ROLE_LABELS } from '@/lib/ledger/permissions';
+import {
+  buildWhatsAppShareUrl,
+  resolveAlertRecipients,
+} from '@/lib/notifications/whatsapp-links';
 import type {
   DataEnvironment,
   NotificationItem,
@@ -92,6 +98,10 @@ export function AppShell({
   }, [bellOpen]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const alertRecipients = React.useMemo(
+    () => resolveAlertRecipients(staffList),
+    [staffList]
+  );
   const themeTooltip =
     theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
 
@@ -413,6 +423,38 @@ export function AppShell({
                               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {n.message}
                               </p>
+                              {n.severity === 'critical' && (
+                                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+                                  <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                    <Mail className="h-2.5 w-2.5" />
+                                    {n.emailSent ? 'Emailed team' : 'Email pending'}
+                                  </span>
+                                  {n.whatsappSent ? (
+                                    <span className="inline-flex items-center gap-1 rounded-md border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-1.5 py-0.5 text-[var(--status-green)]">
+                                      <MessageCircle className="h-2.5 w-2.5" />
+                                      WhatsApp sent
+                                    </span>
+                                  ) : (
+                                    alertRecipients.map((recipient) =>
+                                      recipient.whatsappE164 ? (
+                                        <a
+                                          key={recipient.id}
+                                          href={buildWhatsAppShareUrl(
+                                            recipient.whatsappE164,
+                                            `CRITICAL STOCK ALERT: ${n.title}\n${n.message}`
+                                          )}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-0.5 rounded-md border border-[var(--status-green-border)] bg-[var(--bg-card)] px-1.5 py-0.5 font-medium text-[var(--status-green)] hover:bg-[var(--status-green-bg)]"
+                                        >
+                                          <MessageCircle className="h-2.5 w-2.5" />
+                                          {recipient.fullName}
+                                        </a>
+                                      ) : null
+                                    )
+                                  )}
+                                </div>
+                              )}
                               <div className="mt-2 flex items-center gap-3 text-[11px]">
                                 {n.variantId && (
                                   <Link

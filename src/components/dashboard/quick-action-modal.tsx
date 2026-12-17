@@ -10,9 +10,11 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { CriticalAlertBanner } from '@/components/notifications/critical-alert-banner';
 import { StockStatusBadge } from '@/components/ui/status-badge';
 import type {
   CatalogueItemView,
+  CriticalAlertDispatchSummary,
   StaffMember,
   StockTransaction,
   Supplier,
@@ -87,6 +89,8 @@ export function QuickActionModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultTx, setResultTx] = useState<StockTransaction | null>(null);
+  const [alertDispatch, setAlertDispatch] =
+    useState<CriticalAlertDispatchSummary | null>(null);
 
   // Distinct active categories
   const categories = useMemo(() => {
@@ -195,6 +199,7 @@ export function QuickActionModal({
       const json = (await res.json()) as {
         transaction?: StockTransaction;
         transactions?: StockTransaction[];
+        alertDispatch?: CriticalAlertDispatchSummary | null;
         error?: string;
       };
       if (!res.ok) {
@@ -202,6 +207,7 @@ export function QuickActionModal({
         return;
       }
       setResultTx(json.transaction ?? json.transactions?.[0] ?? null);
+      setAlertDispatch(json.alertDispatch ?? null);
       onCompleted();
     } finally {
       setSubmitting(false);
@@ -284,11 +290,13 @@ export function QuickActionModal({
                   Ref: {resultTx.referenceNumber} · Recorded by {activeStaff.fullName}
                 </div>
               </div>
+              {alertDispatch && <CriticalAlertBanner dispatch={alertDispatch} />}
               <div className="flex justify-center gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     setResultTx(null);
+                    setAlertDispatch(null);
                     setQuantity('');
                     setNotes('');
                     setStep('category');

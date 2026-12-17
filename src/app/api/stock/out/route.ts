@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getWorkspaceSession } from '@/lib/data/session';
 import { getPersistentInventoryStore } from '@/lib/data/store';
 import { handleApiError } from '@/lib/data/api-helpers';
+import { dispatchCriticalStockAlertForVariant } from '@/lib/notifications/critical-alerts';
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +28,19 @@ export async function POST(req: NextRequest) {
       session.activeStaff.role
     );
 
-    return NextResponse.json({ transactions }, { status: 201 });
+    let alertDispatch = null;
+    try {
+      alertDispatch = await dispatchCriticalStockAlertForVariant(
+        store,
+        session.environment,
+        body.variantId,
+        { appBaseUrl: req.nextUrl.origin }
+      );
+    } catch (alertErr) {
+      console.error('[CriticalAlertDispatch] Stock out alert error:', alertErr);
+    }
+
+    return NextResponse.json({ transactions, alertDispatch }, { status: 201 });
   } catch (err) {
     return handleApiError(err);
   }
