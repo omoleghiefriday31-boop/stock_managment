@@ -56,7 +56,8 @@ const FALLBACK_STAFF_SEEDS: Array<{
     id: deterministicUuid('staff', 'staff-admin-1'),
     legacyId: 'staff-admin-1',
     fullName: 'FRIDAY',
-    email: 'friday@xtremecardz.internal',
+    email: 'omoleghiefriday31@gmail.com',
+    phone: '07081041603',
     role: 'administrator',
     department: 'Operations & Governance',
   },
@@ -238,31 +239,36 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       const isDefaultAdmin =
         r.legacy_id === 'staff-admin-1' ||
         uuid === deterministicUuid('staff', 'staff-admin-1') ||
+        r.email === 'friday@xtremecardz.internal' ||
         r.email === 'adaeze.okafor@atelierstock.internal' ||
         r.email === 'adaeze.okafor@xtremecardz.internal';
-      if (isDefaultAdmin && String(r.full_name) === 'Adaeze Okafor') {
-        const nextEmail =
-          r.email === 'adaeze.okafor@atelierstock.internal' ||
-          r.email === 'adaeze.okafor@xtremecardz.internal'
-            ? 'friday@xtremecardz.internal'
-            : String(r.email);
+      if (
+        isDefaultAdmin &&
+        (String(r.full_name) === 'Adaeze Okafor' ||
+          String(r.email) === 'friday@xtremecardz.internal' ||
+          String(r.email).startsWith('adaeze.okafor@') ||
+          (hasPhoneColumn && r.phone !== '07081041603'))
+      ) {
         r.full_name = 'FRIDAY';
-        r.email = nextEmail;
+        r.email = 'omoleghiefriday31@gmail.com';
+        r.phone = '07081041603';
+        const adminUpdate: Record<string, unknown> = {
+          full_name: 'FRIDAY',
+          email: 'omoleghiefriday31@gmail.com',
+          updated_at: new Date().toISOString(),
+        };
+        if (hasPhoneColumn) {
+          adminUpdate.phone = '07081041603';
+        }
         const { error: syncErr } = await this.client
           .from('profiles')
-          .update({
-            full_name: 'FRIDAY',
-            email: nextEmail,
-            updated_at: new Date().toISOString(),
-          })
+          .update(adminUpdate)
           .eq('id', uuid);
         if (syncErr?.code === '23505') {
+          delete adminUpdate.email;
           await this.client
             .from('profiles')
-            .update({
-              full_name: 'FRIDAY',
-              updated_at: new Date().toISOString(),
-            })
+            .update(adminUpdate)
             .eq('id', uuid);
         }
       }

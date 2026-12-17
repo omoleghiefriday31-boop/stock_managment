@@ -36,7 +36,8 @@ export async function getWorkspaceSession(): Promise<WorkspaceSession> {
     staffList[0] ?? {
       id: 'staff-admin-1',
       fullName: 'FRIDAY',
-      email: 'friday@xtremecardz.internal',
+      email: 'omoleghiefriday31@gmail.com',
+      phone: '07081041603',
       role: 'administrator',
       department: 'Operations & Governance',
       isActive: true,

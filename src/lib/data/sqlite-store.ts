@@ -367,17 +367,20 @@ export class InventorySqliteStore {
       }
     }
 
-    // Rename legacy default admin display name on existing local SQLite databases
+    // Rename legacy default admin display name and update contact details on existing local SQLite databases
     this.db
       .prepare(
         `UPDATE staff_members
          SET full_name = 'FRIDAY',
-             email = CASE
-               WHEN email IN ('adaeze.okafor@atelierstock.internal', 'adaeze.okafor@xtremecardz.internal')
-                 THEN 'friday@xtremecardz.internal'
-               ELSE email
-             END
-         WHERE id = 'staff-admin-1' AND full_name = 'Adaeze Okafor'`
+             email = 'omoleghiefriday31@gmail.com',
+             phone = '07081041603'
+         WHERE id = 'staff-admin-1'
+           AND (
+             full_name = 'Adaeze Okafor'
+             OR email IN ('adaeze.okafor@atelierstock.internal', 'adaeze.okafor@xtremecardz.internal', 'friday@xtremecardz.internal')
+             OR phone IS NULL
+             OR phone != '07081041603'
+           )`
       )
       .run();
 

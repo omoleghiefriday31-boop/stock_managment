@@ -323,6 +323,8 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     expect(fallbackStore.listStaff().length).toBeGreaterThanOrEqual(4);
     const admin = fallbackStore.listStaff().find((m) => m.id === 'staff-admin-1');
     expect(admin?.fullName).toBe('FRIDAY');
+    expect(admin?.email).toBe('omoleghiefriday31@gmail.com');
+    expect(admin?.phone).toBe('07081041603');
     expect(fallbackStore.listStaff().some((m) => m.id === 'staff-off-2')).toBe(false);
     const mgr = fallbackStore.listStaff().find((m) => m.id === 'staff-mgr-1');
     expect(mgr?.fullName).toBe('Favour');
