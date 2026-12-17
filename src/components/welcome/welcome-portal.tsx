@@ -534,7 +534,7 @@ export function WelcomePortal({
                 {step === 'profile' &&
                   (portalType === 'admin'
                     ? 'Choose an administrator or inventory manager profile to open the dashboard.'
-                    : 'Choose your store officer or management profile to enter the operations portal.')}
+                    : 'Choose your management or staff profile to enter the operations portal.')}
                 {step === 'entering' &&
                   'Establishing your live inventory session...'}
               </p>
@@ -601,7 +601,7 @@ export function WelcomePortal({
                       </span>
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
-                      Store &amp; management · Stock receipts, usage &amp; reports
+                      Management &amp; staff · Reports &amp; store visibility
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--status-green)]" />

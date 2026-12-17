@@ -416,6 +416,26 @@ export class InventorySqliteStore {
            AND (full_name = 'Ngozi Adeyemi' OR email LIKE 'ngozi.adeyemi@%')`
       )
       .run();
+
+    // Update Chisom Eze profile to LOVE and promote to administrator
+    this.db
+      .prepare(
+        `UPDATE staff_members
+         SET full_name = 'LOVE',
+             email = 'loveolaoye2@gmail.com',
+             phone = '+234 814 970 6739',
+             role = 'administrator',
+             department = 'Operations & Governance'
+         WHERE id = 'staff-off-1'
+           AND (
+             full_name = 'Chisom Eze'
+             OR email LIKE 'chisom.eze@%'
+             OR role != 'administrator'
+             OR phone IS NULL
+             OR phone != '+234 814 970 6739'
+           )`
+      )
+      .run();
   }
 
   private ensureDemoSeeded(): void {

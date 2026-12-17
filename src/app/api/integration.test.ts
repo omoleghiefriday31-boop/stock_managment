@@ -233,7 +233,7 @@ describe('API Route Handlers E2E Verification', () => {
     expect(badOutRes.status).toBe(422);
 
     // Valid Stock Out -60 => 80
-    mockState.staffId = 'staff-off-1'; // Store Officer
+    mockState.staffId = 'staff-off-1'; // LOVE (Administrator)
     const outRes = await postStockOut(
       new NextRequest('http://localhost:3000/api/stock/out', {
         method: 'POST',
@@ -250,7 +250,7 @@ describe('API Route Handlers E2E Verification', () => {
     expect(outRes.status).toBe(201);
     const outData = await outRes.json();
     expect(outData.transactions[0].balanceAfter).toBe(80);
-    expect(outData.transactions[0].performedByName).toBe('Chisom Eze');
+    expect(outData.transactions[0].performedByName).toBe('LOVE');
 
     // Management role blocked from Stock In
     mockState.staffId = 'staff-mgmt-1';
@@ -523,19 +523,34 @@ describe('API Route Handlers E2E Verification', () => {
     expect(allUnitsData.logs.length).toBeGreaterThanOrEqual(1);
 
     // Store Officer must be blocked (403) from viewing or exporting reports
-    mockState.staffId = 'staff-off-1';
-    const officerReportRes = await getReports(
-      new NextRequest('http://localhost:3000/api/reports?preset=this_month')
-    );
-    expect(officerReportRes.status).toBe(403);
-    const officerExcelRes = await exportReportExcel(
-      new NextRequest('http://localhost:3000/api/reports/export/excel?preset=this_month')
-    );
-    expect(officerExcelRes.status).toBe(403);
-    const officerPdfRes = await exportReportPdf(
-      new NextRequest('http://localhost:3000/api/reports/export/pdf?preset=this_month')
-    );
-    expect(officerPdfRes.status).toBe(403);
+    const staffListSpy = vi.spyOn(memStore, 'listStaff').mockReturnValue([
+      ...memStore.listStaff(),
+      {
+        id: 'test-store-officer',
+        fullName: 'Test Store Officer',
+        email: 'officer@test.internal',
+        role: 'store_officer',
+        department: 'Store Floor',
+        isActive: true,
+      },
+    ]);
+    try {
+      mockState.staffId = 'test-store-officer';
+      const officerReportRes = await getReports(
+        new NextRequest('http://localhost:3000/api/reports?preset=this_month')
+      );
+      expect(officerReportRes.status).toBe(403);
+      const officerExcelRes = await exportReportExcel(
+        new NextRequest('http://localhost:3000/api/reports/export/excel?preset=this_month')
+      );
+      expect(officerExcelRes.status).toBe(403);
+      const officerPdfRes = await exportReportPdf(
+        new NextRequest('http://localhost:3000/api/reports/export/pdf?preset=this_month')
+      );
+      expect(officerPdfRes.status).toBe(403);
+    } finally {
+      staffListSpy.mockRestore();
+    }
 
     // Management can preview and download valid Excel (.xlsx) & PDF (.pdf)
     mockState.staffId = 'staff-mgmt-1';

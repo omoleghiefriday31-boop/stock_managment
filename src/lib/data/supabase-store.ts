@@ -72,10 +72,11 @@ const FALLBACK_STAFF_SEEDS: Array<{
   {
     id: deterministicUuid('staff', 'staff-off-1'),
     legacyId: 'staff-off-1',
-    fullName: 'Chisom Eze',
-    email: 'chisom.eze@atelierstock.internal',
-    role: 'store_officer',
-    department: 'Main Store Room',
+    fullName: 'LOVE',
+    email: 'loveolaoye2@gmail.com',
+    phone: '+234 814 970 6739',
+    role: 'administrator',
+    department: 'Operations & Governance',
   },
   {
     id: deterministicUuid('staff', 'staff-mgmt-1'),
@@ -329,6 +330,43 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
               updated_at: new Date().toISOString(),
             })
             .eq('id', uuid);
+        }
+      }
+
+      const isPromotedLoveProfile =
+        r.legacy_id === 'staff-off-1' ||
+        uuid === deterministicUuid('staff', 'staff-off-1') ||
+        r.email === 'chisom.eze@atelierstock.internal' ||
+        r.email === 'chisom.eze@xtremecardz.internal';
+      if (
+        isPromotedLoveProfile &&
+        (String(r.full_name) === 'Chisom Eze' ||
+          String(r.email).startsWith('chisom.eze@') ||
+          String(r.role) !== 'administrator' ||
+          (hasPhoneColumn && r.phone !== '+234 814 970 6739'))
+      ) {
+        r.full_name = 'LOVE';
+        r.email = 'loveolaoye2@gmail.com';
+        r.phone = '+234 814 970 6739';
+        r.role = 'administrator';
+        r.department = 'Operations & Governance';
+        const loveUpdate: Record<string, unknown> = {
+          full_name: 'LOVE',
+          email: 'loveolaoye2@gmail.com',
+          role: 'administrator',
+          department: 'Operations & Governance',
+          updated_at: new Date().toISOString(),
+        };
+        if (hasPhoneColumn) {
+          loveUpdate.phone = '+234 814 970 6739';
+        }
+        const { error: loveErr } = await this.client
+          .from('profiles')
+          .update(loveUpdate)
+          .eq('id', uuid);
+        if (loveErr?.code === '23505') {
+          delete loveUpdate.email;
+          await this.client.from('profiles').update(loveUpdate).eq('id', uuid);
         }
       }
 
