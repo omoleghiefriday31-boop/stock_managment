@@ -1,6 +1,10 @@
-import type { AlertRecipientTarget, StaffMember } from '@/lib/types/inventory';
+import type {
+  AlertRecipientTarget,
+  CatalogueItemView,
+  StaffMember,
+} from '@/lib/types/inventory';
 
-/** Explicit team members notified whenever any material hits critical or out-of-stock status. */
+/** Explicit team members notified whenever stock runs low or turns critical. */
 export const CRITICAL_ALERT_RECIPIENT_IDS = [
   'staff-admin-1', // FRIDAY
   'staff-mgr-1', // Favour
@@ -64,4 +68,41 @@ export function resolveAlertRecipients(staffList: StaffMember[]): AlertRecipient
 export function buildWhatsAppShareUrl(whatsappE164: string, text: string): string {
   const digits = whatsappE164.replace(/\D/g, '');
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildStockAlertWhatsAppText(
+  item: CatalogueItemView,
+  appBaseUrl = 'https://stock-managment-cni1.vercel.app'
+): string {
+  const isOut = item.stockStatus === 'out_of_stock' || item.currentQuantity <= 0;
+  const isLow = item.stockStatus === 'low_stock';
+  const statusBadge = isOut
+    ? 'OUT OF STOCK'
+    : isLow
+      ? 'RUNNING LOW'
+      : 'CRITICAL STOCK ALERT';
+  const displayName = item.productType.isStandalone
+    ? item.productType.name
+    : `${item.productType.name} — ${item.variant.name}`;
+
+  const cleanBase = appBaseUrl.replace(/\/+$/, '');
+  return [
+    `⚠️ ${statusBadge} — Xtreme Cardz`,
+    ``,
+    `Product Type: ${item.productType.name}`,
+    `Item: ${displayName} (${item.category.name})`,
+    `SKU: ${item.variant.sku}`,
+    `Remaining Stock: ${item.currentQuantity} ${item.variant.unitCode} (${item.remainingPercent}% left)`,
+    `Min Level: ${item.variant.minStockThreshold}% (${item.effectiveMinQuantity} ${item.variant.unitCode})`,
+    item.variant.reorderQuantity > 0
+      ? `Suggested Reorder: ${item.variant.reorderQuantity} ${item.variant.unitCode}`
+      : null,
+    ``,
+    isOut
+      ? `${displayName} is out of stock. Please restock immediately.`
+      : `${displayName} is running low and needs restocking soon.`,
+    `View item: ${cleanBase}/products/${item.variant.id}`,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
 }

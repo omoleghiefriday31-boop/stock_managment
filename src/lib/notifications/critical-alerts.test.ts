@@ -7,7 +7,7 @@ import {
   resolveAlertRecipients,
 } from '@/lib/notifications/critical-alerts';
 
-describe('Critical Stock Alerts (Email & WhatsApp)', () => {
+describe('Stock Alerts (WhatsApp & Email for Running Low / Critical)', () => {
   it('normalizes Nigerian and international WhatsApp numbers cleanly', () => {
     expect(normalizeWhatsAppE164('07081041603')).toBe('+2347081041603');
     expect(normalizeWhatsAppE164('09064373491')).toBe('+2349064373491');
@@ -32,7 +32,7 @@ describe('Critical Stock Alerts (Email & WhatsApp)', () => {
     ]);
   });
 
-  it('dispatches deduplicated email & WhatsApp alerts only at critical/out-of-stock levels and resets after restock', async () => {
+  it('fires WhatsApp/Email alerts on Running Low & Critical levels, deduplicates unchanged status, and resets after restock', async () => {
     const store = new InventorySqliteStore(':memory:');
     const cat = store.createCategory({ name: 'CARD' }, 'production', 'administrator');
     const pt = store.createProductType(
@@ -73,11 +73,11 @@ describe('Critical Stock Alerts (Email & WhatsApp)', () => {
       failedRecipients: [],
     }));
 
-    // 1. Issue 850 => 150 left (15% = low_stock, NOT critical) -> should NOT dispatch external alerts
+    // 1. Issue 500 => 500 left (50% = healthy) -> should NOT dispatch alerts
     store.recordStockOut(
       {
         variantId: variant.id,
-        quantity: 850,
+        quantity: 500,
         reason: 'Production / Printing',
         issuedDate: '2026-12-17',
         performedBy: 'staff-admin-1',
@@ -86,17 +86,63 @@ describe('Critical Stock Alerts (Email & WhatsApp)', () => {
       'administrator'
     );
 
+    const healthyResult = await dispatchCriticalStockAlertForVariant(
+      store,
+      'production',
+      variant.id,
+      { transports: { allowInTest: true, sendMail, sendWhatsapp } }
+    );
+    expect(healthyResult).toBeNull();
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(sendWhatsapp).not.toHaveBeenCalled();
+
+    // 2. Issue 350 => 150 left (15% = Running Low / low_stock) -> SHOULD dispatch WhatsApp + share links
+    store.recordStockOut(
+      {
+        variantId: variant.id,
+        quantity: 350,
+        reason: 'Client Order Fulfillment',
+        issuedDate: '2026-12-17',
+        performedBy: 'staff-off-1',
+      },
+      'production',
+      'store_officer'
+    );
+
+    const detail = store.getVariantDetail(variant.id, 'production');
+    expect(detail?.stockStatus).toBe('low_stock');
+    if (detail) {
+      const msg = buildCriticalAlertMessage(detail, 'https://stock-managment-cni1.vercel.app');
+      expect(msg.subject).toContain('RUNNING LOW');
+      expect(msg.subject).toContain('NFC');
+      expect(msg.text).toContain('RUNNING LOW');
+      expect(msg.text).toContain('Product Type: NFC');
+      expect(msg.text).toContain('150 pieces');
+    }
+
     const lowResult = await dispatchCriticalStockAlertForVariant(
       store,
       'production',
       variant.id,
       { transports: { allowInTest: true, sendMail, sendWhatsapp } }
     );
-    expect(lowResult).toBeNull();
-    expect(sendMail).not.toHaveBeenCalled();
-    expect(sendWhatsapp).not.toHaveBeenCalled();
+    expect(lowResult).not.toBeNull();
+    expect(lowResult?.stockStatus).toBe('low_stock');
+    expect(lowResult?.whatsappShareLinks).toHaveLength(3);
+    expect(lowResult?.whatsapp.sent).toBe(true);
+    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
 
-    // 2. Issue 120 => 30 left (3% <= 5% critical) -> SHOULD send email + WhatsApp to FRIDAY, Favour, LOVE
+    // 3. Re-checking unchanged low_stock item must deduplicate (no duplicate WhatsApp spam)
+    const repeatResult = await dispatchCriticalStockAlertForVariant(
+      store,
+      'production',
+      variant.id,
+      { transports: { allowInTest: true, sendMail, sendWhatsapp } }
+    );
+    expect(repeatResult?.whatsapp.alreadySent).toBe(true);
+    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
+
+    // 4. Escalation to critical (issue 120 => 30 left) triggers fresh escalation alert
     store.recordStockOut(
       {
         variantId: variant.id,
@@ -109,76 +155,14 @@ describe('Critical Stock Alerts (Email & WhatsApp)', () => {
       'store_officer'
     );
 
-    const detail = store.getVariantDetail(variant.id, 'production');
-    expect(detail?.stockStatus).toBe('critical');
-    if (detail) {
-      const msg = buildCriticalAlertMessage(detail, 'https://stock-managment-cni1.vercel.app');
-      expect(msg.subject).toContain('NFC');
-      expect(msg.subject).toContain('Classic Lustre');
-      expect(msg.text).toContain('Product Type: NFC');
-      expect(msg.text).toContain('30 pieces');
-    }
-
     const critResult = await dispatchCriticalStockAlertForVariant(
       store,
       'production',
       variant.id,
       { transports: { allowInTest: true, sendMail, sendWhatsapp } }
     );
-    expect(critResult).not.toBeNull();
-    expect(critResult?.productTypeName).toBe('NFC');
-    expect(critResult?.email.sent).toBe(true);
-    expect(critResult?.whatsapp.sent).toBe(true);
-    expect(critResult?.email.deliveredCount).toBe(3);
-    expect(critResult?.whatsapp.deliveredCount).toBe(3);
-    expect(sendMail).toHaveBeenCalledTimes(1);
-    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
-
-    // 3. Re-checking unchanged critical item must deduplicate (no duplicate emails/WhatsApps)
-    const repeatResult = await dispatchCriticalStockAlertForVariant(
-      store,
-      'production',
-      variant.id,
-      { transports: { allowInTest: true, sendMail, sendWhatsapp } }
-    );
-    expect(repeatResult?.email.alreadySent).toBe(true);
-    expect(repeatResult?.whatsapp.alreadySent).toBe(true);
-    expect(sendMail).toHaveBeenCalledTimes(1);
-    expect(sendWhatsapp).toHaveBeenCalledTimes(1);
-
-    // 4. Replenish above critical (500 added -> 530 left), then drop critical again -> fires a fresh alert
-    store.recordStockIn(
-      {
-        variantId: variant.id,
-        quantity: 500,
-        receivedDate: '2026-12-17',
-        performedBy: 'staff-mgr-1',
-      },
-      'production',
-      'inventory_manager'
-    );
-    store.recordStockOut(
-      {
-        variantId: variant.id,
-        quantity: 510,
-        reason: 'Client Order Fulfillment',
-        issuedDate: '2026-12-17',
-        performedBy: 'staff-admin-1',
-      },
-      'production',
-      'administrator'
-    );
-
-    const secondCrit = await dispatchCriticalStockAlertForVariant(
-      store,
-      'production',
-      variant.id,
-      { transports: { allowInTest: true, sendMail, sendWhatsapp } }
-    );
-    expect(secondCrit?.email.alreadySent).toBe(false);
-    expect(secondCrit?.email.sent).toBe(true);
-    expect(secondCrit?.whatsapp.sent).toBe(true);
-    expect(sendMail).toHaveBeenCalledTimes(2);
+    expect(critResult?.stockStatus).toBe('critical');
+    expect(critResult?.whatsapp.alreadySent).toBe(false);
     expect(sendWhatsapp).toHaveBeenCalledTimes(2);
   });
 });

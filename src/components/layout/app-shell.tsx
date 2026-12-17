@@ -423,12 +423,17 @@ export function AppShell({
                               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {n.message}
                               </p>
-                              {n.severity === 'critical' && (
+                              {(n.alertType === 'low_stock' ||
+                                n.alertType === 'critical_stock' ||
+                                n.alertType === 'out_of_stock' ||
+                                n.severity === 'critical') && (
                                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                                  <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                                    <Mail className="h-2.5 w-2.5" />
-                                    {n.emailSent ? 'Emailed team' : 'Email pending'}
-                                  </span>
+                                  {n.emailSent && (
+                                    <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                      <Mail className="h-2.5 w-2.5" />
+                                      Email sent
+                                    </span>
+                                  )}
                                   {n.whatsappSent ? (
                                     <span className="inline-flex items-center gap-1 rounded-md border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-1.5 py-0.5 text-[var(--status-green)]">
                                       <MessageCircle className="h-2.5 w-2.5" />
@@ -441,14 +446,14 @@ export function AppShell({
                                           key={recipient.id}
                                           href={buildWhatsAppShareUrl(
                                             recipient.whatsappE164,
-                                            `CRITICAL STOCK ALERT: ${n.title}\n${n.message}`
+                                            `⚠️ Xtreme Cardz Stock Alert: ${n.title}\n${n.message}`
                                           )}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="inline-flex items-center gap-0.5 rounded-md border border-[var(--status-green-border)] bg-[var(--bg-card)] px-1.5 py-0.5 font-medium text-[var(--status-green)] hover:bg-[var(--status-green-bg)]"
                                         >
                                           <MessageCircle className="h-2.5 w-2.5" />
-                                          {recipient.fullName}
+                                          WhatsApp {recipient.fullName}
                                         </a>
                                       ) : null
                                     )

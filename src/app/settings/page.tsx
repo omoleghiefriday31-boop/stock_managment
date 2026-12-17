@@ -10,7 +10,16 @@ export const dynamic = 'force-dynamic';
 export default async function SettingsPage() {
   const session = await getWorkspaceSession();
   const store = getPersistentInventoryStore();
-  const units = await store.listUnits();
+  const [units, allItems] = await Promise.all([
+    Promise.resolve(store.listUnits()),
+    Promise.resolve(store.listCatalogueItems(session.environment, false)),
+  ]);
+  const lowStockItems = allItems.filter(
+    (item) =>
+      item.stockStatus === 'low_stock' ||
+      item.stockStatus === 'critical' ||
+      item.stockStatus === 'out_of_stock'
+  );
   const alertTransportConfig = getAlertTransportConfig(session.staffList);
   const canManageAlerts = canRolePerform(
     session.activeStaff.role,
@@ -29,6 +38,7 @@ export default async function SettingsPage() {
         supabaseConfigured={session.supabaseConfigured}
         alertTransportConfig={alertTransportConfig}
         canManageAlerts={canManageAlerts}
+        lowStockItems={lowStockItems}
       />
     </AppShell>
   );

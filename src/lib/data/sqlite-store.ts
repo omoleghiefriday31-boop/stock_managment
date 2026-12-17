@@ -2287,7 +2287,7 @@ export class InventorySqliteStore {
            AND batch_id IS NULL
            AND is_demo = ?
            AND resolved_at IS NULL
-           AND alert_type IN ('critical_stock', 'out_of_stock')
+           AND alert_type IN ('low_stock', 'critical_stock', 'out_of_stock')
          ORDER BY created_at DESC
          LIMIT 1`
       )
@@ -2326,7 +2326,7 @@ export class InventorySqliteStore {
            AND batch_id IS NULL
            AND is_demo = ?
            AND resolved_at IS NULL
-           AND alert_type IN ('critical_stock', 'out_of_stock')`
+           AND alert_type IN ('low_stock', 'critical_stock', 'out_of_stock')`
       )
       .run(variantId, this.envFlag(env));
   }

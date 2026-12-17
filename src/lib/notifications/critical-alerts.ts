@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import type { AsyncInventoryStore } from '@/lib/data/store-types';
 import {
+  buildStockAlertWhatsAppText,
   buildWhatsAppShareUrl,
   CRITICAL_ALERT_RECIPIENT_IDS,
   normalizeWhatsAppE164,
@@ -110,28 +111,17 @@ export function buildCriticalAlertMessage(
   appBaseUrl: string
 ): CriticalAlertMessageContent {
   const isOut = detail.stockStatus === 'out_of_stock' || detail.currentQuantity <= 0;
-  const statusBadge = isOut ? 'OUT OF STOCK' : 'CRITICAL STOCK ALERT';
+  const isLow = detail.stockStatus === 'low_stock';
+  const statusBadge = isOut
+    ? 'OUT OF STOCK'
+    : isLow
+      ? 'RUNNING LOW'
+      : 'CRITICAL STOCK ALERT';
+  const shortStatus = isOut ? 'OUT OF STOCK' : isLow ? 'RUNNING LOW' : 'CRITICAL';
   const productLabel = `${detail.productType.name} — ${detail.variant.name}`;
   const productLink = `${appBaseUrl}/products/${detail.variant.id}`;
-  const subject = `${isOut ? 'OUT OF STOCK' : 'CRITICAL'}: ${detail.productType.name} (${detail.variant.name} · ${detail.variant.sku}) is about to finish`;
-
-  const text = [
-    `${statusBadge} — Xtreme Cardz Inventory`,
-    ``,
-    `Product Type: ${detail.productType.name}`,
-    `Category: ${detail.category.name}`,
-    `Variant / Item: ${detail.variant.name} (SKU: ${detail.variant.sku})`,
-    `Remaining Stock: ${detail.currentQuantity} ${detail.variant.unitCode} (${detail.remainingPercent}% left)`,
-    `Critical Threshold: ${detail.effectiveCriticalQuantity} ${detail.variant.unitCode} | Minimum: ${detail.effectiveMinQuantity} ${detail.variant.unitCode}`,
-    detail.variant.reorderQuantity > 0
-      ? `Suggested Reorder: ${detail.variant.reorderQuantity} ${detail.variant.unitCode}`
-      : null,
-    ``,
-    `${detail.productType.name} (${detail.variant.name}) needs immediate restocking.`,
-    `Open item: ${productLink}`,
-  ]
-    .filter((line) => line !== null)
-    .join('\n');
+  const subject = `${shortStatus}: ${detail.productType.name} (${detail.variant.name} · ${detail.variant.sku}) is ${isOut ? 'out of stock' : 'running low'}`;
+  const text = buildStockAlertWhatsAppText(detail, appBaseUrl);
 
   const accentColor = isOut ? '#DC4444' : '#D77A27';
   const html = `
@@ -148,7 +138,7 @@ export function buildCriticalAlertMessage(
       <div style="padding:22px;">
         <p style="margin:0 0 16px; font-size:14px; line-height:1.5; color:#475569;">
           Stock for product type <strong style="color:#172033;">${escapeHtml(detail.productType.name)}</strong>
-          (${escapeHtml(detail.variant.name)}) has reached a critical level and is about to finish.
+          (${escapeHtml(detail.variant.name)}) is ${isOut ? 'out of stock' : 'running low and needs restocking'}.
         </p>
         <table style="width:100%; border-collapse:collapse; font-size:13px; background:#F8FAFC; border-radius:12px; overflow:hidden;">
           <tr>
@@ -555,9 +545,11 @@ export async function dispatchCriticalStockAlertForVariant(
   const detail = await store.getVariantDetail(variantId, env);
   if (!detail || !detail.variant.isActive) return null;
 
-  const isCritical =
-    detail.stockStatus === 'critical' || detail.stockStatus === 'out_of_stock';
-  if (!isCritical) return null;
+  const needsAlert =
+    detail.stockStatus === 'low_stock' ||
+    detail.stockStatus === 'critical' ||
+    detail.stockStatus === 'out_of_stock';
+  if (!needsAlert) return null;
 
   const staffList = await store.listStaff();
   const recipients = resolveAlertRecipients(staffList);
@@ -672,13 +664,15 @@ export async function dispatchAllPendingCriticalAlerts(
 ): Promise<CriticalAlertDispatchSummary[]> {
   if (env !== 'production') return [];
   const items = await store.listCatalogueItems(env, false);
-  const criticalItems = items.filter(
+  const alertItems = items.filter(
     (item) =>
-      item.stockStatus === 'critical' || item.stockStatus === 'out_of_stock'
+      item.stockStatus === 'low_stock' ||
+      item.stockStatus === 'critical' ||
+      item.stockStatus === 'out_of_stock'
   );
 
   const results: CriticalAlertDispatchSummary[] = [];
-  for (const item of criticalItems) {
+  for (const item of alertItems) {
     const summary = await dispatchCriticalStockAlertForVariant(
       store,
       env,
@@ -705,7 +699,10 @@ export async function sendTestCriticalAlert(
 
   const sampleItem =
     items.find(
-      (i) => i.stockStatus === 'critical' || i.stockStatus === 'out_of_stock'
+      (i) =>
+        i.stockStatus === 'low_stock' ||
+        i.stockStatus === 'critical' ||
+        i.stockStatus === 'out_of_stock'
     ) ?? items[0];
 
   const sampleDetail: VariantDetailView = sampleItem

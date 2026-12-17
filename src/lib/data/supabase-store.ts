@@ -2072,7 +2072,9 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     if (
       !detail ||
       !detail.variant.isActive ||
-      (detail.stockStatus !== 'critical' && detail.stockStatus !== 'out_of_stock')
+      (detail.stockStatus !== 'low_stock' &&
+        detail.stockStatus !== 'critical' &&
+        detail.stockStatus !== 'out_of_stock')
     ) {
       this.fallbackWhatsappSent.delete(`${env}:${variantId}`);
       return {
@@ -2084,7 +2086,13 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     }
 
     const expectedAlertType =
-      detail.stockStatus === 'out_of_stock' ? 'out_of_stock' : 'critical_stock';
+      detail.stockStatus === 'out_of_stock'
+        ? 'out_of_stock'
+        : detail.stockStatus === 'critical'
+          ? 'critical_stock'
+          : 'low_stock';
+    const expectedSeverity =
+      detail.stockStatus === 'low_stock' ? 'warning' : 'critical';
     const isDemo = env === 'demo';
 
     await this.client.rpc('app_sync_variant_stock_alerts', {
@@ -2123,7 +2131,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         .insert({
           variant_id: variantId,
           alert_type: expectedAlertType,
-          severity: 'critical',
+          severity: expectedSeverity,
           title,
           message: msg,
           is_demo: isDemo,
@@ -2197,7 +2205,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         .is('batch_id', null)
         .eq('is_demo', isDemo)
         .is('resolved_at', null)
-        .in('alert_type', ['critical_stock', 'out_of_stock']);
+        .in('alert_type', ['low_stock', 'critical_stock', 'out_of_stock']);
       if (error) throw mapRpcError(error);
       return;
     }
@@ -2209,7 +2217,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       .is('batch_id', null)
       .eq('is_demo', isDemo)
       .is('resolved_at', null)
-      .in('alert_type', ['critical_stock', 'out_of_stock'])
+      .in('alert_type', ['low_stock', 'critical_stock', 'out_of_stock'])
       .select('id');
 
     if (error && error.message.includes('whatsapp_sent')) {
@@ -2220,7 +2228,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         .is('batch_id', null)
         .eq('is_demo', isDemo)
         .is('resolved_at', null)
-        .in('alert_type', ['critical_stock', 'out_of_stock'])
+        .in('alert_type', ['low_stock', 'critical_stock', 'out_of_stock'])
         .limit(1);
       if (active?.[0]) {
         this.fallbackWhatsappSent.set(`${env}:${variantId}`, String(active[0].id));

@@ -32,6 +32,7 @@ export default async function OverviewPage() {
         suppliers={suppliers}
         units={units}
         activeStaff={session.activeStaff}
+        staffList={session.staffList}
       />
     </AppShell>
   );

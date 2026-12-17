@@ -11,6 +11,7 @@ import {
   Boxes,
   FileSpreadsheet,
   History,
+  MessageCircle,
   Minus,
   PackageCheck,
   Plus,
@@ -21,6 +22,11 @@ import {
   TransactionTypeBadge,
 } from '@/components/ui/status-badge';
 import { canRolePerform } from '@/lib/ledger/permissions';
+import {
+  buildStockAlertWhatsAppText,
+  buildWhatsAppShareUrl,
+  resolveAlertRecipients,
+} from '@/lib/notifications/whatsapp-links';
 import type {
   CatalogueItemView,
   DashboardOverviewData,
@@ -61,12 +67,14 @@ export function DashboardView({
   suppliers,
   units,
   activeStaff,
+  staffList = [],
 }: {
   initialData: DashboardOverviewData;
   catalogueItems: CatalogueItemView[];
   suppliers: Supplier[];
   units: UnitOfMeasure[];
   activeStaff: StaffMember;
+  staffList?: StaffMember[];
 }) {
   const router = useRouter();
   const [data, setData] = useState<DashboardOverviewData>(initialData);
@@ -77,6 +85,10 @@ export function DashboardView({
   const canStockIn = canRolePerform(activeStaff.role, 'record_stock_in');
   const canStockOut = canRolePerform(activeStaff.role, 'record_stock_out');
   const canViewReports = canRolePerform(activeStaff.role, 'view_reports');
+  const alertRecipients = React.useMemo(
+    () => resolveAlertRecipients(staffList),
+    [staffList]
+  );
 
   async function refreshDashboardData(nextPreset: DateFilterPreset = preset) {
     const [dashRes, catRes] = await Promise.all([
@@ -394,30 +406,61 @@ export function DashboardView({
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border-row)]">
-                  {data.lowStockMaterials.slice(0, 6).map((item) => (
-                    <Link
-                      key={item.variant.id}
-                      href={`/products/${item.variant.id}`}
-                      className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-[var(--text-primary)]">
-                          {item.productType.isStandalone
-                            ? item.productType.name
-                            : `${item.productType.name} — ${item.variant.name}`}
-                        </div>
-                        <div className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
-                          {item.remainingPercent}% left · Min level: {formatQty(item.variant.minStockThreshold)}% ({formatQty(item.effectiveMinQuantity)} {item.variant.unitCode})
-                        </div>
+                  {data.lowStockMaterials.slice(0, 6).map((item) => {
+                    const waText = buildStockAlertWhatsAppText(item);
+                    return (
+                      <div
+                        key={item.variant.id}
+                        className="px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors space-y-2"
+                      >
+                        <Link
+                          href={`/products/${item.variant.id}`}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-medium text-[var(--text-primary)]">
+                              {item.productType.isStandalone
+                                ? item.productType.name
+                                : `${item.productType.name} — ${item.variant.name}`}
+                            </div>
+                            <div className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                              {item.remainingPercent}% left · Min level: {formatQty(item.variant.minStockThreshold)}% ({formatQty(item.effectiveMinQuantity)} {item.variant.unitCode})
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+                              {formatQty(item.currentQuantity)} {item.variant.unitCode}
+                            </span>
+                            <StockStatusBadge status={item.stockStatus} />
+                          </div>
+                        </Link>
+                        {alertRecipients.some((r) => Boolean(r.whatsappE164)) && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                              Send WhatsApp:
+                            </span>
+                            {alertRecipients.map((recipient) =>
+                              recipient.whatsappE164 ? (
+                                <a
+                                  key={recipient.id}
+                                  href={buildWhatsAppShareUrl(
+                                    recipient.whatsappE164,
+                                    waText
+                                  )}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md border border-[var(--status-green-border)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-green)] hover:bg-[var(--status-green-bg)] transition-colors"
+                                >
+                                  <MessageCircle className="h-2.5 w-2.5" />
+                                  {recipient.fullName}
+                                </a>
+                              ) : null
+                            )}
+                          </div>
+                        )}
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
-                          {formatQty(item.currentQuantity)} {item.variant.unitCode}
-                        </span>
-                        <StockStatusBadge status={item.stockStatus} />
-                      </div>
-                    </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
