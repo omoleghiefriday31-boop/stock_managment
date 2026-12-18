@@ -874,9 +874,11 @@ export function WelcomePortal({
                   )}
                 >
                   <span>
-                    {portalType === 'admin'
-                      ? 'Continue to Admin Dashboard'
-                      : 'Continue to Staff Portal'}
+                    {selectedMember
+                      ? `Continue as ${ROLE_LABELS[selectedMember.role]}`
+                      : portalType === 'admin'
+                        ? 'Continue to Admin Dashboard'
+                        : 'Continue to Staff Portal'}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
