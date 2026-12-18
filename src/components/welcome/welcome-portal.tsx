@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -9,15 +9,18 @@ import {
   Check,
   ChevronRight,
   Cloud,
+  Eye,
+  EyeOff,
   HardDrive,
   Loader2,
+  Lock,
   Moon,
   ShieldCheck,
   Sparkles,
   Sun,
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/theme-provider';
-import { ROLE_LABELS } from '@/lib/ledger/permissions';
+import { isAdminPortalMember, ROLE_LABELS } from '@/lib/ledger/permissions';
 import type { StaffMember } from '@/lib/types/inventory';
 import { cn } from '@/lib/utils';
 
@@ -80,19 +83,6 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
 
 const SLIDE_INTERVAL_MS = 6500;
 
-const ADMIN_PORTAL_ROLES = new Set([
-  'administrator',
-  'inventory_manager',
-]);
-
-function isAdminPortalMember(member: StaffMember): boolean {
-  return (
-    ADMIN_PORTAL_ROLES.has(member.role) ||
-    member.id === 'staff-off-1' ||
-    member.email.toLowerCase() === 'loveolaoye2@gmail.com'
-  );
-}
-
 function getInitials(fullName: string): string {
   return fullName
     .split(' ')
@@ -125,6 +115,14 @@ export function WelcomePortal({
   const [step, setStep] = useState<PortalStep>('role');
   const [portalType, setPortalType] = useState<LoginPortalType>('admin');
   const [selectedStaffId, setSelectedStaffId] = useState<string>(initialStaffId);
+  const [pinDigits, setPinDigits] = useState<[string, string, string, string]>([
+    '',
+    '',
+    '',
+    '',
+  ]);
+  const [showPin, setShowPin] = useState(false);
+  const pinInputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [activeSlide, setActiveSlide] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -132,6 +130,11 @@ export function WelcomePortal({
     rx: 0,
     ry: 0,
   });
+
+  useEffect(() => {
+    setPinDigits(['', '', '', '']);
+    setErrorMsg(null);
+  }, [selectedStaffId, portalType]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -177,6 +180,14 @@ export function WelcomePortal({
 
   async function handleEnterWorkspace() {
     if (!selectedMember) return;
+    const fullPin = pinDigits.join('');
+    if (fullPin.length !== 4) {
+      setErrorMsg('Please enter your 4-digit personal PIN below to continue.');
+      const firstEmpty = pinDigits.findIndex((d) => !d);
+      const targetIndex = firstEmpty === -1 ? 0 : firstEmpty;
+      pinInputRefs.current[targetIndex]?.focus();
+      return;
+    }
     setErrorMsg(null);
     setSubmitting(true);
     setStep('entering');
@@ -187,6 +198,8 @@ export function WelcomePortal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           staffId: selectedMember.id,
+          portalType,
+          pin: fullPin,
           environment: 'production',
           portalEntered: true,
         }),
@@ -202,9 +215,13 @@ export function WelcomePortal({
     } catch (err) {
       setStep('profile');
       setSubmitting(false);
+      setPinDigits(['', '', '', '']);
       setErrorMsg(
         err instanceof Error ? err.message : 'Could not sign into workspace.'
       );
+      window.setTimeout(() => {
+        pinInputRefs.current[0]?.focus();
+      }, 40);
     }
   }
 
@@ -701,7 +718,11 @@ export function WelcomePortal({
                 </div>
 
                 {errorMsg && (
-                  <div className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--status-danger-text-strong)]">
+                  <div
+                    role="alert"
+                    data-testid="welcome-pin-error"
+                    className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--status-danger-text-strong)]"
+                  >
                     {errorMsg}
                   </div>
                 )}
@@ -725,6 +746,140 @@ export function WelcomePortal({
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
+
+                <div
+                  className={cn(
+                    'rounded-2xl border p-3.5 transition-colors',
+                    errorMsg
+                      ? 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)]/35'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+                  )}
+                >
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                      <Lock
+                        className={cn(
+                          'h-3.5 w-3.5',
+                          portalType === 'admin'
+                            ? 'text-[var(--accent-primary)]'
+                            : 'text-[var(--status-green)]'
+                        )}
+                      />
+                      <span>4-Digit Personal PIN</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPin((prev) => !prev)}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] transition-colors"
+                      aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+                    >
+                      {showPin ? (
+                        <>
+                          <EyeOff className="h-3 w-3" />
+                          <span>Hide</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-3 w-3" />
+                          <span>Show</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2.5">
+                    {[0, 1, 2, 3].map((idx) => (
+                      <input
+                        key={idx}
+                        ref={(el) => {
+                          pinInputRefs.current[idx] = el;
+                        }}
+                        type={showPin ? 'text' : 'password'}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={1}
+                        autoComplete="one-time-code"
+                        aria-label={`PIN digit ${idx + 1}`}
+                        data-testid={`welcome-pin-${idx}`}
+                        value={pinDigits[idx]}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/\D/g, '');
+                          if (!raw) {
+                            const next: [string, string, string, string] = [
+                              ...pinDigits,
+                            ] as [string, string, string, string];
+                            next[idx] = '';
+                            setPinDigits(next);
+                            return;
+                          }
+                          if (raw.length > 1) {
+                            const chars = raw.slice(0, 4).split('');
+                            setPinDigits([
+                              chars[0] ?? pinDigits[0],
+                              chars[1] ?? pinDigits[1],
+                              chars[2] ?? pinDigits[2],
+                              chars[3] ?? pinDigits[3],
+                            ]);
+                            setErrorMsg(null);
+                            const nextFocus = Math.min(3, chars.length);
+                            pinInputRefs.current[nextFocus]?.focus();
+                            return;
+                          }
+                          const next: [string, string, string, string] = [
+                            ...pinDigits,
+                          ] as [string, string, string, string];
+                          next[idx] = raw;
+                          setPinDigits(next);
+                          setErrorMsg(null);
+                          if (idx < 3) {
+                            pinInputRefs.current[idx + 1]?.focus();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Backspace' && !pinDigits[idx] && idx > 0) {
+                            pinInputRefs.current[idx - 1]?.focus();
+                          } else if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void handleEnterWorkspace();
+                          }
+                        }}
+                        onPaste={(e) => {
+                          const pasted = e.clipboardData
+                            .getData('text')
+                            .replace(/\D/g, '')
+                            .slice(0, 4);
+                          if (pasted.length > 0) {
+                            e.preventDefault();
+                            const chars = pasted.split('');
+                            setPinDigits([
+                              chars[0] ?? '',
+                              chars[1] ?? '',
+                              chars[2] ?? '',
+                              chars[3] ?? '',
+                            ]);
+                            setErrorMsg(null);
+                            const focusIdx = Math.min(3, pasted.length - 1);
+                            pinInputRefs.current[focusIdx]?.focus();
+                          }
+                        }}
+                        className={cn(
+                          'h-11 w-12 rounded-xl border bg-[var(--bg-card)] text-center text-base font-bold tracking-widest text-[var(--text-primary)] shadow-2xs transition-all focus:outline-none focus:ring-2',
+                          portalType === 'admin'
+                            ? 'border-[var(--border-subtle)] focus:border-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/20'
+                            : 'border-[var(--border-subtle)] focus:border-[var(--status-green)] focus:ring-[var(--status-green)]/20'
+                        )}
+                      />
+                    ))}
+                  </div>
+
+                  <p className="mt-2.5 text-center text-[11px] text-[var(--text-secondary)]">
+                    Enter personal 4-digit PIN for{' '}
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {selectedMember?.fullName ?? 'selected user'}
+                    </span>
+                    . Tap Continue above or press Enter.
+                  </p>
+                </div>
               </div>
             )}
 

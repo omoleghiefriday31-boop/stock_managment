@@ -1,14 +1,21 @@
+import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { SettingsView } from '@/components/settings/settings-view';
 import { getWorkspaceSession } from '@/lib/data/session';
 import { getPersistentInventoryStore } from '@/lib/data/store';
-import { canRolePerform } from '@/lib/ledger/permissions';
+import { canAccessPage, canRolePerform } from '@/lib/ledger/permissions';
 import { getAlertTransportConfig } from '@/lib/notifications/critical-alerts';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
   const session = await getWorkspaceSession();
+  if (!session.portalEntered) {
+    redirect('/welcome');
+  }
+  if (!canAccessPage(session.activeStaff.role, 'settings')) {
+    redirect('/');
+  }
   const store = getPersistentInventoryStore();
   const [units, allItems] = await Promise.all([
     Promise.resolve(store.listUnits()),

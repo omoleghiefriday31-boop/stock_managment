@@ -34,6 +34,21 @@ export interface AsyncInventoryStore {
   resetDemoSandbox(): Promisable<void>;
   listUnits(): Promisable<UnitOfMeasure[]>;
   listStaff(): Promisable<StaffMember[]>;
+  verifyStaffPin(
+    staffId: string,
+    pin: string,
+    portalType?: 'admin' | 'staff'
+  ): Promisable<{
+    ok: boolean;
+    reason?: 'not_found' | 'wrong_portal' | 'invalid_pin';
+    staff: StaffMember | null;
+  }>;
+  setStaffPin(
+    staffId: string,
+    pin: string | null,
+    actorRole: StaffRole
+  ): Promisable<StaffMember>;
+  isPinStorageReady(): Promisable<boolean>;
   listSuppliers(env: DataEnvironment): Promisable<Supplier[]>;
   createSupplier(
     input: { name: string; contactName?: string; email?: string; phone?: string },

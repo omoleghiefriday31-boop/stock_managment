@@ -1902,3 +1902,7 @@ BEGIN
   END IF;
 END;
 $$;
+
+-- >>> supabase/migrations/017_staff_pin_security.sql
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS pin_hash TEXT;

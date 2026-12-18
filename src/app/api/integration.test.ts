@@ -46,6 +46,7 @@ import { POST as postQuickItem } from '@/app/api/catalogue/quick-item/route';
 import { POST as postAdjust } from '@/app/api/stock/adjust/route';
 import { POST as postReverse } from '@/app/api/stock/reverse/route';
 import { POST as postSession } from '@/app/api/session/route';
+import { POST as postStaffPin } from '@/app/api/staff/pin/route';
 
 describe('API Route Handlers E2E Verification', () => {
   beforeAll(async () => {
@@ -522,20 +523,41 @@ describe('API Route Handlers E2E Verification', () => {
     expect(bottlesSummary.received).toBe(12);
     expect(allUnitsData.logs.length).toBeGreaterThanOrEqual(1);
 
-    // Store Officer must be blocked (403) from viewing or exporting reports
+    // Store Officer (LOVE) can preview & download Reports per Admin Login permissions,
+    // while non-administrators must be blocked (403) from PIN management
     mockState.staffId = 'staff-off-1';
     const officerReportRes = await getReports(
       new NextRequest('http://localhost:3000/api/reports?preset=this_month')
     );
-    expect(officerReportRes.status).toBe(403);
-    const officerExcelRes = await exportReportExcel(
-      new NextRequest('http://localhost:3000/api/reports/export/excel?preset=this_month')
+    expect(officerReportRes.status).toBe(200);
+    const officerPinRes = await postStaffPin(
+      new NextRequest('http://localhost:3000/api/staff/pin', {
+        method: 'POST',
+        body: JSON.stringify({ staffId: 'staff-mgmt-1', pin: '4321' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
     );
-    expect(officerExcelRes.status).toBe(403);
-    const officerPdfRes = await exportReportPdf(
-      new NextRequest('http://localhost:3000/api/reports/export/pdf?preset=this_month')
+    expect(officerPinRes.status).toBe(403);
+
+    mockState.staffId = 'staff-mgr-1';
+    const mgrPinRes = await postStaffPin(
+      new NextRequest('http://localhost:3000/api/staff/pin', {
+        method: 'POST',
+        body: JSON.stringify({ staffId: 'staff-mgmt-1', pin: '4321' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
     );
-    expect(officerPdfRes.status).toBe(403);
+    expect(mgrPinRes.status).toBe(403);
+
+    mockState.staffId = 'staff-mgmt-1';
+    const mgmtPinRes = await postStaffPin(
+      new NextRequest('http://localhost:3000/api/staff/pin', {
+        method: 'POST',
+        body: JSON.stringify({ staffId: 'staff-mgmt-1', pin: '4321' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(mgmtPinRes.status).toBe(403);
 
     // Management can preview and download valid Excel (.xlsx) & PDF (.pdf)
     mockState.staffId = 'staff-mgmt-1';
@@ -566,11 +588,60 @@ describe('API Route Handlers E2E Verification', () => {
     expect(pdfHeader).toBe('%PDF');
   });
 
-  it('manages welcome portal session entry and sign-out cookies', async () => {
+  it('manages welcome portal PIN verification, session entry, Admin PIN updates, and sign-out cookies', async () => {
+    // Missing PIN returns 400
+    const noPinRes = await postSession(
+      new NextRequest('http://localhost:3000/api/session', {
+        method: 'POST',
+        body: JSON.stringify({
+          staffId: 'staff-off-1',
+          portalType: 'admin',
+          environment: 'production',
+          portalEntered: true,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(noPinRes.status).toBe(400);
+
+    // Incorrect PIN returns 401
+    const wrongPinRes = await postSession(
+      new NextRequest('http://localhost:3000/api/session', {
+        method: 'POST',
+        body: JSON.stringify({
+          staffId: 'staff-off-1',
+          portalType: 'admin',
+          pin: '9999',
+          environment: 'production',
+          portalEntered: true,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(wrongPinRes.status).toBe(401);
+
+    // Wrong portal returns 403 (Mr Paul belongs to Staff Login, not Admin Login)
+    const wrongPortalRes = await postSession(
+      new NextRequest('http://localhost:3000/api/session', {
+        method: 'POST',
+        body: JSON.stringify({
+          staffId: 'staff-mgmt-1',
+          portalType: 'admin',
+          pin: '1234',
+          environment: 'production',
+          portalEntered: true,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(wrongPortalRes.status).toBe(403);
+
     const enterReq = new NextRequest('http://localhost:3000/api/session', {
       method: 'POST',
       body: JSON.stringify({
         staffId: 'staff-off-1',
+        portalType: 'admin',
+        pin: '1234',
         environment: 'production',
         portalEntered: true,
       }),
@@ -581,6 +652,47 @@ describe('API Route Handlers E2E Verification', () => {
     expect(enterRes.cookies.get('inv_staff_id')?.value).toBe('staff-off-1');
     expect(enterRes.cookies.get('inv_environment')?.value).toBe('production');
     expect(enterRes.cookies.get('inv_portal_session')?.value).toBe('1');
+
+    // Administrator updates LOVE's PIN to 4821; starter PIN 1234 now fails & 4821 succeeds
+    mockState.staffId = 'staff-admin-1';
+    const setPinRes = await postStaffPin(
+      new NextRequest('http://localhost:3000/api/staff/pin', {
+        method: 'POST',
+        body: JSON.stringify({ staffId: 'staff-off-1', pin: '4821' }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(setPinRes.status).toBe(200);
+    const setPinBody = (await setPinRes.json()) as { staff: { hasCustomPin?: boolean } };
+    expect(setPinBody.staff.hasCustomPin).toBe(true);
+
+    const oldPinRes = await postSession(
+      new NextRequest('http://localhost:3000/api/session', {
+        method: 'POST',
+        body: JSON.stringify({
+          staffId: 'staff-off-1',
+          portalType: 'admin',
+          pin: '1234',
+          portalEntered: true,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(oldPinRes.status).toBe(401);
+
+    const newPinRes = await postSession(
+      new NextRequest('http://localhost:3000/api/session', {
+        method: 'POST',
+        body: JSON.stringify({
+          staffId: 'staff-off-1',
+          portalType: 'admin',
+          pin: '4821',
+          portalEntered: true,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    expect(newPinRes.status).toBe(200);
 
     const badStaffReq = new NextRequest('http://localhost:3000/api/session', {
       method: 'POST',

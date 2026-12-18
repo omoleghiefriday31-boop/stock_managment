@@ -12,7 +12,13 @@ import {
 import type { AsyncInventoryStore } from '@/lib/data/store-types';
 import { estimateDaysRemaining, roundQty } from '@/lib/ledger/calculator';
 import { resolveDateRange } from '@/lib/ledger/date-ranges';
-import { canRolePerform } from '@/lib/ledger/permissions';
+import { canRolePerform, isAdminPortalMember } from '@/lib/ledger/permissions';
+import {
+  hasCustomStaffPin,
+  hashStaffPin,
+  isValidFourDigitPin,
+  verifyStaffPin,
+} from '@/lib/security/pin';
 import type {
   AdjustmentPayload,
   Batch,
@@ -52,42 +58,42 @@ const FALLBACK_STAFF_SEEDS: Array<{
   role: StaffRole;
   department: string;
 }> = [
-  {
-    id: deterministicUuid('staff', 'staff-admin-1'),
-    legacyId: 'staff-admin-1',
-    fullName: 'FRIDAY',
-    email: 'omoleghiefriday31@gmail.com',
-    phone: '07081041603',
-    role: 'administrator',
-    department: 'Operations & Governance',
-  },
-  {
-    id: deterministicUuid('staff', 'staff-mgr-1'),
-    legacyId: 'staff-mgr-1',
-    fullName: 'Favour',
-    email: 'ifeoluwamichael448@gmail.com',
-    phone: '09064373491',
-    role: 'inventory_manager',
-    department: 'Inventory Control',
-  },
-  {
-    id: deterministicUuid('staff', 'staff-off-1'),
-    legacyId: 'staff-off-1',
-    fullName: 'LOVE',
-    email: 'loveolaoye2@gmail.com',
-    phone: '+234 814 970 6739',
-    role: 'store_officer',
-    department: 'Main Store Room',
-  },
-  {
-    id: deterministicUuid('staff', 'staff-mgmt-1'),
-    legacyId: 'staff-mgmt-1',
-    fullName: 'Mr Paul',
-    email: 'mr.paul@xtremecardz.internal',
-    role: 'management',
-    department: 'Executive Leadership',
-  },
-];
+    {
+      id: deterministicUuid('staff', 'staff-admin-1'),
+      legacyId: 'staff-admin-1',
+      fullName: 'FRIDAY',
+      email: 'omoleghiefriday31@gmail.com',
+      phone: '07081041603',
+      role: 'administrator',
+      department: 'Operations & Governance',
+    },
+    {
+      id: deterministicUuid('staff', 'staff-mgr-1'),
+      legacyId: 'staff-mgr-1',
+      fullName: 'Favour',
+      email: 'ifeoluwamichael448@gmail.com',
+      phone: '09064373491',
+      role: 'inventory_manager',
+      department: 'Inventory Control',
+    },
+    {
+      id: deterministicUuid('staff', 'staff-off-1'),
+      legacyId: 'staff-off-1',
+      fullName: 'LOVE',
+      email: 'loveolaoye2@gmail.com',
+      phone: '+234 814 970 6739',
+      role: 'store_officer',
+      department: 'Main Store Room',
+    },
+    {
+      id: deterministicUuid('staff', 'staff-mgmt-1'),
+      legacyId: 'staff-mgmt-1',
+      fullName: 'Mr Paul',
+      email: 'mr.paul@xtremecardz.internal',
+      role: 'management',
+      department: 'Executive Leadership',
+    },
+  ];
 
 export function resolveSupabaseServerConfig(): {
   url: string;
@@ -191,50 +197,56 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     aliasToUuid: Map<string, string>;
     uuidToAlias: Map<string, string>;
     uuidToName: Map<string, string>;
+    pinHashMap: Map<string, string | null>;
+    pinColumnAvailable: boolean;
   }> {
     let hasPhoneColumn = true;
-    let { data, error } = await this.client
-      .from('profiles')
-      .select('id, legacy_id, full_name, email, phone, role, department, is_active')
-      .order('full_name');
+    let hasLegacyIdColumn = true;
+    let hasPinColumn = true;
 
-    if (error && error.message.includes('phone')) {
-      hasPhoneColumn = false;
-      const retryNoPhone = await this.client
+    const queryProfiles = () => {
+      const cols = ['id', 'full_name', 'email', 'role', 'department', 'is_active'];
+      if (hasLegacyIdColumn) cols.push('legacy_id');
+      if (hasPhoneColumn) cols.push('phone');
+      if (hasPinColumn) cols.push('pin_hash');
+      return this.client
         .from('profiles')
-        .select('id, legacy_id, full_name, email, role, department, is_active')
+        .select(cols.join(', '))
         .order('full_name');
-      data = (retryNoPhone.data ?? []).map((r) => ({ ...r, phone: null }));
-      error = retryNoPhone.error;
+    };
+
+    let result = await queryProfiles();
+    for (let attempt = 0; attempt < 3 && result.error; attempt += 1) {
+      const msg = result.error.message;
+      if (hasPinColumn && msg.includes('pin_hash')) {
+        hasPinColumn = false;
+      } else if (hasPhoneColumn && msg.includes('phone')) {
+        hasPhoneColumn = false;
+      } else if (hasLegacyIdColumn && msg.includes('legacy_id')) {
+        hasLegacyIdColumn = false;
+      } else {
+        break;
+      }
+      result = await queryProfiles();
     }
 
-    if (error && error.message.includes('legacy_id')) {
-      const retry = await this.client
-        .from('profiles')
-        .select(
-          hasPhoneColumn
-            ? 'id, full_name, email, phone, role, department, is_active'
-            : 'id, full_name, email, role, department, is_active'
-        )
-        .order('full_name');
-      data = ((retry.data ?? []) as unknown as Array<Record<string, unknown>>).map((r) => ({
-        id: r.id,
-        legacy_id: null,
-        full_name: r.full_name,
-        email: r.email,
-        phone: hasPhoneColumn ? r.phone ?? null : null,
-        role: r.role,
-        department: r.department,
-        is_active: r.is_active,
-      })) as unknown as typeof data;
-      error = retry.error;
+    if (result.error) {
+      throw mapRpcError(result.error);
     }
 
-    if (error) {
-      throw mapRpcError(error);
-    }
-
-    const rows = data ?? [];
+    const rows = ((result.data ?? []) as unknown as Array<Record<string, unknown>>).map(
+      (r) => ({
+        id: String(r.id),
+        legacy_id: hasLegacyIdColumn && r.legacy_id ? String(r.legacy_id) : null,
+        full_name: String(r.full_name),
+        email: String(r.email),
+        phone: hasPhoneColumn && r.phone ? String(r.phone) : null,
+        role: String(r.role),
+        department: r.department ? String(r.department) : null,
+        is_active: Boolean(r.is_active),
+        pin_hash: hasPinColumn && r.pin_hash ? String(r.pin_hash) : null,
+      })
+    );
     for (const r of rows) {
       const uuid = String(r.id);
       const isDefaultAdmin =
@@ -398,6 +410,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     const aliasToUuid = new Map<string, string>();
     const uuidToAlias = new Map<string, string>();
     const uuidToName = new Map<string, string>();
+    const pinHashMap = new Map<string, string | null>();
 
     const list: StaffMember[] = [];
     for (const r of rows) {
@@ -417,6 +430,10 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       uuidToAlias.set(uuid, publicId);
       uuidToName.set(uuid, String(r.full_name));
 
+      const pinHash = hasPinColumn && r.pin_hash ? String(r.pin_hash) : null;
+      pinHashMap.set(uuid, pinHash);
+      pinHashMap.set(publicId, pinHash);
+
       if (Boolean(r.is_active)) {
         list.push({
           id: publicId,
@@ -426,6 +443,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
           role: String(r.role) as StaffRole,
           department: r.department ? String(r.department) : null,
           isActive: true,
+          hasCustomPin: hasCustomStaffPin(pinHash),
         });
       }
     }
@@ -436,6 +454,8 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         aliasToUuid.set(s.legacyId, s.id);
         uuidToAlias.set(s.id, s.legacyId);
         uuidToName.set(s.id, s.fullName);
+        pinHashMap.set(s.id, null);
+        pinHashMap.set(s.legacyId, null);
         list.push({
           id: s.legacyId,
           fullName: s.fullName,
@@ -444,11 +464,19 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
           role: s.role,
           department: s.department,
           isActive: true,
+          hasCustomPin: false,
         });
       }
     }
 
-    return { list, aliasToUuid, uuidToAlias, uuidToName };
+    return {
+      list,
+      aliasToUuid,
+      uuidToAlias,
+      uuidToName,
+      pinHashMap,
+      pinColumnAvailable: hasPinColumn,
+    };
   }
 
   private async resolveProfileUuid(staffId: string): Promise<string> {
@@ -618,6 +646,93 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
   async listStaff(): Promise<StaffMember[]> {
     const { list } = await this.getStaffMaps();
     return list;
+  }
+
+  async verifyStaffPin(
+    staffId: string,
+    pin: string,
+    portalType?: 'admin' | 'staff'
+  ): Promise<{
+    ok: boolean;
+    reason?: 'not_found' | 'wrong_portal' | 'invalid_pin';
+    staff: StaffMember | null;
+  }> {
+    const { list, pinHashMap } = await this.getStaffMaps();
+    const staff = list.find((s) => s.id === staffId) ?? null;
+    if (!staff) {
+      return { ok: false, reason: 'not_found', staff: null };
+    }
+    if (portalType) {
+      const belongsToAdmin = isAdminPortalMember(staff);
+      if (
+        (portalType === 'admin' && !belongsToAdmin) ||
+        (portalType === 'staff' && belongsToAdmin)
+      ) {
+        return { ok: false, reason: 'wrong_portal', staff };
+      }
+    }
+    const storedHash = pinHashMap.get(staff.id) ?? null;
+    if (!verifyStaffPin(pin, storedHash)) {
+      return { ok: false, reason: 'invalid_pin', staff };
+    }
+    return {
+      ok: true,
+      staff,
+    };
+  }
+
+  async setStaffPin(
+    staffId: string,
+    pin: string | null,
+    actorRole: StaffRole
+  ): Promise<StaffMember> {
+    if (!canRolePerform(actorRole, 'manage_users')) {
+      throw new LedgerOperationError(
+        'FORBIDDEN',
+        'Only administrators can set or change team member PINs.',
+        403
+      );
+    }
+    if (pin !== null && !isValidFourDigitPin(pin)) {
+      throw new LedgerOperationError(
+        'INVALID_PIN',
+        'Personal PIN must be exactly 4 digits.',
+        400
+      );
+    }
+    const { list, aliasToUuid, pinColumnAvailable } = await this.getStaffMaps();
+    const target = list.find((s) => s.id === staffId);
+    if (!target) {
+      throw new LedgerOperationError('NOT_FOUND', 'Team member not found.', 404);
+    }
+    if (!pinColumnAvailable) {
+      throw new LedgerOperationError(
+        'PIN_SCHEMA_REQUIRED',
+        'Run SQL migration 017_staff_pin_security.sql in Supabase SQL Editor first to save custom PINs.',
+        409
+      );
+    }
+    const uuid = aliasToUuid.get(staffId) ?? deterministicUuid('staff', staffId);
+    const nextHash = pin ? hashStaffPin(pin) : null;
+    const { error } = await this.client
+      .from('profiles')
+      .update({
+        pin_hash: nextHash,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', uuid);
+    if (error) throw mapRpcError(error);
+
+    const refreshed = (await this.listStaff()).find((s) => s.id === staffId);
+    if (!refreshed) {
+      throw new LedgerOperationError('NOT_FOUND', 'Team member not found.', 404);
+    }
+    return refreshed;
+  }
+
+  async isPinStorageReady(): Promise<boolean> {
+    const { pinColumnAvailable } = await this.getStaffMaps();
+    return pinColumnAvailable;
   }
 
   async listSuppliers(env: DataEnvironment): Promise<Supplier[]> {
@@ -2088,11 +2203,9 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     const expectedAlertType =
       detail.stockStatus === 'out_of_stock'
         ? 'out_of_stock'
-        : detail.stockStatus === 'critical'
-          ? 'critical_stock'
-          : 'low_stock';
-    const expectedSeverity =
-      detail.stockStatus === 'low_stock' ? 'warning' : 'critical';
+        : detail.stockStatus === 'low_stock'
+          ? 'low_stock'
+          : 'critical_stock';
     const isDemo = env === 'demo';
 
     await this.client.rpc('app_sync_variant_stock_alerts', {
@@ -2131,7 +2244,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
         .insert({
           variant_id: variantId,
           alert_type: expectedAlertType,
-          severity: expectedSeverity,
+          severity: 'critical',
           title,
           message: msg,
           is_demo: isDemo,

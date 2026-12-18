@@ -11,7 +11,7 @@ import {
   roundQty,
   verifyRunningBalances,
 } from '@/lib/ledger/calculator';
-import { canRolePerform } from '@/lib/ledger/permissions';
+import { canAccessPage, canRolePerform, isAdminPortalMember } from '@/lib/ledger/permissions';
 import { resolveReportDateRange } from '@/lib/ledger/date-ranges';
 import { buildReportFilename } from '@/lib/reports/export-helpers';
 import type { Batch, ReportDatePreset, StockTransaction } from '@/lib/types/inventory';
@@ -322,10 +322,52 @@ describe('Stock Ledger Calculation Engine', () => {
 
     expect(canRolePerform('administrator', 'approve_adjustment')).toBe(true);
     expect(canRolePerform('administrator', 'manage_users')).toBe(true);
-    expect(canRolePerform('store_officer', 'view_reports')).toBe(false);
-    expect(canRolePerform('store_officer', 'export_reports')).toBe(false);
+    expect(canRolePerform('store_officer', 'view_reports')).toBe(true);
+    expect(canRolePerform('store_officer', 'export_reports')).toBe(true);
     expect(canRolePerform('management', 'view_reports')).toBe(true);
     expect(canRolePerform('management', 'export_reports')).toBe(true);
+
+    // Page-level separation for Admin Login vs Staff Login
+    expect(canAccessPage('administrator', 'overview')).toBe(true);
+    expect(canAccessPage('administrator', 'inventory')).toBe(true);
+    expect(canAccessPage('administrator', 'movement')).toBe(true);
+    expect(canAccessPage('administrator', 'reports')).toBe(true);
+    expect(canAccessPage('administrator', 'staff')).toBe(true);
+    expect(canAccessPage('administrator', 'settings')).toBe(true);
+
+    expect(canAccessPage('inventory_manager', 'inventory')).toBe(true);
+    expect(canAccessPage('inventory_manager', 'movement')).toBe(true);
+    expect(canAccessPage('inventory_manager', 'reports')).toBe(true);
+    expect(canAccessPage('inventory_manager', 'staff')).toBe(false);
+    expect(canAccessPage('inventory_manager', 'settings')).toBe(false);
+
+    expect(canAccessPage('store_officer', 'inventory')).toBe(true);
+    expect(canAccessPage('store_officer', 'movement')).toBe(true);
+    expect(canAccessPage('store_officer', 'reports')).toBe(true);
+    expect(canAccessPage('store_officer', 'staff')).toBe(false);
+    expect(canAccessPage('store_officer', 'settings')).toBe(false);
+
+    expect(canAccessPage('management', 'overview')).toBe(true);
+    expect(canAccessPage('management', 'reports')).toBe(true);
+    expect(canAccessPage('management', 'inventory')).toBe(false);
+    expect(canAccessPage('management', 'movement')).toBe(false);
+    expect(canAccessPage('management', 'staff')).toBe(false);
+    expect(canAccessPage('management', 'settings')).toBe(false);
+
+    expect(
+      isAdminPortalMember({
+        id: 'staff-off-1',
+        role: 'store_officer',
+        email: 'loveolaoye2@gmail.com',
+      })
+    ).toBe(true);
+    expect(
+      isAdminPortalMember({
+        id: 'staff-mgmt-1',
+        role: 'management',
+        email: 'mr.paul@xtremecardz.internal',
+      })
+    ).toBe(false);
   });
 
   it('resolves all 11 report date range presets and builds consistent export filenames', () => {

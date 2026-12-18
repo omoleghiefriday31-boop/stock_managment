@@ -54,20 +54,60 @@ export async function POST(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 30,
     });
 
-    if (body.staffId) {
+    const sessionPayload = body as {
+      staffId?: string;
+      pin?: unknown;
+      portalType?: unknown;
+      portalEntered?: boolean;
+    };
+    const requestedPortal =
+      sessionPayload.portalType === 'admin' || sessionPayload.portalType === 'staff'
+        ? sessionPayload.portalType
+        : undefined;
+    const rawPin = typeof sessionPayload.pin === 'string' ? sessionPayload.pin.trim() : '';
+
+    if (sessionPayload.staffId) {
       const staffList = await store.listStaff();
-      const staff = staffList.find((s) => s.id === body.staffId);
+      const staff = staffList.find((s) => s.id === sessionPayload.staffId);
       if (!staff) {
         return NextResponse.json({ error: 'Staff profile not found.' }, { status: 404 });
+      }
+      if (!/^\d{4}$/.test(rawPin)) {
+        return NextResponse.json(
+          { error: 'Please enter your 4-digit personal PIN.' },
+          { status: 400 }
+        );
+      }
+      const verification = await store.verifyStaffPin(
+        staff.id,
+        rawPin,
+        requestedPortal
+      );
+      if (!verification.ok) {
+        if (verification.reason === 'wrong_portal') {
+          return NextResponse.json(
+            { error: 'This profile belongs to a different login portal.' },
+            { status: 403 }
+          );
+        }
+        return NextResponse.json(
+          { error: `Incorrect 4-digit PIN for ${staff.fullName}.` },
+          { status: 401 }
+        );
       }
       res.cookies.set(STAFF_COOKIE, staff.id, {
         path: '/',
         sameSite: 'lax',
         maxAge: 60 * 60 * 24 * 30,
       });
+    } else if (sessionPayload.portalEntered === true) {
+      return NextResponse.json(
+        { error: 'Select a profile and enter your 4-digit PIN to enter.' },
+        { status: 400 }
+      );
     }
 
-    if (body.portalEntered === true) {
+    if (sessionPayload.portalEntered === true) {
       // Session-scoped cookie: stays signed in while navigating, returns to Welcome Page on new browser session
       res.cookies.set(PORTAL_COOKIE, '1', {
         path: '/',

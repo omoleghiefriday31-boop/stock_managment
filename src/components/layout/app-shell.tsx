@@ -21,7 +21,11 @@ import {
   X,
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/theme-provider';
-import { ROLE_LABELS } from '@/lib/ledger/permissions';
+import {
+  type AppPageKey,
+  canAccessPage,
+  ROLE_LABELS,
+} from '@/lib/ledger/permissions';
 import {
   buildWhatsAppShareUrl,
   resolveAlertRecipients,
@@ -33,23 +37,31 @@ import type {
 } from '@/lib/types/inventory';
 import { cn, formatShortDate } from '@/lib/utils';
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Overview', icon: Home },
+const NAV_ITEMS: Array<{
+  pageKey: AppPageKey;
+  href: string;
+  label: string;
+  icon: typeof Home;
+  matchPrefixes?: string[];
+}> = [
+  { pageKey: 'overview', href: '/', label: 'Overview', icon: Home },
   {
+    pageKey: 'inventory',
     href: '/inventory',
     label: 'My Inventory',
     icon: Boxes,
     matchPrefixes: ['/inventory', '/products'],
   },
   {
+    pageKey: 'movement',
     href: '/movement',
     label: 'Stock Movement',
     icon: ArrowLeftRight,
     matchPrefixes: ['/movement', '/stock-in', '/stock-out', '/transactions'],
   },
-  { href: '/reports', label: 'Reports', icon: BarChart3 },
-  { href: '/staff', label: 'Staff', icon: Users },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { pageKey: 'reports', href: '/reports', label: 'Reports', icon: BarChart3 },
+  { pageKey: 'staff', href: '/staff', label: 'Staff', icon: Users },
+  { pageKey: 'settings', href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 interface AppShellProps {
@@ -97,6 +109,10 @@ export function AppShell({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [bellOpen]);
 
+  const allowedNavItems = React.useMemo(
+    () => NAV_ITEMS.filter((item) => canAccessPage(activeStaff.role, item.pageKey)),
+    [activeStaff.role]
+  );
   const unreadCount = notifications.filter((n) => !n.isRead).length;
   const alertRecipients = React.useMemo(
     () => resolveAlertRecipients(staffList),
@@ -183,15 +199,15 @@ export function AppShell({
 
       <nav className="flex-1 overflow-y-auto px-3 py-5">
         <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {allowedNavItems.map((item) => {
             const Icon = item.icon;
             const active =
               item.href === '/'
                 ? pathname === '/'
                 : item.matchPrefixes
                   ? item.matchPrefixes.some(
-                      (p) => pathname === p || pathname.startsWith(`${p}/`)
-                    )
+                    (p) => pathname === p || pathname.startsWith(`${p}/`)
+                  )
                   : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
@@ -294,30 +310,28 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <select
-              aria-label="Acting staff member"
-              disabled={switching}
-              value={activeStaff.id}
-              onChange={(e) => updateSession({ staffId: e.target.value })}
-              className="hidden sm:block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-card)] focus:border-[var(--accent-primary)] focus:outline-none transition-colors"
+            <div
+              data-testid="active-staff-badge"
+              className="hidden sm:flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
             >
-              {staffList.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.fullName} · {ROLE_LABELS[s.role]}
-                </option>
-              ))}
-            </select>
+              <span className="h-2 w-2 rounded-full bg-[var(--status-green)]" />
+              <span>{activeStaff.fullName}</span>
+              <span className="text-[var(--text-muted)]">·</span>
+              <span className="text-[var(--text-secondary)]">
+                {ROLE_LABELS[activeStaff.role]}
+              </span>
+            </div>
 
             <button
               type="button"
               disabled={switching}
               onClick={() => updateSession({ action: 'sign_out' })}
               data-testid="topbar-welcome-button"
-              title="Return to Welcome Login Page"
+              title="Switch Account via Welcome PIN Login"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 sm:px-3 text-xs font-medium text-[var(--text-nav)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] hover:border-[var(--accent-soft-border)] transition-colors"
             >
               <LogOut className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              <span className="hidden md:inline">Welcome Page</span>
+              <span className="hidden md:inline">Switch Account</span>
             </button>
 
             {/* Theme Toggle Button + Tooltip */}
@@ -423,17 +437,12 @@ export function AppShell({
                               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {n.message}
                               </p>
-                              {(n.alertType === 'low_stock' ||
-                                n.alertType === 'critical_stock' ||
-                                n.alertType === 'out_of_stock' ||
-                                n.severity === 'critical') && (
+                              {n.severity === 'critical' && (
                                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                                  {n.emailSent && (
-                                    <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                                      <Mail className="h-2.5 w-2.5" />
-                                      Email sent
-                                    </span>
-                                  )}
+                                  <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                    <Mail className="h-2.5 w-2.5" />
+                                    {n.emailSent ? 'Emailed team' : 'Email pending'}
+                                  </span>
                                   {n.whatsappSent ? (
                                     <span className="inline-flex items-center gap-1 rounded-md border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-1.5 py-0.5 text-[var(--status-green)]">
                                       <MessageCircle className="h-2.5 w-2.5" />
@@ -446,14 +455,14 @@ export function AppShell({
                                           key={recipient.id}
                                           href={buildWhatsAppShareUrl(
                                             recipient.whatsappE164,
-                                            `⚠️ Xtreme Cardz Stock Alert: ${n.title}\n${n.message}`
+                                            `CRITICAL STOCK ALERT: ${n.title}\n${n.message}`
                                           )}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="inline-flex items-center gap-0.5 rounded-md border border-[var(--status-green-border)] bg-[var(--bg-card)] px-1.5 py-0.5 font-medium text-[var(--status-green)] hover:bg-[var(--status-green-bg)]"
                                         >
                                           <MessageCircle className="h-2.5 w-2.5" />
-                                          WhatsApp {recipient.fullName}
+                                          {recipient.fullName}
                                         </a>
                                       ) : null
                                     )

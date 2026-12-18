@@ -339,4 +339,53 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     expect(loveOfficer?.phone).toBe('+234 814 970 6739');
     expect(loveOfficer?.role).toBe('store_officer');
   });
+
+  it('enforces personal 4-digit PINs per member and restricts PIN updates to Administrator', () => {
+    const store = new InventorySqliteStore(':memory:');
+
+    // Starter PIN 1234 works for every active team member initially, and custom flag is false
+    for (const member of store.listStaff()) {
+      expect(member.hasCustomPin).toBe(false);
+      expect(store.verifyStaffPin(member.id, '1234').ok).toBe(true);
+      expect(store.verifyStaffPin(member.id, '9999').ok).toBe(false);
+    }
+
+    // Portal separation: LOVE (Admin Login) cannot sign in via Staff Login and Mr Paul cannot sign in via Admin Login
+    expect(store.verifyStaffPin('staff-off-1', '1234', 'admin').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-off-1', '1234', 'staff')).toMatchObject({
+      ok: false,
+      reason: 'wrong_portal',
+    });
+    expect(store.verifyStaffPin('staff-mgmt-1', '1234', 'staff').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-mgmt-1', '1234', 'admin')).toMatchObject({
+      ok: false,
+      reason: 'wrong_portal',
+    });
+
+    // Non-administrator roles cannot set team PINs
+    expect(() =>
+      store.setStaffPin('staff-mgmt-1', '4321', 'inventory_manager')
+    ).toThrowError(/Only administrators/i);
+    expect(() =>
+      store.setStaffPin('staff-mgmt-1', '4321', 'management')
+    ).toThrowError(/Only administrators/i);
+
+    // Invalid PIN format rejected
+    expect(() =>
+      store.setStaffPin('staff-mgmt-1', '12', 'administrator')
+    ).toThrowError(/4 digits/i);
+
+    // Administrator sets custom PIN for Mr Paul & LOVE independently
+    const updatedPaul = store.setStaffPin('staff-mgmt-1', '4821', 'administrator');
+    expect(updatedPaul.hasCustomPin).toBe(true);
+    expect(store.verifyStaffPin('staff-mgmt-1', '1234').ok).toBe(false);
+    expect(store.verifyStaffPin('staff-mgmt-1', '4821').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-off-1', '1234').ok).toBe(true);
+
+    // Resetting PIN restores starter 1234
+    const resetPaul = store.setStaffPin('staff-mgmt-1', null, 'administrator');
+    expect(resetPaul.hasCustomPin).toBe(false);
+    expect(store.verifyStaffPin('staff-mgmt-1', '1234').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-mgmt-1', '4821').ok).toBe(false);
+  });
 });

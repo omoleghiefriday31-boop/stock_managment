@@ -21,7 +21,7 @@ import {
   StockStatusBadge,
   TransactionTypeBadge,
 } from '@/components/ui/status-badge';
-import { canRolePerform } from '@/lib/ledger/permissions';
+import { canAccessPage, canRolePerform } from '@/lib/ledger/permissions';
 import {
   buildStockAlertWhatsAppText,
   buildWhatsAppShareUrl,
@@ -84,7 +84,9 @@ export function DashboardView({
 
   const canStockIn = canRolePerform(activeStaff.role, 'record_stock_in');
   const canStockOut = canRolePerform(activeStaff.role, 'record_stock_out');
-  const canViewReports = canRolePerform(activeStaff.role, 'view_reports');
+  const canViewReports = canAccessPage(activeStaff.role, 'reports');
+  const canAccessInventory = canAccessPage(activeStaff.role, 'inventory');
+  const canAccessMovement = canAccessPage(activeStaff.role, 'movement');
   const alertRecipients = React.useMemo(
     () => resolveAlertRecipients(staffList),
     [staffList]
@@ -150,13 +152,15 @@ export function DashboardView({
               Record Usage
             </button>
           )}
-          <Link
-            href="/movement"
-            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
-          >
-            <History className="h-4 w-4 text-[var(--accent-primary)]" />
-            View History
-          </Link>
+          {canAccessMovement && (
+            <Link
+              href="/movement"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+            >
+              <History className="h-4 w-4 text-[var(--accent-primary)]" />
+              View History
+            </Link>
+          )}
           {canViewReports && (
             <Link
               href="/reports"
@@ -178,17 +182,21 @@ export function DashboardView({
             Your Live Store is ready
           </h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
-            Add your first category and product in My Inventory to start tracking your live store inventory.
+            {canAccessInventory
+              ? 'Add your first category and product in My Inventory to start tracking your live store inventory.'
+              : 'Live store stock items will appear here once an Administrator or Inventory Manager adds products.'}
           </p>
-          <div className="mt-6 flex justify-center">
-            <Link
-              href="/inventory"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-solid-hover)]"
-            >
-              Open My Inventory
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          {canAccessInventory && (
+            <div className="mt-6 flex justify-center">
+              <Link
+                href="/inventory"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-solid-hover)]"
+              >
+                Open My Inventory
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -226,30 +234,54 @@ export function DashboardView({
           {/* 4 Main Containers (Unit-Safe) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {/* TOTAL PRODUCTS */}
-            <Link
-              href="/inventory"
-              className="rounded-2xl border border-[var(--kpi-blue-border)] bg-[var(--kpi-blue-bg)] p-5 transition-all hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
-                  Total Products
-                </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-blue-icon-bg)] text-[var(--accent-primary)]">
-                  <Boxes className="h-[18px] w-[18px]" />
-                </span>
+            {canAccessInventory ? (
+              <Link
+                href="/inventory"
+                className="rounded-2xl border border-[var(--kpi-blue-border)] bg-[var(--kpi-blue-bg)] p-5 transition-all hover:shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+                    Total Products
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-blue-icon-bg)] text-[var(--accent-primary)]">
+                    <Boxes className="h-[18px] w-[18px]" />
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                    {data.kpis.totalStockItems}
+                  </span>
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
+                    unique SKUs
+                  </span>
+                </div>
+                <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  Across {data.kpis.totalCategories} categories
+                </div>
+              </Link>
+            ) : (
+              <div className="rounded-2xl border border-[var(--kpi-blue-border)] bg-[var(--kpi-blue-bg)] p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-primary)]">
+                    Total Products
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-blue-icon-bg)] text-[var(--accent-primary)]">
+                    <Boxes className="h-[18px] w-[18px]" />
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                    {data.kpis.totalStockItems}
+                  </span>
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
+                    unique SKUs
+                  </span>
+                </div>
+                <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  Across {data.kpis.totalCategories} categories
+                </div>
               </div>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
-                  {data.kpis.totalStockItems}
-                </span>
-                <span className="text-sm font-medium text-[var(--text-secondary)]">
-                  unique SKUs
-                </span>
-              </div>
-              <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
-                Across {data.kpis.totalCategories} categories
-              </div>
-            </Link>
+            )}
 
             {/* TOTAL QUANTITY (Unit-Safe) */}
             <div className="rounded-2xl border border-[var(--kpi-purple-border)] bg-[var(--kpi-purple-bg)] p-5">
@@ -289,32 +321,58 @@ export function DashboardView({
             </div>
 
             {/* LOW STOCK */}
-            <Link
-              href="/inventory?status=low_stock"
-              className="rounded-2xl border border-[var(--kpi-green-border)] bg-[var(--kpi-green-bg)] p-5 transition-all hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[var(--status-green)]">
-                  Low Stock
-                </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-green-icon-bg)] text-[var(--status-green)]">
-                  <AlertCircle className="h-[18px] w-[18px]" />
-                </span>
+            {canAccessInventory ? (
+              <Link
+                href="/inventory?status=low_stock"
+                className="rounded-2xl border border-[var(--kpi-green-border)] bg-[var(--kpi-green-bg)] p-5 transition-all hover:shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--status-green)]">
+                    Low Stock
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-green-icon-bg)] text-[var(--status-green)]">
+                    <AlertCircle className="h-[18px] w-[18px]" />
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                    {data.kpis.lowStockItems + data.kpis.outOfStockItems}
+                  </span>
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
+                    variants
+                  </span>
+                </div>
+                <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  {data.kpis.outOfStockItems > 0
+                    ? `${data.kpis.outOfStockItems} out of stock · ${data.kpis.lowStockItems} running low`
+                    : 'Items at or below minimum level'}
+                </div>
+              </Link>
+            ) : (
+              <div className="rounded-2xl border border-[var(--kpi-green-border)] bg-[var(--kpi-green-bg)] p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[var(--status-green)]">
+                    Low Stock
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--kpi-green-icon-bg)] text-[var(--status-green)]">
+                    <AlertCircle className="h-[18px] w-[18px]" />
+                  </span>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                    {data.kpis.lowStockItems + data.kpis.outOfStockItems}
+                  </span>
+                  <span className="text-sm font-medium text-[var(--text-secondary)]">
+                    variants
+                  </span>
+                </div>
+                <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  {data.kpis.outOfStockItems > 0
+                    ? `${data.kpis.outOfStockItems} out of stock · ${data.kpis.lowStockItems} running low`
+                    : 'Items at or below minimum level'}
+                </div>
               </div>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
-                  {data.kpis.lowStockItems + data.kpis.outOfStockItems}
-                </span>
-                <span className="text-sm font-medium text-[var(--text-secondary)]">
-                  variants
-                </span>
-              </div>
-              <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
-                {data.kpis.outOfStockItems > 0
-                  ? `${data.kpis.outOfStockItems} out of stock · ${data.kpis.lowStockItems} running low`
-                  : 'Items at or below minimum level'}
-              </div>
-            </Link>
+            )}
           </div>
 
           {/* Below Summary Containers: A. Recently Updated + B. Running Low */}
@@ -330,12 +388,14 @@ export function DashboardView({
                     Latest stock-in and usage entries
                   </p>
                 </div>
-                <Link
-                  href="/movement"
-                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
-                >
-                  See all
-                </Link>
+                {canAccessMovement && (
+                  <Link
+                    href="/movement"
+                    className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                  >
+                    See all
+                  </Link>
+                )}
               </div>
               {data.recentTransactions.length === 0 ? (
                 <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
@@ -343,41 +403,56 @@ export function DashboardView({
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border-row)]">
-                  {data.recentTransactions.slice(0, 6).map((tx) => (
-                    <Link
-                      key={tx.id}
-                      href={`/products/${tx.variantId}`}
-                      className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-medium text-[var(--text-primary)]">
-                            {tx.productTypeName} — {tx.variantName}
-                          </span>
-                          <TransactionTypeBadge type={tx.transactionType} />
+                  {data.recentTransactions.slice(0, 6).map((tx) => {
+                    const rowInner = (
+                      <>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                              {tx.productTypeName} — {tx.variantName}
+                            </span>
+                            <TransactionTypeBadge type={tx.transactionType} />
+                          </div>
+                          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                            {tx.performedByName} · {formatDateTime(tx.transactionDate)}
+                          </div>
                         </div>
-                        <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                          {tx.performedByName} · {formatDateTime(tx.transactionDate)}
-                        </div>
-                      </div>
-                      <span
-                        className={cn(
-                          'shrink-0 inline-flex items-center gap-1 text-sm font-semibold tabular-nums',
-                          tx.signedQuantity >= 0
-                            ? 'text-[var(--status-green)]'
-                            : 'text-[var(--status-orange)]'
-                        )}
+                        <span
+                          className={cn(
+                            'shrink-0 inline-flex items-center gap-1 text-sm font-semibold tabular-nums',
+                            tx.signedQuantity >= 0
+                              ? 'text-[var(--status-green)]'
+                              : 'text-[var(--status-orange)]'
+                          )}
+                        >
+                          {tx.signedQuantity >= 0 ? (
+                            <ArrowDownLeft className="h-3.5 w-3.5" />
+                          ) : (
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          )}
+                          {tx.signedQuantity >= 0 ? '+' : ''}
+                          {formatQty(tx.signedQuantity)} {tx.unitCode}
+                        </span>
+                      </>
+                    );
+
+                    return canAccessInventory ? (
+                      <Link
+                        key={tx.id}
+                        href={`/products/${tx.variantId}`}
+                        className="flex items-center justify-between gap-3 px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors"
                       >
-                        {tx.signedQuantity >= 0 ? (
-                          <ArrowDownLeft className="h-3.5 w-3.5" />
-                        ) : (
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        )}
-                        {tx.signedQuantity >= 0 ? '+' : ''}
-                        {formatQty(tx.signedQuantity)} {tx.unitCode}
-                      </span>
-                    </Link>
-                  ))}
+                        {rowInner}
+                      </Link>
+                    ) : (
+                      <div
+                        key={tx.id}
+                        className="flex items-center justify-between gap-3 px-6 py-3.5"
+                      >
+                        {rowInner}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -393,12 +468,14 @@ export function DashboardView({
                     Items approaching or below minimum stock
                   </p>
                 </div>
-                <Link
-                  href="/inventory?status=low_stock"
-                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
-                >
-                  Browse all
-                </Link>
+                {canAccessInventory && (
+                  <Link
+                    href="/inventory?status=low_stock"
+                    className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                  >
+                    Browse all
+                  </Link>
+                )}
               </div>
               {data.lowStockMaterials.length === 0 ? (
                 <div className="p-8 text-center text-sm text-[var(--status-green)]">
@@ -408,32 +485,43 @@ export function DashboardView({
                 <div className="divide-y divide-[var(--border-row)]">
                   {data.lowStockMaterials.slice(0, 6).map((item) => {
                     const waText = buildStockAlertWhatsAppText(item);
+                    const rowSummary = (
+                      <>
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium text-[var(--text-primary)]">
+                            {item.productType.isStandalone
+                              ? item.productType.name
+                              : `${item.productType.name} — ${item.variant.name}`}
+                          </div>
+                          <div className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                            {item.remainingPercent}% left · Min level: {formatQty(item.variant.minStockThreshold)}% ({formatQty(item.effectiveMinQuantity)} {item.variant.unitCode})
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+                            {formatQty(item.currentQuantity)} {item.variant.unitCode}
+                          </span>
+                          <StockStatusBadge status={item.stockStatus} />
+                        </div>
+                      </>
+                    );
                     return (
                       <div
                         key={item.variant.id}
                         className="px-6 py-3.5 hover:bg-[var(--bg-hover)] transition-colors space-y-2"
                       >
-                        <Link
-                          href={`/products/${item.variant.id}`}
-                          className="flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-[var(--text-primary)]">
-                              {item.productType.isStandalone
-                                ? item.productType.name
-                                : `${item.productType.name} — ${item.variant.name}`}
-                            </div>
-                            <div className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
-                              {item.remainingPercent}% left · Min level: {formatQty(item.variant.minStockThreshold)}% ({formatQty(item.effectiveMinQuantity)} {item.variant.unitCode})
-                            </div>
+                        {canAccessInventory ? (
+                          <Link
+                            href={`/products/${item.variant.id}`}
+                            className="flex items-center justify-between gap-3"
+                          >
+                            {rowSummary}
+                          </Link>
+                        ) : (
+                          <div className="flex items-center justify-between gap-3">
+                            {rowSummary}
                           </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
-                              {formatQty(item.currentQuantity)} {item.variant.unitCode}
-                            </span>
-                            <StockStatusBadge status={item.stockStatus} />
-                          </div>
-                        </Link>
+                        )}
                         {alertRecipients.some((r) => Boolean(r.whatsappE164)) && (
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-[10px] font-medium text-[var(--text-muted)]">

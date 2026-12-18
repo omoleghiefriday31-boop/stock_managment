@@ -16,8 +16,14 @@ import {
   type LedgerReferenceTx,
 } from '@/lib/ledger/calculator';
 import { resolveDateRange, resolveReportDateRange } from '@/lib/ledger/date-ranges';
-import { canRolePerform } from '@/lib/ledger/permissions';
+import { canRolePerform, isAdminPortalMember } from '@/lib/ledger/permissions';
 import { seedDemoData } from '@/lib/data/demo-seed';
+import {
+  hasCustomStaffPin,
+  hashStaffPin,
+  isValidFourDigitPin,
+  verifyStaffPin,
+} from '@/lib/security/pin';
 import type {
   AdjustmentPayload,
   Batch,
@@ -88,8 +94,8 @@ function resolveDefaultDbPath(): string {
   }
   const isReadOnlyServerless = Boolean(
     process.env.VERCEL ||
-      process.env.NOW_REGION ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME
+    process.env.NOW_REGION ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME
   );
   if (isReadOnlyServerless) {
     return path.join(os.tmpdir(), 'xtremecardz-inventory', 'inventory.db');
@@ -313,6 +319,9 @@ export class InventorySqliteStore {
     if (!staffCols.some((c) => c.name === 'phone')) {
       this.db.exec('ALTER TABLE staff_members ADD COLUMN phone TEXT');
     }
+    if (!staffCols.some((c) => c.name === 'pin_hash')) {
+      this.db.exec('ALTER TABLE staff_members ADD COLUMN pin_hash TEXT');
+    }
 
     const ptCols = this.db
       .prepare('PRAGMA table_info(product_types)')
@@ -514,16 +523,19 @@ export class InventorySqliteStore {
 
   listStaff(): StaffMember[] {
     const rows = this.db
-      .prepare('SELECT id, full_name, email, phone, role, department, is_active FROM staff_members WHERE is_active = 1 ORDER BY full_name')
+      .prepare(
+        'SELECT id, full_name, email, phone, role, department, is_active, pin_hash FROM staff_members WHERE is_active = 1 ORDER BY full_name'
+      )
       .all() as Array<{
-      id: string;
-      full_name: string;
-      email: string;
-      phone: string | null;
-      role: StaffRole;
-      department: string | null;
-      is_active: number;
-    }>;
+        id: string;
+        full_name: string;
+        email: string;
+        phone: string | null;
+        role: StaffRole;
+        department: string | null;
+        is_active: number;
+        pin_hash: string | null;
+      }>;
     return rows.map((r) => ({
       id: r.id,
       fullName: r.full_name,
@@ -532,7 +544,105 @@ export class InventorySqliteStore {
       role: r.role,
       department: r.department,
       isActive: r.is_active === 1,
+      hasCustomPin: hasCustomStaffPin(r.pin_hash),
     }));
+  }
+
+  verifyStaffPin(
+    staffId: string,
+    pin: string,
+    portalType?: 'admin' | 'staff'
+  ): {
+    ok: boolean;
+    reason?: 'not_found' | 'wrong_portal' | 'invalid_pin';
+    staff: StaffMember | null;
+  } {
+    const row = this.db
+      .prepare(
+        'SELECT id, full_name, email, phone, role, department, is_active, pin_hash FROM staff_members WHERE id = ? AND is_active = 1'
+      )
+      .get(staffId) as
+      | {
+          id: string;
+          full_name: string;
+          email: string;
+          phone: string | null;
+          role: StaffRole;
+          department: string | null;
+          is_active: number;
+          pin_hash: string | null;
+        }
+      | undefined;
+    if (!row) {
+      return { ok: false, reason: 'not_found', staff: null };
+    }
+    const staff: StaffMember = {
+      id: row.id,
+      fullName: row.full_name,
+      email: row.email,
+      phone: row.phone ?? null,
+      role: row.role,
+      department: row.department,
+      isActive: row.is_active === 1,
+      hasCustomPin: hasCustomStaffPin(row.pin_hash),
+    };
+    if (portalType) {
+      const belongsToAdmin = isAdminPortalMember(staff);
+      if (
+        (portalType === 'admin' && !belongsToAdmin) ||
+        (portalType === 'staff' && belongsToAdmin)
+      ) {
+        return { ok: false, reason: 'wrong_portal', staff };
+      }
+    }
+    if (!verifyStaffPin(pin, row.pin_hash)) {
+      return { ok: false, reason: 'invalid_pin', staff };
+    }
+    return {
+      ok: true,
+      staff,
+    };
+  }
+
+  setStaffPin(
+    staffId: string,
+    pin: string | null,
+    actorRole: StaffRole
+  ): StaffMember {
+    if (!canRolePerform(actorRole, 'manage_users')) {
+      throw new LedgerOperationError(
+        'FORBIDDEN',
+        'Only administrators can set or change team member PINs.',
+        403
+      );
+    }
+    if (pin !== null && !isValidFourDigitPin(pin)) {
+      throw new LedgerOperationError(
+        'INVALID_PIN',
+        'Personal PIN must be exactly 4 digits.',
+        400
+      );
+    }
+    const existing = this.db
+      .prepare('SELECT id FROM staff_members WHERE id = ? AND is_active = 1')
+      .get(staffId);
+    if (!existing) {
+      throw new LedgerOperationError('NOT_FOUND', 'Team member not found.', 404);
+    }
+    const nextHash = pin ? hashStaffPin(pin) : null;
+    this.db
+      .prepare('UPDATE staff_members SET pin_hash = ? WHERE id = ?')
+      .run(nextHash, staffId);
+
+    const updated = this.listStaff().find((s) => s.id === staffId);
+    if (!updated) {
+      throw new LedgerOperationError('NOT_FOUND', 'Team member not found.', 404);
+    }
+    return updated;
+  }
+
+  isPinStorageReady(): boolean {
+    return true;
   }
 
   listSuppliers(env: DataEnvironment): Supplier[] {
@@ -1968,10 +2078,10 @@ export class InventorySqliteStore {
          ORDER BY transaction_date ASC`
       )
       .all(isDemo, sixMonthsAgo.toISOString()) as Array<{
-      transaction_type: string;
-      quantity: number;
-      transaction_date: string;
-    }>;
+        transaction_type: string;
+        quantity: number;
+        transaction_date: string;
+      }>;
 
     const monthlyMap = new Map<string, MovementBucketPoint>();
     for (let i = 5; i >= 0; i--) {
@@ -2652,8 +2762,8 @@ export class InventorySqliteStore {
 
     const chartPreset: DateFilterPreset =
       preset === 'this_year' ||
-      preset === 'last_year' ||
-      preset === 'last_3_months'
+        preset === 'last_year' ||
+        preset === 'last_3_months'
         ? 'this_year'
         : 'this_month';
 

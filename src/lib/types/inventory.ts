@@ -126,6 +126,8 @@ export interface StaffMember {
   role: StaffRole;
   department: string | null;
   isActive: boolean;
+  /** True when Administrator has customized this user's personal 4-digit PIN away from default. Never exposes the PIN itself. */
+  hasCustomPin?: boolean;
 }
 
 export interface StockTransaction {

@@ -1,12 +1,20 @@
+import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { ReportsView } from '@/components/reports/reports-view';
 import { getWorkspaceSession } from '@/lib/data/session';
 import { getPersistentInventoryStore } from '@/lib/data/store';
+import { canAccessPage } from '@/lib/ledger/permissions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ReportsPage() {
   const session = await getWorkspaceSession();
+  if (!session.portalEntered) {
+    redirect('/welcome');
+  }
+  if (!canAccessPage(session.activeStaff.role, 'reports')) {
+    redirect('/');
+  }
   const store = getPersistentInventoryStore();
 
   const [initialReport, initialLogs, categories, productTypes, items] = await Promise.all([

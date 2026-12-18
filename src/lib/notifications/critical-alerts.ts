@@ -1,7 +1,6 @@
 import nodemailer from 'nodemailer';
 import type { AsyncInventoryStore } from '@/lib/data/store-types';
 import {
-  buildStockAlertWhatsAppText,
   buildWhatsAppShareUrl,
   CRITICAL_ALERT_RECIPIENT_IDS,
   normalizeWhatsAppE164,
@@ -117,11 +116,27 @@ export function buildCriticalAlertMessage(
     : isLow
       ? 'RUNNING LOW'
       : 'CRITICAL STOCK ALERT';
-  const shortStatus = isOut ? 'OUT OF STOCK' : isLow ? 'RUNNING LOW' : 'CRITICAL';
   const productLabel = `${detail.productType.name} — ${detail.variant.name}`;
   const productLink = `${appBaseUrl}/products/${detail.variant.id}`;
-  const subject = `${shortStatus}: ${detail.productType.name} (${detail.variant.name} · ${detail.variant.sku}) is ${isOut ? 'out of stock' : 'running low'}`;
-  const text = buildStockAlertWhatsAppText(detail, appBaseUrl);
+  const subject = `${isOut ? 'OUT OF STOCK' : isLow ? 'RUNNING LOW' : 'CRITICAL'}: ${detail.productType.name} (${detail.variant.name} · ${detail.variant.sku}) ${isLow ? 'is running low' : 'is about to finish'}`;
+
+  const text = [
+    `${statusBadge} — Xtreme Cardz Inventory`,
+    ``,
+    `Product Type: ${detail.productType.name}`,
+    `Category: ${detail.category.name}`,
+    `Variant / Item: ${detail.variant.name} (SKU: ${detail.variant.sku})`,
+    `Remaining Stock: ${detail.currentQuantity} ${detail.variant.unitCode} (${detail.remainingPercent}% left)`,
+    `Critical Threshold: ${detail.effectiveCriticalQuantity} ${detail.variant.unitCode} | Minimum: ${detail.effectiveMinQuantity} ${detail.variant.unitCode}`,
+    detail.variant.reorderQuantity > 0
+      ? `Suggested Reorder: ${detail.variant.reorderQuantity} ${detail.variant.unitCode}`
+      : null,
+    ``,
+    `${detail.productType.name} (${detail.variant.name}) needs immediate restocking.`,
+    `Open item: ${productLink}`,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
 
   const accentColor = isOut ? '#DC4444' : '#D77A27';
   const html = `
@@ -138,7 +153,7 @@ export function buildCriticalAlertMessage(
       <div style="padding:22px;">
         <p style="margin:0 0 16px; font-size:14px; line-height:1.5; color:#475569;">
           Stock for product type <strong style="color:#172033;">${escapeHtml(detail.productType.name)}</strong>
-          (${escapeHtml(detail.variant.name)}) is ${isOut ? 'out of stock' : 'running low and needs restocking'}.
+          (${escapeHtml(detail.variant.name)}) has reached a critical level and is about to finish.
         </p>
         <table style="width:100%; border-collapse:collapse; font-size:13px; background:#F8FAFC; border-radius:12px; overflow:hidden;">
           <tr>
@@ -384,36 +399,36 @@ async function sendWhatsAppViaConfiguredProvider(params: {
       const toDigits = String(recipient.whatsappE164).replace(/\D/g, '');
       const payload = templateName
         ? {
-            messaging_product: 'whatsapp',
-            to: toDigits,
-            type: 'template',
-            template: {
-              name: templateName,
-              language: { code: templateLang },
-              components: [
-                {
-                  type: 'body',
-                  parameters: [
-                    {
-                      type: 'text',
-                      text: `${params.detail.productType.name} — ${params.detail.variant.name} (${params.detail.variant.sku})`,
-                    },
-                    {
-                      type: 'text',
-                      text: `${params.detail.currentQuantity} ${params.detail.variant.unitCode} (${params.detail.remainingPercent}%)`,
-                    },
-                  ],
-                },
-              ],
-            },
-          }
+          messaging_product: 'whatsapp',
+          to: toDigits,
+          type: 'template',
+          template: {
+            name: templateName,
+            language: { code: templateLang },
+            components: [
+              {
+                type: 'body',
+                parameters: [
+                  {
+                    type: 'text',
+                    text: `${params.detail.productType.name} — ${params.detail.variant.name} (${params.detail.variant.sku})`,
+                  },
+                  {
+                    type: 'text',
+                    text: `${params.detail.currentQuantity} ${params.detail.variant.unitCode} (${params.detail.remainingPercent}%)`,
+                  },
+                ],
+              },
+            ],
+          },
+        }
         : {
-            messaging_product: 'whatsapp',
-            recipient_type: 'individual',
-            to: toDigits,
-            type: 'text',
-            text: { preview_url: false, body: params.text },
-          };
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to: toDigits,
+          type: 'text',
+          text: { preview_url: false, body: params.text },
+        };
 
       try {
         const res = await fetch(
@@ -545,11 +560,11 @@ export async function dispatchCriticalStockAlertForVariant(
   const detail = await store.getVariantDetail(variantId, env);
   if (!detail || !detail.variant.isActive) return null;
 
-  const needsAlert =
+  const isAlertWorthy =
     detail.stockStatus === 'low_stock' ||
     detail.stockStatus === 'critical' ||
     detail.stockStatus === 'out_of_stock';
-  if (!needsAlert) return null;
+  if (!isAlertWorthy) return null;
 
   const staffList = await store.listStaff();
   const recipients = resolveAlertRecipients(staffList);
@@ -664,7 +679,7 @@ export async function dispatchAllPendingCriticalAlerts(
 ): Promise<CriticalAlertDispatchSummary[]> {
   if (env !== 'production') return [];
   const items = await store.listCatalogueItems(env, false);
-  const alertItems = items.filter(
+  const criticalItems = items.filter(
     (item) =>
       item.stockStatus === 'low_stock' ||
       item.stockStatus === 'critical' ||
@@ -672,7 +687,7 @@ export async function dispatchAllPendingCriticalAlerts(
   );
 
   const results: CriticalAlertDispatchSummary[] = [];
-  for (const item of alertItems) {
+  for (const item of criticalItems) {
     const summary = await dispatchCriticalStockAlertForVariant(
       store,
       env,
@@ -707,86 +722,86 @@ export async function sendTestCriticalAlert(
 
   const sampleDetail: VariantDetailView = sampleItem
     ? {
-        ...sampleItem,
-        ledgerSummary: {
-          openingQuantity: sampleItem.currentQuantity,
-          stockReceived: sampleItem.totalReceived,
-          stockIssued: sampleItem.totalIssued,
-          netAdjustments: sampleItem.netAdjustments,
-          closingQuantity: sampleItem.currentQuantity,
-        },
-        estimatedDaysRemaining: null,
-        averageDailyIssue: 0,
-        batches: [],
-        transactions: [],
-      }
+      ...sampleItem,
+      ledgerSummary: {
+        openingQuantity: sampleItem.currentQuantity,
+        stockReceived: sampleItem.totalReceived,
+        stockIssued: sampleItem.totalIssued,
+        netAdjustments: sampleItem.netAdjustments,
+        closingQuantity: sampleItem.currentQuantity,
+      },
+      estimatedDaysRemaining: null,
+      averageDailyIssue: 0,
+      batches: [],
+      transactions: [],
+    }
     : {
-        variant: {
-          id: 'sample-variant',
-          productTypeId: 'sample-pt',
-          name: 'Classic Lustre',
-          sku: 'CAR-RFID-CLA',
-          unitCode: 'pieces',
-          minStockThreshold: 10,
-          criticalStockThreshold: 5,
-          reorderQuantity: 500,
-          trackBatches: false,
-          trackExpiry: false,
-          allocationStrategy: 'NONE',
-          customAttributes: {},
-          isActive: true,
-          isDemo: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        productType: {
-          id: 'sample-pt',
-          categoryId: 'sample-cat',
-          name: 'RFID',
-          slug: 'rfid',
-          description: null,
-          isStandalone: false,
-          isActive: true,
-          isDemo: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        category: {
-          id: 'sample-cat',
-          name: 'CARD',
-          slug: 'card',
-          description: null,
-          customFieldSchema: [],
-          sortOrder: 1,
-          isActive: true,
-          isDemo: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        currentQuantity: 25,
-        stockReferenceQuantity: 1000,
-        effectiveMinQuantity: 100,
-        effectiveCriticalQuantity: 50,
-        remainingPercent: 2.5,
-        totalReceived: 1000,
-        totalIssued: 975,
+      variant: {
+        id: 'sample-variant',
+        productTypeId: 'sample-pt',
+        name: 'Classic Lustre',
+        sku: 'CAR-RFID-CLA',
+        unitCode: 'pieces',
+        minStockThreshold: 10,
+        criticalStockThreshold: 5,
+        reorderQuantity: 500,
+        trackBatches: false,
+        trackExpiry: false,
+        allocationStrategy: 'NONE',
+        customAttributes: {},
+        isActive: true,
+        isDemo: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      productType: {
+        id: 'sample-pt',
+        categoryId: 'sample-cat',
+        name: 'RFID',
+        slug: 'rfid',
+        description: null,
+        isStandalone: false,
+        isActive: true,
+        isDemo: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      category: {
+        id: 'sample-cat',
+        name: 'CARD',
+        slug: 'card',
+        description: null,
+        customFieldSchema: [],
+        sortOrder: 1,
+        isActive: true,
+        isDemo: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      currentQuantity: 25,
+      stockReferenceQuantity: 1000,
+      effectiveMinQuantity: 100,
+      effectiveCriticalQuantity: 50,
+      remainingPercent: 2.5,
+      totalReceived: 1000,
+      totalIssued: 975,
+      netAdjustments: 0,
+      stockStatus: 'critical',
+      lastTransactionAt: new Date().toISOString(),
+      activeBatchCount: 0,
+      nearestExpiryDate: null,
+      ledgerSummary: {
+        openingQuantity: 1000,
+        stockReceived: 0,
+        stockIssued: 975,
         netAdjustments: 0,
-        stockStatus: 'critical',
-        lastTransactionAt: new Date().toISOString(),
-        activeBatchCount: 0,
-        nearestExpiryDate: null,
-        ledgerSummary: {
-          openingQuantity: 1000,
-          stockReceived: 0,
-          stockIssued: 975,
-          netAdjustments: 0,
-          closingQuantity: 25,
-        },
-        estimatedDaysRemaining: null,
-        averageDailyIssue: 0,
-        batches: [],
-        transactions: [],
-      };
+        closingQuantity: 25,
+      },
+      estimatedDaysRemaining: null,
+      averageDailyIssue: 0,
+      batches: [],
+      transactions: [],
+    };
 
   const content = buildCriticalAlertMessage(sampleDetail, resolvedUrl);
   const subject = `[TEST ALERT] ${content.subject}`;
