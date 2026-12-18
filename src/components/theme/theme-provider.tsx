@@ -13,16 +13,12 @@ export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_PREFIX = 'xtremecardz_theme';
 const DEFAULT_STAFF_ID = 'staff-admin-1';
+const DEFAULT_THEME: ThemeMode = 'dark';
 
 function readActiveStaffCookie(): string {
   if (typeof document === 'undefined') return DEFAULT_STAFF_ID;
   const match = document.cookie.match(/(?:^|;\s*)inv_staff_id=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : DEFAULT_STAFF_ID;
-}
-
-function getSystemTheme(): ThemeMode {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function readStoredTheme(staffId: string): ThemeMode | null {
@@ -58,7 +54,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'light',
+  theme: DEFAULT_THEME,
   mounted: false,
   setTheme: () => {},
   toggleTheme: () => {},
@@ -67,7 +63,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [staffId, setStaffId] = useState<string>(DEFAULT_STAFF_ID);
-  const [theme, setThemeState] = useState<ThemeMode>('light');
+  const [theme, setThemeState] = useState<ThemeMode>(DEFAULT_THEME);
   const [mounted, setMounted] = useState(false);
   const animTimerRef = useRef<number | null>(null);
 
@@ -86,30 +82,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const activeId = readActiveStaffCookie();
     setStaffId(activeId);
     const saved = readStoredTheme(activeId);
-    const resolved = saved ?? getSystemTheme();
+    const resolved = saved ?? DEFAULT_THEME;
     setThemeState(resolved);
     applyDocumentTheme(resolved, false);
     setMounted(true);
 
-    if (!window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onSystemChange = (e: MediaQueryListEvent) => {
-      const currentStaff = readActiveStaffCookie();
-      if (!readStoredTheme(currentStaff)) {
-        const next: ThemeMode = e.matches ? 'dark' : 'light';
-        setThemeState(next);
-        applyDocumentTheme(next, true);
-        triggerAnimationWindow();
-      }
-    };
-    mq.addEventListener('change', onSystemChange);
     return () => {
-      mq.removeEventListener('change', onSystemChange);
       if (animTimerRef.current) {
         window.clearTimeout(animTimerRef.current);
       }
     };
-  }, [triggerAnimationWindow]);
+  }, []);
 
   const setTheme = useCallback(
     (next: ThemeMode) => {
@@ -141,7 +124,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           return null;
         }
       })();
-      const target = savedForUser ?? getSystemTheme();
+      const target = savedForUser ?? DEFAULT_THEME;
       if (target !== theme) {
         setThemeState(target);
         applyDocumentTheme(target, true);

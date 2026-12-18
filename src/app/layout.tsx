@@ -18,8 +18,7 @@ const THEME_BOOT_SCRIPT = `
     var m = document.cookie.match(/(?:^|;\\s*)inv_staff_id=([^;]+)/);
     var staffId = m ? decodeURIComponent(m[1]) : 'staff-admin-1';
     var saved = localStorage.getItem('xtremecardz_theme:' + staffId) || localStorage.getItem('xtremecardz_theme');
-    var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = (saved === 'dark' || saved === 'light') ? saved : (sysDark ? 'dark' : 'light');
+    var theme = (saved === 'dark' || saved === 'light') ? saved : 'dark';
     var root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.dataset.theme = theme;
@@ -34,7 +33,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="dark"
+      data-theme="dark"
+      style={{ colorScheme: 'dark' }}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
