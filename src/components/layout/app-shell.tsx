@@ -302,11 +302,6 @@ export function AppShell({
             >
               <Menu className="h-4 w-4" />
             </button>
-
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-green)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-green)]" />
-              Live Store
-            </div>
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
