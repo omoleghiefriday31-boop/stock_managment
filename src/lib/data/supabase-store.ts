@@ -17,6 +17,7 @@ import {
   hasCustomStaffPin,
   hashStaffPin,
   isValidFourDigitPin,
+  resolveDefaultStaffPin,
   verifyStaffPin,
 } from '@/lib/security/pin';
 import type {
@@ -435,6 +436,11 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       pinHashMap.set(publicId, pinHash);
 
       if (Boolean(r.is_active)) {
+        const defaultPin = resolveDefaultStaffPin({
+          id: publicId,
+          email: String(r.email),
+          fullName: String(r.full_name),
+        });
         list.push({
           id: publicId,
           fullName: String(r.full_name),
@@ -443,7 +449,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
           role: String(r.role) as StaffRole,
           department: r.department ? String(r.department) : null,
           isActive: true,
-          hasCustomPin: hasCustomStaffPin(pinHash),
+          hasCustomPin: hasCustomStaffPin(pinHash, defaultPin),
         });
       }
     }
@@ -672,7 +678,8 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       }
     }
     const storedHash = pinHashMap.get(staff.id) ?? null;
-    if (!verifyStaffPin(pin, storedHash)) {
+    const defaultPin = resolveDefaultStaffPin(staff);
+    if (!verifyStaffPin(pin, storedHash, defaultPin)) {
       return { ok: false, reason: 'invalid_pin', staff };
     }
     return {

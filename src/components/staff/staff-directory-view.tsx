@@ -153,7 +153,7 @@ export function StaffDirectoryView({
       setFeedback({
         type: 'success',
         message: reset
-          ? `${updatedStaff.fullName}'s PIN has been reset to starter PIN 1234.`
+          ? `${updatedStaff.fullName}'s PIN has been reset to their assigned 4-digit PIN.`
           : `Saved personal 4-digit PIN for ${updatedStaff.fullName}.`,
       });
       router.refresh();
@@ -188,7 +188,7 @@ export function StaffDirectoryView({
         </div>
         <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
           <Lock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-          <span>New profiles start with PIN 1234 until customized here.</span>
+          <span>Each member uses their assigned 4-digit PIN until updated here.</span>
         </div>
       </div>
 
@@ -201,7 +201,7 @@ export function StaffDirectoryView({
                 One-time cloud database update needed to save custom PINs
               </div>
               <p className="text-[var(--text-secondary)]">
-                Starter PIN <strong className="text-[var(--text-primary)]">1234</strong> works right now for everyone. To save custom PINs in Supabase cloud, run this one-line SQL in your Supabase SQL Editor (from{' '}
+                Each person&apos;s assigned 4-digit PIN works right now. To save newly customized PINs in Supabase cloud, run this one-line SQL in your Supabase SQL Editor (from{' '}
                 <code>supabase/migrations/017_staff_pin_security.sql</code>):
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -341,8 +341,8 @@ export function StaffDirectoryView({
                       )}
                     >
                       {member.hasCustomPin
-                        ? 'Custom PIN set'
-                        : 'Starter PIN (1234)'}
+                        ? 'Updated PIN active'
+                        : 'Assigned PIN active'}
                     </span>
                   </div>
 
@@ -413,7 +413,7 @@ export function StaffDirectoryView({
                         type="button"
                         disabled={saving}
                         onClick={() => void savePin(member.id, true)}
-                        title="Reset back to starter PIN 1234"
+                        title="Reset back to assigned 4-digit PIN"
                         className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                       >
                         <RotateCcw className="h-3 w-3" />

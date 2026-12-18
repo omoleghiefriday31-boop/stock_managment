@@ -343,21 +343,31 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
   it('enforces personal 4-digit PINs per member and restricts PIN updates to Administrator', () => {
     const store = new InventorySqliteStore(':memory:');
 
-    // Starter PIN 1234 works for every active team member initially, and custom flag is false
+    const assignedPins: Record<string, string> = {
+      'staff-admin-1': '2288', // FRIDAY
+      'staff-mgr-1': '2211',   // Favour
+      'staff-off-1': '2266',   // LOVE
+      'staff-mgmt-1': '2244',  // Mr Paul
+    };
+
+    // Assigned personal PINs work for every active team member initially, and wrong PINs fail
     for (const member of store.listStaff()) {
       expect(member.hasCustomPin).toBe(false);
-      expect(store.verifyStaffPin(member.id, '1234').ok).toBe(true);
+      const expectedPin = assignedPins[member.id];
+      expect(expectedPin).toBeDefined();
+      expect(store.verifyStaffPin(member.id, expectedPin).ok).toBe(true);
+      expect(store.verifyStaffPin(member.id, '1234').ok).toBe(false);
       expect(store.verifyStaffPin(member.id, '9999').ok).toBe(false);
     }
 
     // Portal separation: LOVE (Admin Login) cannot sign in via Staff Login and Mr Paul cannot sign in via Admin Login
-    expect(store.verifyStaffPin('staff-off-1', '1234', 'admin').ok).toBe(true);
-    expect(store.verifyStaffPin('staff-off-1', '1234', 'staff')).toMatchObject({
+    expect(store.verifyStaffPin('staff-off-1', '2266', 'admin').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-off-1', '2266', 'staff')).toMatchObject({
       ok: false,
       reason: 'wrong_portal',
     });
-    expect(store.verifyStaffPin('staff-mgmt-1', '1234', 'staff').ok).toBe(true);
-    expect(store.verifyStaffPin('staff-mgmt-1', '1234', 'admin')).toMatchObject({
+    expect(store.verifyStaffPin('staff-mgmt-1', '2244', 'staff').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-mgmt-1', '2244', 'admin')).toMatchObject({
       ok: false,
       reason: 'wrong_portal',
     });
@@ -378,14 +388,14 @@ describe('InventorySqliteStore Atomic Ledger & Demo/Production Isolation', () =>
     // Administrator sets custom PIN for Mr Paul & LOVE independently
     const updatedPaul = store.setStaffPin('staff-mgmt-1', '4821', 'administrator');
     expect(updatedPaul.hasCustomPin).toBe(true);
-    expect(store.verifyStaffPin('staff-mgmt-1', '1234').ok).toBe(false);
+    expect(store.verifyStaffPin('staff-mgmt-1', '2244').ok).toBe(false);
     expect(store.verifyStaffPin('staff-mgmt-1', '4821').ok).toBe(true);
-    expect(store.verifyStaffPin('staff-off-1', '1234').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-off-1', '2266').ok).toBe(true);
 
-    // Resetting PIN restores starter 1234
+    // Resetting PIN restores assigned PIN 2244
     const resetPaul = store.setStaffPin('staff-mgmt-1', null, 'administrator');
     expect(resetPaul.hasCustomPin).toBe(false);
-    expect(store.verifyStaffPin('staff-mgmt-1', '1234').ok).toBe(true);
+    expect(store.verifyStaffPin('staff-mgmt-1', '2244').ok).toBe(true);
     expect(store.verifyStaffPin('staff-mgmt-1', '4821').ok).toBe(false);
   });
 });

@@ -627,7 +627,7 @@ describe('API Route Handlers E2E Verification', () => {
         body: JSON.stringify({
           staffId: 'staff-mgmt-1',
           portalType: 'admin',
-          pin: '1234',
+          pin: '2244',
           environment: 'production',
           portalEntered: true,
         }),
@@ -636,12 +636,34 @@ describe('API Route Handlers E2E Verification', () => {
     );
     expect(wrongPortalRes.status).toBe(403);
 
+    // Verify FRIDAY (2288), Favour (2211), Mr Paul (2244), and LOVE (2266) assigned PINs
+    for (const [id, pin, portal] of [
+      ['staff-admin-1', '2288', 'admin'],
+      ['staff-mgr-1', '2211', 'admin'],
+      ['staff-mgmt-1', '2244', 'staff'],
+    ] as const) {
+      const okRes = await postSession(
+        new NextRequest('http://localhost:3000/api/session', {
+          method: 'POST',
+          body: JSON.stringify({
+            staffId: id,
+            portalType: portal,
+            pin,
+            environment: 'production',
+            portalEntered: true,
+          }),
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+      expect(okRes.status).toBe(200);
+    }
+
     const enterReq = new NextRequest('http://localhost:3000/api/session', {
       method: 'POST',
       body: JSON.stringify({
         staffId: 'staff-off-1',
         portalType: 'admin',
-        pin: '1234',
+        pin: '2266',
         environment: 'production',
         portalEntered: true,
       }),
@@ -653,7 +675,7 @@ describe('API Route Handlers E2E Verification', () => {
     expect(enterRes.cookies.get('inv_environment')?.value).toBe('production');
     expect(enterRes.cookies.get('inv_portal_session')?.value).toBe('1');
 
-    // Administrator updates LOVE's PIN to 4821; starter PIN 1234 now fails & 4821 succeeds
+    // Administrator updates LOVE's PIN to 4821; assigned PIN 2266 now fails & 4821 succeeds
     mockState.staffId = 'staff-admin-1';
     const setPinRes = await postStaffPin(
       new NextRequest('http://localhost:3000/api/staff/pin', {
@@ -672,7 +694,7 @@ describe('API Route Handlers E2E Verification', () => {
         body: JSON.stringify({
           staffId: 'staff-off-1',
           portalType: 'admin',
-          pin: '1234',
+          pin: '2266',
           portalEntered: true,
         }),
         headers: { 'Content-Type': 'application/json' },

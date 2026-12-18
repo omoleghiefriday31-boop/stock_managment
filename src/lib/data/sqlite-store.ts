@@ -22,6 +22,7 @@ import {
   hasCustomStaffPin,
   hashStaffPin,
   isValidFourDigitPin,
+  resolveDefaultStaffPin,
   verifyStaffPin,
 } from '@/lib/security/pin';
 import type {
@@ -544,7 +545,14 @@ export class InventorySqliteStore {
       role: r.role,
       department: r.department,
       isActive: r.is_active === 1,
-      hasCustomPin: hasCustomStaffPin(r.pin_hash),
+      hasCustomPin: hasCustomStaffPin(
+        r.pin_hash,
+        resolveDefaultStaffPin({
+          id: r.id,
+          email: r.email,
+          fullName: r.full_name,
+        })
+      ),
     }));
   }
 
@@ -576,6 +584,11 @@ export class InventorySqliteStore {
     if (!row) {
       return { ok: false, reason: 'not_found', staff: null };
     }
+    const defaultPin = resolveDefaultStaffPin({
+      id: row.id,
+      email: row.email,
+      fullName: row.full_name,
+    });
     const staff: StaffMember = {
       id: row.id,
       fullName: row.full_name,
@@ -584,7 +597,7 @@ export class InventorySqliteStore {
       role: row.role,
       department: row.department,
       isActive: row.is_active === 1,
-      hasCustomPin: hasCustomStaffPin(row.pin_hash),
+      hasCustomPin: hasCustomStaffPin(row.pin_hash, defaultPin),
     };
     if (portalType) {
       const belongsToAdmin = isAdminPortalMember(staff);
@@ -595,7 +608,7 @@ export class InventorySqliteStore {
         return { ok: false, reason: 'wrong_portal', staff };
       }
     }
-    if (!verifyStaffPin(pin, row.pin_hash)) {
+    if (!verifyStaffPin(pin, row.pin_hash, defaultPin)) {
       return { ok: false, reason: 'invalid_pin', staff };
     }
     return {
