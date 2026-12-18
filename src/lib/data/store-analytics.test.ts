@@ -7,7 +7,10 @@ import {
   generateUniqueSkuFromSet,
 } from '@/lib/data/store-analytics';
 import { getStorageBackendMode } from '@/lib/data/store';
-import { resolveSupabaseServerConfig } from '@/lib/data/supabase-store';
+import {
+  resolveSupabaseServerConfig,
+  SupabaseInventoryStore,
+} from '@/lib/data/supabase-store';
 import type { Category, ProductType, StaffMember, StockTransaction, Variant } from '@/lib/types/inventory';
 
 describe('Shared Store Analytics & Supabase Bridge Helpers', () => {
@@ -216,5 +219,133 @@ describe('Shared Store Analytics & Supabase Bridge Helpers', () => {
       if (prevSec === undefined) delete process.env.SUPABASE_SECRET_KEY;
       else process.env.SUPABASE_SECRET_KEY = prevSec;
     }
+  });
+
+  it('persists and resets custom PINs automatically in Supabase fallback storage without profiles.pin_hash column', async () => {
+    const profileRows = [
+      {
+        id: deterministicUuid('staff', 'staff-admin-1'),
+        legacy_id: 'staff-admin-1',
+        full_name: 'FRIDAY',
+        email: 'omoleghiefriday31@gmail.com',
+        phone: '07081041603',
+        role: 'administrator',
+        department: 'Operations & Governance',
+        is_active: true,
+      },
+      {
+        id: deterministicUuid('staff', 'staff-mgr-1'),
+        legacy_id: 'staff-mgr-1',
+        full_name: 'Favour',
+        email: 'ifeoluwamichael448@gmail.com',
+        phone: '09064373491',
+        role: 'inventory_manager',
+        department: 'Inventory Control',
+        is_active: true,
+      },
+    ];
+
+    const unitsTable: Array<{
+      code: string;
+      label: string;
+      allows_decimal: boolean;
+      is_active: boolean;
+    }> = [
+      { code: 'pieces', label: 'Pieces', allows_decimal: false, is_active: true },
+    ];
+
+    const mockClient = {
+      from(table: string) {
+        if (table === 'profiles') {
+          return {
+            select(cols: string) {
+              return {
+                order() {
+                  if (cols.includes('pin_hash')) {
+                    return Promise.resolve({
+                      data: null,
+                      error: { message: 'column profiles.pin_hash does not exist' },
+                    });
+                  }
+                  return Promise.resolve({ data: profileRows, error: null });
+                },
+              };
+            },
+          };
+        }
+
+        if (table === 'units_of_measure') {
+          return {
+            select() {
+              const filters: { active?: boolean; likeCode?: string } = {};
+              const builder = {
+                eq(_col: string, val: boolean) {
+                  filters.active = val;
+                  return builder;
+                },
+                like(_col: string, pattern: string) {
+                  filters.likeCode = pattern.replace(/%$/, '');
+                  return builder;
+                },
+                order() {
+                  const rows = unitsTable.filter(
+                    (u) => filters.active === undefined || u.is_active === filters.active
+                  );
+                  return Promise.resolve({ data: rows, error: null });
+                },
+                then(resolve: (v: { data: typeof unitsTable; error: null }) => void) {
+                  const rows = unitsTable.filter(
+                    (u) =>
+                      (filters.active === undefined || u.is_active === filters.active) &&
+                      (!filters.likeCode || u.code.startsWith(filters.likeCode))
+                  );
+                  resolve({ data: rows, error: null });
+                },
+              };
+              return builder;
+            },
+            upsert(row: (typeof unitsTable)[number]) {
+              const idx = unitsTable.findIndex((u) => u.code === row.code);
+              if (idx >= 0) unitsTable[idx] = row;
+              else unitsTable.push(row);
+              return Promise.resolve({ error: null });
+            },
+            delete() {
+              return {
+                eq(_col: string, code: string) {
+                  const idx = unitsTable.findIndex((u) => u.code === code);
+                  if (idx >= 0) unitsTable.splice(idx, 1);
+                  return Promise.resolve({ error: null });
+                },
+              };
+            },
+          };
+        }
+
+        throw new Error(`Unexpected table ${table}`);
+      },
+    };
+
+    const store = new SupabaseInventoryStore(mockClient as never);
+    expect(await store.isPinStorageReady()).toBe(true);
+
+    // Assigned PIN 2211 works initially for Favour
+    expect((await store.verifyStaffPin('staff-mgr-1', '2211')).ok).toBe(true);
+    expect((await store.verifyStaffPin('staff-mgr-1', '1234')).ok).toBe(false);
+
+    // Administrator updates Favour's PIN cleanly without profiles.pin_hash
+    const updated = await store.setStaffPin('staff-mgr-1', '5577', 'administrator');
+    expect(updated.hasCustomPin).toBe(true);
+    expect((await store.verifyStaffPin('staff-mgr-1', '5577')).ok).toBe(true);
+    expect((await store.verifyStaffPin('staff-mgr-1', '2211')).ok).toBe(false);
+
+    // Hidden __pin row must never leak into active unit lists
+    const visibleUnits = await store.listUnits();
+    expect(visibleUnits.map((u) => u.code)).toEqual(['pieces']);
+
+    // Resetting restores Favour's assigned 2211 PIN
+    const reset = await store.setStaffPin('staff-mgr-1', null, 'administrator');
+    expect(reset.hasCustomPin).toBe(false);
+    expect((await store.verifyStaffPin('staff-mgr-1', '2211')).ok).toBe(true);
   });
 });

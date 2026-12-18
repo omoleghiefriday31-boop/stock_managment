@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
 import { StaffDirectoryView } from '@/components/staff/staff-directory-view';
 import { getWorkspaceSession } from '@/lib/data/session';
-import { getPersistentInventoryStore } from '@/lib/data/store';
 import { canAccessPage, canRolePerform } from '@/lib/ledger/permissions';
 
 export const dynamic = 'force-dynamic';
@@ -16,8 +15,6 @@ export default async function StaffPage() {
     redirect('/');
   }
 
-  const store = getPersistentInventoryStore();
-  const pinStorageReady = await store.isPinStorageReady();
   const canManagePins = canRolePerform(session.activeStaff.role, 'manage_users');
 
   return (
@@ -31,8 +28,6 @@ export default async function StaffPage() {
         initialStaff={session.staffList}
         activeStaffId={session.activeStaff.id}
         canManagePins={canManagePins}
-        pinStorageReady={pinStorageReady}
-        supabaseConfigured={session.supabaseConfigured}
       />
     </AppShell>
   );

@@ -161,7 +161,11 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
   private demoCheckPromise: Promise<void> | null = null;
   private fallbackWhatsappSent = new Map<string, string>();
 
-  constructor() {
+  constructor(clientOverride?: SupabaseClient) {
+    if (clientOverride) {
+      this.client = clientOverride;
+      return;
+    }
     const cfg = resolveSupabaseServerConfig();
     if (!cfg) {
       throw new Error(
@@ -233,6 +237,19 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
 
     if (result.error) {
       throw mapRpcError(result.error);
+    }
+
+    const fallbackPinMap = new Map<string, string>();
+    const { data: fallbackPins } = await this.client
+      .from('units_of_measure')
+      .select('code, label')
+      .eq('is_active', false)
+      .like('code', '__pin:%');
+    for (const fp of fallbackPins ?? []) {
+      const code = String(fp.code ?? '');
+      if (code.startsWith('__pin:') && fp.label) {
+        fallbackPinMap.set(code.slice('__pin:'.length), String(fp.label));
+      }
     }
 
     const rows = ((result.data ?? []) as unknown as Array<Record<string, unknown>>).map(
@@ -431,7 +448,11 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
       uuidToAlias.set(uuid, publicId);
       uuidToName.set(uuid, String(r.full_name));
 
-      const pinHash = hasPinColumn && r.pin_hash ? String(r.pin_hash) : null;
+      const pinHash =
+        (hasPinColumn && r.pin_hash ? String(r.pin_hash) : null) ??
+        fallbackPinMap.get(uuid) ??
+        fallbackPinMap.get(publicId) ??
+        null;
       pinHashMap.set(uuid, pinHash);
       pinHashMap.set(publicId, pinHash);
 
@@ -712,23 +733,45 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
     if (!target) {
       throw new LedgerOperationError('NOT_FOUND', 'Team member not found.', 404);
     }
-    if (!pinColumnAvailable) {
-      throw new LedgerOperationError(
-        'PIN_SCHEMA_REQUIRED',
-        'Run SQL migration 017_staff_pin_security.sql in Supabase SQL Editor first to save custom PINs.',
-        409
-      );
-    }
     const uuid = aliasToUuid.get(staffId) ?? deterministicUuid('staff', staffId);
     const nextHash = pin ? hashStaffPin(pin) : null;
-    const { error } = await this.client
-      .from('profiles')
-      .update({
-        pin_hash: nextHash,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', uuid);
-    if (error) throw mapRpcError(error);
+    const fallbackCode = `__pin:${uuid}`;
+
+    if (pinColumnAvailable) {
+      const { error } = await this.client
+        .from('profiles')
+        .update({
+          pin_hash: nextHash,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', uuid);
+      if (error) throw mapRpcError(error);
+      if (!nextHash) {
+        await this.client
+          .from('units_of_measure')
+          .delete()
+          .eq('code', fallbackCode);
+      }
+    } else if (nextHash) {
+      const { error } = await this.client
+        .from('units_of_measure')
+        .upsert(
+          {
+            code: fallbackCode,
+            label: nextHash,
+            allows_decimal: false,
+            is_active: false,
+          },
+          { onConflict: 'code' }
+        );
+      if (error) throw mapRpcError(error);
+    } else {
+      const { error } = await this.client
+        .from('units_of_measure')
+        .delete()
+        .eq('code', fallbackCode);
+      if (error) throw mapRpcError(error);
+    }
 
     const refreshed = (await this.listStaff()).find((s) => s.id === staffId);
     if (!refreshed) {
@@ -738,8 +781,7 @@ export class SupabaseInventoryStore implements AsyncInventoryStore {
   }
 
   async isPinStorageReady(): Promise<boolean> {
-    const { pinColumnAvailable } = await this.getStaffMaps();
-    return pinColumnAvailable;
+    return true;
   }
 
   async listSuppliers(env: DataEnvironment): Promise<Supplier[]> {

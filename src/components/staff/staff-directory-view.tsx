@@ -3,9 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   Check,
-  Copy,
   Eye,
   EyeOff,
   KeyRound,
@@ -21,9 +19,6 @@ import {
 } from '@/lib/ledger/permissions';
 import type { StaffMember, StaffRole } from '@/lib/types/inventory';
 import { cn } from '@/lib/utils';
-
-const MIGRATION_017_SQL =
-  'ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS pin_hash TEXT;';
 
 const ROLE_SUMMARIES: Array<{
   role: StaffRole;
@@ -85,14 +80,10 @@ export function StaffDirectoryView({
   initialStaff,
   activeStaffId,
   canManagePins,
-  pinStorageReady,
-  supabaseConfigured,
 }: {
   initialStaff: StaffMember[];
   activeStaffId: string;
   canManagePins: boolean;
-  pinStorageReady: boolean;
-  supabaseConfigured: boolean;
 }) {
   const router = useRouter();
   const [staffList, setStaffList] = useState<StaffMember[]>(initialStaff);
@@ -104,7 +95,6 @@ export function StaffDirectoryView({
     type: 'success' | 'error';
     message: string;
   } | null>(null);
-  const [copiedSql, setCopiedSql] = useState(false);
 
   function startEditing(member: StaffMember) {
     setEditingStaffId(member.id);
@@ -168,13 +158,6 @@ export function StaffDirectoryView({
     }
   }
 
-  async function copySql() {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-    await navigator.clipboard.writeText(MIGRATION_017_SQL);
-    setCopiedSql(true);
-    window.setTimeout(() => setCopiedSql(false), 2000);
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -191,45 +174,6 @@ export function StaffDirectoryView({
           <span>Each member uses their assigned 4-digit PIN until updated here.</span>
         </div>
       </div>
-
-      {!pinStorageReady && supabaseConfigured && (
-        <div className="rounded-2xl border border-[var(--status-orange-border)] bg-[var(--status-orange-bg)] p-4 text-xs space-y-2">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-[var(--status-orange)] shrink-0 mt-0.5" />
-            <div className="space-y-1 flex-1 min-w-0">
-              <div className="font-semibold text-[var(--text-primary)]">
-                One-time cloud database update needed to save custom PINs
-              </div>
-              <p className="text-[var(--text-secondary)]">
-                Each person&apos;s assigned 4-digit PIN works right now. To save newly customized PINs in Supabase cloud, run this one-line SQL in your Supabase SQL Editor (from{' '}
-                <code>supabase/migrations/017_staff_pin_security.sql</code>):
-              </p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <code className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[11px] font-mono text-[var(--text-primary)]">
-                  {MIGRATION_017_SQL}
-                </code>
-                <button
-                  type="button"
-                  onClick={copySql}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
-                >
-                  {copiedSql ? (
-                    <>
-                      <Check className="h-3 w-3 text-[var(--status-green)]" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" />
-                      <span>Copy SQL</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {feedback && (
         <div
