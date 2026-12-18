@@ -182,7 +182,7 @@ export function WelcomePortal({
     if (!selectedMember) return;
     const fullPin = pinDigits.join('');
     if (fullPin.length !== 4) {
-      setErrorMsg('Please enter your 4-digit personal PIN below to continue.');
+      setErrorMsg('Please enter your 4-digit personal PIN to continue.');
       const firstEmpty = pinDigits.findIndex((d) => !d);
       const targetIndex = firstEmpty === -1 ? 0 : firstEmpty;
       pinInputRefs.current[targetIndex]?.focus();
@@ -717,36 +717,6 @@ export function WelcomePortal({
                   })}
                 </div>
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    data-testid="welcome-pin-error"
-                    className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--status-danger-text-strong)]"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  disabled={submitting || !selectedMember}
-                  data-testid="welcome-enter-workspace"
-                  onClick={handleEnterWorkspace}
-                  className={cn(
-                    'flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-2xs transition-colors disabled:opacity-50',
-                    portalType === 'admin'
-                      ? 'bg-[var(--accent-solid-bg)] hover:bg-[var(--accent-solid-hover)]'
-                      : 'bg-[var(--status-green-solid)] hover:bg-[var(--status-green-solid-hover)]'
-                  )}
-                >
-                  <span>
-                    {portalType === 'admin'
-                      ? 'Continue to Admin Dashboard'
-                      : 'Continue to Staff Portal'}
-                  </span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-
                 <div
                   className={cn(
                     'rounded-2xl border p-3.5 transition-colors',
@@ -877,9 +847,39 @@ export function WelcomePortal({
                     <span className="font-semibold text-[var(--text-primary)]">
                       {selectedMember?.fullName ?? 'selected user'}
                     </span>
-                    . Tap Continue above or press Enter.
+                    .
                   </p>
                 </div>
+
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    data-testid="welcome-pin-error"
+                    className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--status-danger-text-strong)]"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  disabled={submitting || !selectedMember}
+                  data-testid="welcome-enter-workspace"
+                  onClick={handleEnterWorkspace}
+                  className={cn(
+                    'flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-2xs transition-colors disabled:opacity-50',
+                    portalType === 'admin'
+                      ? 'bg-[var(--accent-solid-bg)] hover:bg-[var(--accent-solid-hover)]'
+                      : 'bg-[var(--status-green-solid)] hover:bg-[var(--status-green-solid-hover)]'
+                  )}
+                >
+                  <span>
+                    {portalType === 'admin'
+                      ? 'Continue to Admin Dashboard'
+                      : 'Continue to Staff Portal'}
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
               </div>
             )}
 
