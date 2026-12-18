@@ -8,15 +8,12 @@ import {
   Boxes,
   Check,
   ChevronRight,
-  Cloud,
   Eye,
   EyeOff,
-  HardDrive,
   Loader2,
   Lock,
   Moon,
   ShieldCheck,
-  Sparkles,
   Sun,
 } from 'lucide-react';
 import { useTheme } from '@/components/theme/theme-provider';
@@ -30,7 +27,6 @@ type PortalStep = 'role' | 'profile' | 'entering';
 interface WelcomePortalProps {
   staffList: StaffMember[];
   initialStaffId: string;
-  storageMode: 'cloud' | 'local';
 }
 
 interface ShowcaseSlide {
@@ -102,7 +98,6 @@ function getTimeGreeting(): string {
 export function WelcomePortal({
   staffList,
   initialStaffId,
-  storageMode,
 }: WelcomePortalProps) {
   const router = useRouter();
   const { theme, mounted, toggleTheme, syncStaffPreference } = useTheme();
@@ -267,27 +262,6 @@ export function WelcomePortal({
           />
         ))}
 
-        {/* Top Studio Bar */}
-        <div className="relative z-10 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-md">
-            <span className="flex h-2 w-2 rounded-full bg-[#34D399] shadow-[0_0_10px_#34D399]" />
-            <span className="text-[11px] font-medium tracking-wide text-white/90">
-              {storageMode === 'cloud'
-                ? 'Supabase Cloud PostgreSQL'
-                : 'Local SQLite Ledger'}
-            </span>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/75 backdrop-blur-sm">
-            {storageMode === 'cloud' ? (
-              <Cloud className="h-3.5 w-3.5 text-[#8298FF]" />
-            ) : (
-              <HardDrive className="h-3.5 w-3.5 text-[#8298FF]" />
-            )}
-            Production Environment
-          </div>
-        </div>
-
         {/* Centerpiece: 3D Specular Showcase Frame + Floating Story HUD */}
         <div
           className="relative z-10 my-auto flex items-center justify-center py-4"
@@ -340,12 +314,6 @@ export function WelcomePortal({
                       'linear-gradient(180deg, rgba(7,10,16,0.22) 0%, transparent 26%, transparent 62%, rgba(7,10,16,0.78) 100%)',
                   }}
                 />
-
-                {/* Top-left subtle gallery index badge inside frame */}
-                <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
-                  <Sparkles className="h-3 w-3 text-[#FBBF24]" />
-                  Xtreme Cardz
-                </div>
               </div>
             </div>
 
@@ -413,12 +381,7 @@ export function WelcomePortal({
       {/* RIGHT STAGE: Crisp Flagship Portal Console */}
       <div className="relative flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] lg:col-span-6 xl:col-span-5">
         {/* Top Utility Header */}
-        <header className="flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--status-green-border)] bg-[var(--status-green-bg)] px-3 py-1 text-[11px] font-semibold text-[var(--status-green)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-green)]" />
-            Live Store Active
-          </div>
-
+        <header className="flex items-center justify-end px-5 pt-5 sm:px-8 sm:pt-6">
           {/* Theme Toggle */}
           <div className="relative group">
             <button
