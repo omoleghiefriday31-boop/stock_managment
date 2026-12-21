@@ -412,62 +412,6 @@ export function WelcomePortal({
           </div>
         </header>
 
-        {/* Compact Mobile / Tablet Interactive Showcase Banner (< lg) */}
-        <div className="px-5 pt-4 sm:px-8 lg:hidden">
-          <div className="relative mx-auto h-40 max-w-[460px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#070A10] shadow-sm">
-            {SHOWCASE_SLIDES.map((slide, idx) => (
-              <img
-                key={slide.src}
-                src={slide.src}
-                alt={slide.alt}
-                style={{ objectPosition: slide.objectPosition }}
-                className={cn(
-                  'absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms] ease-in-out',
-                  idx === activeSlide ? 'opacity-90' : 'opacity-0'
-                )}
-              />
-            ))}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(7,10,16,0.85) 0%, rgba(7,10,16,0.35) 60%, rgba(7,10,16,0.55) 100%)',
-              }}
-            />
-            <div className="relative z-10 flex h-full flex-col justify-between p-4">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8298FF] backdrop-blur-sm">
-                  {currentSlide.eyebrow}
-                </span>
-              </div>
-              <div className="flex items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-white">
-                    {currentSlide.title}
-                  </div>
-                  <p className="line-clamp-1 text-[11px] text-white/75">
-                    {currentSlide.caption}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  {SHOWCASE_SLIDES.map((slide, idx) => (
-                    <button
-                      key={slide.src}
-                      type="button"
-                      aria-label={`Slide ${idx + 1}`}
-                      onClick={() => setActiveSlide(idx)}
-                      className={cn(
-                        'h-1.5 rounded-full transition-all',
-                        idx === activeSlide ? 'w-4 bg-white' : 'w-1.5 bg-white/45'
-                      )}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Center Sign-In Console */}
         <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-5 py-6 sm:px-6">
           <section
