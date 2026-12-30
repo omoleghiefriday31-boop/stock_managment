@@ -47,6 +47,7 @@ import { POST as postAdjust } from '@/app/api/stock/adjust/route';
 import { POST as postReverse } from '@/app/api/stock/reverse/route';
 import { POST as postSession } from '@/app/api/session/route';
 import { POST as postStaffPin } from '@/app/api/staff/pin/route';
+import { GET as getHealth } from '@/app/api/health/route';
 
 describe('API Route Handlers E2E Verification', () => {
   beforeAll(async () => {
@@ -741,5 +742,20 @@ describe('API Route Handlers E2E Verification', () => {
     const forceDemoRes = await postSession(forceDemoReq);
     expect(forceDemoRes.status).toBe(200);
     expect(forceDemoRes.cookies.get('inv_environment')?.value).toBe('production');
+  });
+
+  it('serves a non-cached health endpoint querying active store tables without exposing secrets', async () => {
+    const res = await getHealth();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    const json = (await res.json()) as {
+      ok: boolean;
+      backend: string;
+      counts: { units: number; staff: number; categories: number };
+    };
+    expect(json.ok).toBe(true);
+    expect(json.counts.units).toBeGreaterThanOrEqual(6);
+    expect(json.counts.staff).toBeGreaterThanOrEqual(4);
+    expect(JSON.stringify(json)).not.toContain('omoleghiefriday31');
   });
 });

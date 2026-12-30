@@ -1,0 +1,15 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    # Twice daily so Supabase Free database stays active without hitting 7-day idle limits
+    - cron: '0 6,18 * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping inventory health endpoint
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 "https://stock-managment-cni1.vercel.app/api/health"
